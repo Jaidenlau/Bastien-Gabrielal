@@ -12,6 +12,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Flowing trail on the Journey map */
+@keyframes journeyFlow {
+  to {
+    stroke-dashoffset: -7;
+  }
+}
+.journey-flow {
+  animation: journeyFlow 1.1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-flow {
+    animation: none;
+  }
+}
+
 @layer components {
   .card {
     @apply bg-surface border border-line rounded-2xl shadow-card;

@@ -110,6 +110,55 @@ export async function getStageRollup(): Promise<Record<string, StageRollup>> {
   return out;
 }
 
+// Rich per-stage payload for the interactive Journey map: counts, market coverage,
+// evidence mix, and a few representative claims for the detail panel.
+export interface JourneyStageData {
+  life_stage: string;
+  count: number;
+  markets: string[];
+  evidence: { strong_evidence: number; traditional_practice: number; anecdotal: number };
+  domains: string[];
+  topClaims: {
+    statement: string;
+    market: string;
+    evidence_level: string;
+    source: string | null;
+  }[];
+}
+
+export async function getJourneyData(): Promise<Record<string, JourneyStageData>> {
+  const claims = await getPublishedClaims(null);
+  const out: Record<string, JourneyStageData> = {};
+  for (const c of claims) {
+    const s = (out[c.life_stage] ||= {
+      life_stage: c.life_stage,
+      count: 0,
+      markets: [],
+      evidence: { strong_evidence: 0, traditional_practice: 0, anecdotal: 0 },
+      domains: [],
+      topClaims: [],
+    });
+    s.count++;
+    if (!s.markets.includes(c.market)) s.markets.push(c.market);
+    if (!s.domains.includes(c.topic_domain)) s.domains.push(c.topic_domain);
+    s.evidence[c.evidence_level as keyof typeof s.evidence]++;
+  }
+  // Attach up to 4 representative claims per stage, strongest evidence first.
+  const rank: Record<string, number> = { strong_evidence: 0, traditional_practice: 1, anecdotal: 2 };
+  const byStage: Record<string, typeof claims> = {};
+  for (const c of claims) (byStage[c.life_stage] ||= []).push(c);
+  for (const [stage, list] of Object.entries(byStage)) {
+    list.sort((a, b) => (rank[a.evidence_level] ?? 9) - (rank[b.evidence_level] ?? 9));
+    out[stage].topClaims = list.slice(0, 4).map((c) => ({
+      statement: c.statement,
+      market: c.market,
+      evidence_level: c.evidence_level,
+      source: (c.sources?.[0]?.publisher || "").replace(/\s*\(.*?\)\s*/g, "").trim() || null,
+    }));
+  }
+  return out;
+}
+
 export async function getCounts(market: Market | null): Promise<Record<string, number>> {
   const rows = await q<{ evidence_level: string; n: string }>(
     `select evidence_level, count(*) as n from claims
