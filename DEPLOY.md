@@ -3,7 +3,7 @@
 Goal: the app live at a private URL, auto-deploying on every push. ~20 minutes.
 Follow in order. Each step says exactly what to click and what to paste.
 
-The app lives in the repo subfolder **`womens-health-kb/app`** — that detail matters
+The app lives in the repo subfolder **`app`** — that detail matters
 in two places below (marked ⚠️).
 
 ---
@@ -30,15 +30,17 @@ in two places below (marked ⚠️).
      `POSTGRES_PASSWORD` variable, and use that service's connection string. (This image
      ships pgvector.) Then re-run the `create extension` line.
 
-4. Load the schema, verification layer, and pilot data. Either paste each file's contents
-   into Railway's **Query** tab **in this order**, or from your machine:
+4. Load the schema, verification layer, and pilot data. The **simplest** way is the
+   single bundled file — paste the entire contents of **`db/deploy_all.sql`** into
+   Railway's **Query** tab and run it. That one file sets up the whole database
+   (schema + provenance + automated verification + pilot seed).
+
+   Alternatively, run each file in order from your machine:
    ```bash
-   cd womens-health-kb/db
+   cd db
    export DATABASE_URL="postgresql://…"   # the Railway public URL
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0001_schema.sql
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0002_provenance.sql
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/0003_automated_verification.sql
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f seed/0001_pilot_postpartum_confinement.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f deploy_all.sql
+   # (or the individual migrations/ + seed/ files, in filename order)
    ```
    Sanity check: `psql "$DATABASE_URL" -c "select count(*) from claims where status='published';"`
    → should return **4**.
@@ -48,7 +50,7 @@ in two places below (marked ⚠️).
 ## 2. App on Vercel
 
 1. **vercel.com → Add New → Project → import the GitHub repo.**
-2. ⚠️ **Set Root Directory to `womens-health-kb/app`** (Edit next to Root Directory during
+2. ⚠️ **Set Root Directory to `app`** (Edit next to Root Directory during
    import). Framework preset auto-detects **Next.js**. Leave build/output commands default.
 3. Add **Environment Variables** (Settings → Environment Variables), for Production:
 
@@ -75,7 +77,7 @@ so a missing/locked DB can't fail the build.
 These use the hosted DB + your keys. Run from your machine (or any box with network):
 
 ```bash
-cd womens-health-kb/app
+cd app
 npm install
 # point at the hosted DB + keys (or copy .env.example to .env.local and fill it)
 export DATABASE_URL="postgresql://…"       # Railway
@@ -101,7 +103,7 @@ no manual step. That's the workflow you wanted: changes go live on push.
 ---
 
 ## Troubleshooting
-- **Build fails "No Next.js detected"** → Root Directory isn't `womens-health-kb/app` (step 2.2).
+- **Build fails "No Next.js detected"** → Root Directory isn't `app` (step 2.2).
 - **App loads but 500 on every page** → `DATABASE_URL` wrong, or the schema wasn't loaded
   (step 1.4). Check the Vercel **Functions** logs.
 - **`create extension vector` errors** → use the `pgvector/pgvector` image (step 1.3).
