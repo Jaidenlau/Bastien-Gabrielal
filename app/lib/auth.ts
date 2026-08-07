@@ -10,10 +10,12 @@ export function expectedToken(): string {
 }
 
 export function checkPassword(input: string): boolean {
-  const expected = process.env.SITE_PASSWORD || "";
+  // Trim both sides: dashboard env-var fields (Railway/Vercel) routinely capture a
+  // trailing newline or space on paste, which would otherwise fail every login.
+  const expected = (process.env.SITE_PASSWORD || "").trim();
   if (!expected) return false;
   // constant-time compare
-  const a = Buffer.from(input);
+  const a = Buffer.from(input.trim());
   const b = Buffer.from(expected);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
