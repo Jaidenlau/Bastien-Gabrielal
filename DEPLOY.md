@@ -55,15 +55,14 @@ in two places below (marked ⚠️).
    | Name | Value |
    |---|---|
    | `DATABASE_URL` | the Railway connection string from step 1 |
-   | `SITE_PASSWORD` | the shared password you and your wife will type to enter |
-   | `AUTH_SECRET` | a long random string (e.g. `openssl rand -hex 32`) |
    | `OPENAI_API_KEY` | your OpenAI key |
    | `ANTHROPIC_API_KEY` | your Anthropic key |
    | `EMBEDDING_MODEL` | `text-embedding-3-small` |
    | `CHAT_MODEL` | `claude-3-5-sonnet-latest` |
 
-4. Click **Deploy**. First build takes ~1–2 min. When it's green, open the URL → you'll
-   hit the password gate → enter `SITE_PASSWORD` → you're in.
+4. Click **Deploy**. First build takes ~1–2 min. When it's green, open the URL → the site
+   loads straight to the knowledge base. There is no password gate: anyone with the URL
+   can read it, so treat the URL itself as the only thing keeping it private.
 
 The build does **not** touch the database (all data pages are server-rendered on demand),
 so a missing/locked DB can't fail the build.
@@ -106,4 +105,3 @@ no manual step. That's the workflow you wanted: changes go live on push.
   (step 1.4). Check the Vercel **Functions** logs.
 - **`create extension vector` errors** → use the `pgvector/pgvector` image (step 1.3).
 - **Chatbot says "I don't have verified info"** → embeddings not populated; run `npm run embed`.
-- **Password page loops** → `AUTH_SECRET` must be identical everywhere and set in Production.
