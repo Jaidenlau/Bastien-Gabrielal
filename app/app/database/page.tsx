@@ -211,16 +211,23 @@ function InsightCard({ ins, combined }: { ins: Insight; combined: boolean }) {
           ))}
         </div>
       )}
-      <div className="space-y-3">
+      <div className="space-y-1">
         {ins.claims.map((c) => (
-          <div key={c.id} className="border-l-2 border-line pl-3">
+          <Link
+            key={c.id}
+            href={`/claim/${c.id}`}
+            className="group/claim block rounded-lg -mx-2 px-2 py-2 border-l-2 border-line hover:border-plum-400 hover:bg-plum-50/40 transition-colors"
+          >
             <div className="flex items-center gap-2 mb-1">
               {combined && <MarketTag code={c.market} />}
               <EvidenceBadge level={c.evidence_level as EvidenceLevel} />
+              <span className="ml-auto text-muted opacity-0 group-hover/claim:opacity-100 transition-opacity text-xs">
+                details →
+              </span>
             </div>
             <p className="text-sm leading-snug">{c.statement}</p>
-            {sourceLine(c) && <p className="mt-1 text-[11px] text-muted">Source: {sourceLine(c)}</p>}
-          </div>
+            {sourceLine(c) && <p className="mt-1 text-[11px] text-muted">{sourceLine(c)}</p>}
+          </Link>
         ))}
       </div>
     </div>

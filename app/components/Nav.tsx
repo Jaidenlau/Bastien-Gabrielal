@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 const LINKS = [
   { href: "/", label: "Journey" },
@@ -31,7 +32,7 @@ export default function Nav() {
               <Link
                 key={l.href}
                 href={l.href}
-                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   active ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
                 }`}
               >
@@ -39,6 +40,8 @@ export default function Nav() {
               </Link>
             );
           })}
+          <span className="mx-1 h-5 w-px bg-line" />
+          <LanguageSwitcher />
         </nav>
       </div>
     </header>

@@ -7,36 +7,48 @@ export const dynamic = "force-dynamic";
 
 export default async function JourneyPage() {
   const data = await getJourneyData();
-  const totalVerified = Object.values(data).reduce((n, r) => n + r.count, 0);
-  const marketsCovered = new Set(Object.values(data).flatMap((r) => r.markets)).size;
+  const vals = Object.values(data);
+  const totalVerified = vals.reduce((n, r) => n + r.count, 0);
+  const marketsCovered = new Set(vals.flatMap((r) => r.markets)).size;
+  const stagesMapped = vals.filter((r) => r.count > 0).length;
+  const strong = vals.reduce((n, r) => n + r.evidence.strong_evidence, 0);
+  const strongShare = totalVerified ? Math.round((strong / totalVerified) * 100) : 0;
+
+  const stats = [
+    { value: totalVerified, label: "Verified entries" },
+    { value: marketsCovered, label: "Markets" },
+    { value: `${stagesMapped}/7`, label: "Stages mapped" },
+    { value: "100%", label: "Source-grounded" },
+    { value: `${strongShare}%`, label: "Strong evidence" },
+  ];
 
   return (
     <>
       <Nav />
       <main className="mx-auto max-w-6xl px-6 py-8">
-        {/* Hero */}
-        <section className="mb-8">
-          <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">The verified journey</p>
-          <h1 className="font-serif text-3xl md:text-[2.6rem] font-semibold tracking-tight max-w-3xl leading-[1.08]">
-            Walk the pregnancy &amp; postpartum journey —{" "}
-            <span className="text-plum-700">every stage backed by checked, sourced evidence.</span>
-          </h1>
-          <p className="mt-4 text-muted max-w-2xl">
-            A living map from preconception through the first year, across {marketsCovered} markets. Click any
-            stage to see what the evidence says — and where guidance genuinely differs by market, the map shows
-            it rather than flattening it.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link href="/database" className="btn-primary">Browse the full database →</Link>
-            <Link
-              href="/chat"
-              className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:border-plum-400 transition-colors"
-            >
-              Ask the chatbot
-            </Link>
-            <span className="text-sm text-muted">
-              <strong className="text-ink">{totalVerified}</strong> verified entries and growing
-            </span>
+        {/* Hero — tight headline + a data strip */}
+        <section className="mb-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-1.5">The verified journey</p>
+              <h1 className="font-serif text-3xl md:text-[2.4rem] font-semibold tracking-tight leading-[1.05]">
+                Pregnancy &amp; postpartum, <span className="text-plum-700">verified.</span>
+              </h1>
+            </div>
+            <div className="flex gap-2">
+              <Link href="/database" className="btn-primary">Database →</Link>
+              <Link href="/chat" className="inline-flex items-center rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:border-plum-400 transition-colors">Chatbot</Link>
+            </div>
+          </div>
+
+          {/* Data strip */}
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-5 divide-x divide-line rounded-2xl border border-line bg-surface overflow-hidden">
+            {stats.map((s) => (
+              <div key={s.label} className="px-4 py-3">
+                <div className="font-serif text-2xl font-semibold tracking-tight text-plum-700">{s.value}</div>
+                <div className="text-[11px] uppercase tracking-wide text-muted mt-0.5">{s.label}</div>
+              </div>
+            ))}
           </div>
         </section>
 

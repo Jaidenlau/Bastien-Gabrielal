@@ -265,18 +265,21 @@ function StageDetail({ meta, d }: { meta: StageMeta; d?: JourneyStageData }) {
         ))}
       </div>
 
-      {/* Representative claims */}
-      <div className="mt-5 space-y-2.5">
-        {d.topClaims.map((c, i) => (
-          <div key={i} className="flex gap-3 border-t border-line pt-2.5 first:border-0 first:pt-0">
+      {/* Representative claims — click through to full provenance */}
+      <div className="mt-5 space-y-1">
+        {d.topClaims.map((c) => (
+          <Link
+            key={c.id}
+            href={`/claim/${c.id}`}
+            className="group/c flex gap-3 rounded-lg -mx-2 px-2 py-2 hover:bg-plum-50/50 transition-colors"
+          >
             <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${EV[c.evidence_level as keyof typeof EV]?.cls || "bg-line"}`} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-sm leading-snug">{c.statement}</p>
-              <p className="text-[11px] text-muted mt-0.5">
-                {c.market}{c.source ? ` · ${c.source}` : ""}
-              </p>
+              <p className="text-[11px] text-muted mt-0.5">{c.market}{c.source ? ` · ${c.source}` : ""}</p>
             </div>
-          </div>
+            <span className="self-center text-xs text-muted opacity-0 group-hover/c:opacity-100 transition-opacity">→</span>
+          </Link>
         ))}
       </div>
     </div>

@@ -119,6 +119,7 @@ export interface JourneyStageData {
   evidence: { strong_evidence: number; traditional_practice: number; anecdotal: number };
   domains: string[];
   topClaims: {
+    id: string;
     statement: string;
     market: string;
     evidence_level: string;
@@ -150,6 +151,7 @@ export async function getJourneyData(): Promise<Record<string, JourneyStageData>
   for (const [stage, list] of Object.entries(byStage)) {
     list.sort((a, b) => (rank[a.evidence_level] ?? 9) - (rank[b.evidence_level] ?? 9));
     out[stage].topClaims = list.slice(0, 4).map((c) => ({
+      id: c.id,
       statement: c.statement,
       market: c.market,
       evidence_level: c.evidence_level,
@@ -222,6 +224,43 @@ export async function getReviewClaims(): Promise<Claim[]> {
               grounded desc, market, life_stage`
   );
   return attachSources(claims);
+}
+
+// Full provenance for one claim: the claim, all its sources with quotes, and
+// related claims (conflicting, or peers on the same topic/stage in other markets).
+export interface ClaimDetail {
+  claim: Claim;
+  related: { claim: Claim; relation: "conflicts" | "peer" }[];
+}
+export async function getClaimDetail(id: string): Promise<ClaimDetail | null> {
+  const [claim] = await q<Claim>(`select * from claims where id = $1`, [id]);
+  if (!claim) return null;
+  const [withSources] = await attachSources([claim]);
+
+  // Explicit conflict relations.
+  const conflictRows = await q<{ id: string }>(
+    `select claim_b as id from claim_relations where claim_a = $1 and relation='conflicts'
+     union
+     select claim_a as id from claim_relations where claim_b = $1 and relation='conflicts'`,
+    [id]
+  );
+  const conflictIds = new Set(conflictRows.map((r) => r.id));
+
+  // Peers: same topic + life stage, other markets, published — the cross-market view.
+  const peers = await q<Claim>(
+    `select * from claims
+     where status='published' and id <> $1 and life_stage = $2 and topic_domain = $3`,
+    [id, claim.life_stage, claim.topic_domain]
+  );
+  const relatedClaims = await attachSources(peers);
+  const related = relatedClaims.map((c) => ({
+    claim: c,
+    relation: (conflictIds.has(c.id) ? "conflicts" : "peer") as "conflicts" | "peer",
+  }));
+  // Surface conflicts first.
+  related.sort((a, b) => (a.relation === "conflicts" ? -1 : 1) - (b.relation === "conflicts" ? -1 : 1));
+
+  return { claim: withSources, related };
 }
 
 async function attachSources(claims: Claim[]): Promise<Claim[]> {

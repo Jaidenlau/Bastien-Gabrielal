@@ -1,0 +1,147 @@
+import Nav from "@/components/Nav";
+import Link from "next/link";
+import MarketTag from "@/components/MarketTag";
+import EvidenceBadge from "@/components/EvidenceBadge";
+import { getClaimDetail } from "@/lib/data";
+import { stageLabel, topicLabel, marketLabel, EvidenceLevel } from "@/lib/types";
+import { notFound } from "next/navigation";
+
+export const dynamic = "force-dynamic";
+
+function fmt(d?: string | null) {
+  if (!d) return null;
+  try {
+    return new Date(d).toISOString().slice(0, 10);
+  } catch {
+    return d;
+  }
+}
+
+export default async function ClaimPage({ params }: { params: { id: string } }) {
+  const detail = await getClaimDetail(params.id);
+  if (!detail) notFound();
+  const { claim, related } = detail;
+  const conf = typeof claim.entailment_confidence === "number" ? Math.round(claim.entailment_confidence * 100) : null;
+  const supporting = (claim.sources || []).filter((s) => s.relation === "supports" || !s.relation);
+
+  return (
+    <>
+      <Nav />
+      <main className="mx-auto max-w-5xl px-6 py-8">
+        <Link href="/database" className="text-sm text-muted hover:text-ink">← Database</Link>
+
+        {/* Header */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <MarketTag code={claim.market} />
+          {claim.evidence_level && <EvidenceBadge level={claim.evidence_level as EvidenceLevel} />}
+          <span className="text-[11px] uppercase tracking-wide text-muted">
+            {stageLabel(claim.life_stage)} · {topicLabel(claim.topic_domain)}
+          </span>
+        </div>
+        <h1 className="mt-3 font-serif text-2xl md:text-3xl font-semibold tracking-tight leading-snug max-w-3xl">
+          {claim.statement}
+        </h1>
+
+        <div className="mt-6 grid lg:grid-cols-[1fr_300px] gap-8 items-start">
+          {/* Main: sources */}
+          <div>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted mb-3">
+              Sources &amp; verbatim evidence
+            </h2>
+            <div className="space-y-4">
+              {supporting.map((s, i) => (
+                <div key={i} className="border-l-2 border-plum-200 pl-4">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    {s.url ? (
+                      <a href={s.url} target="_blank" rel="noreferrer" className="font-medium text-plum-700 hover:underline underline-offset-2">
+                        {s.publisher}
+                      </a>
+                    ) : (
+                      <span className="font-medium">{s.publisher}</span>
+                    )}
+                    {s.grounded && (
+                      <span className="pill bg-strong-bg text-strong-fg" title="Quote found verbatim in the retrieved source.">
+                        <span className="h-1.5 w-1.5 rounded-full bg-strong-dot" /> grounded
+                      </span>
+                    )}
+                  </div>
+                  {s.excerpt && (
+                    <blockquote className="mt-2 text-[15px] italic leading-relaxed text-ink/90">“{s.excerpt}”</blockquote>
+                  )}
+                  <div className="mt-1.5 flex flex-wrap gap-x-4 text-[11px] text-muted">
+                    {s.title && <span>{s.title}</span>}
+                    {fmt(s.checked_on) && <span>checked {fmt(s.checked_on)}</span>}
+                    {fmt(s.published_date) && <span>published {fmt(s.published_date)}</span>}
+                  </div>
+                </div>
+              ))}
+              {supporting.length === 0 && <p className="text-muted text-sm">No sources recorded.</p>}
+            </div>
+
+            {claim.confidence_note && (
+              <div className="mt-6">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">Reviewer note</h2>
+                <p className="text-sm text-muted leading-relaxed">{claim.confidence_note}</p>
+              </div>
+            )}
+
+            {/* Related / cross-market */}
+            {related.length > 0 && (
+              <div className="mt-8">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted mb-3">
+                  Across markets ({related.length})
+                </h2>
+                <div className="space-y-2">
+                  {related.map(({ claim: r, relation }) => (
+                    <Link
+                      key={r.id}
+                      href={`/claim/${r.id}`}
+                      className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 hover:border-plum-400 transition-colors"
+                    >
+                      <MarketTag code={r.market} />
+                      <span className="min-w-0 flex-1 text-sm leading-snug">{r.statement}</span>
+                      {relation === "conflicts" && (
+                        <span className="pill bg-anec-bg text-anec-fg shrink-0">⚡ diverges</span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Sidebar: the machine verdict */}
+          <aside className="card p-5 lg:sticky lg:top-24">
+            <div className="text-xs font-semibold uppercase tracking-widest text-plum-600 mb-3">Verification verdict</div>
+            <dl className="space-y-3 text-sm">
+              <Row label="Grounded" value={claim.grounded ? "Yes — verbatim" : "No"} good={!!claim.grounded} />
+              <Row label="Entailment" value={conf !== null ? `${conf}%` : "—"} good={conf !== null && conf >= 70} />
+              <Row label="Corroboration" value={`${claim.corroboration_count ?? 0} source${(claim.corroboration_count ?? 0) === 1 ? "" : "s"}`} />
+              <Row label="Evidence level" value={claim.evidence_level?.replace(/_/g, " ") || "—"} />
+              <Row label="Market" value={marketLabel(claim.market)} />
+              <Row label="Verifier" value={claim.verifier_model || "—"} />
+              <Row label="Verified" value={fmt(claim.verified_at) || fmt(claim.review_date) || "—"} />
+            </dl>
+            <p className="mt-4 border-t border-line pt-3 text-[11px] text-muted leading-relaxed">
+              Published only after every quote is verbatim-grounded and clears adversarial entailment (≥70%).
+              The database rejects anything that doesn&apos;t.
+            </p>
+          </aside>
+        </div>
+
+        <footer className="mt-12 border-t border-line pt-6 text-[11px] text-muted">
+          Evidence-strength curation, not medical advice. Verify with a qualified clinician.
+        </footer>
+      </main>
+    </>
+  );
+}
+
+function Row({ label, value, good }: { label: string; value: string; good?: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <dt className="text-muted">{label}</dt>
+      <dd className={`text-right font-medium ${good ? "text-strong-fg" : "text-ink"}`}>{value}</dd>
+    </div>
+  );
+}
