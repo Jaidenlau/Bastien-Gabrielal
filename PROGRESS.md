@@ -15,7 +15,7 @@ Legend: ✅ done · 🟡 partial / in progress · ⬜ to do · 🔑 needs someth
 - ✅ `SCHEMA.md` — data model
 - ✅ `EVIDENCE-RUBRIC.md` — 3-level rating method
 - ✅ `VERIFICATION.md` — verification process + two-level trust model
-- 🟡 Per-market trusted-source registry (started in rubric; needs a real curated list per market)
+- 🟡 Per-market trusted-source registry (`app/scripts/source-registry.json` — real curated list started, US/EU/AU; grow it to scale coverage)
 
 ## 2. Database spine (`db/`)
 - ✅ Full schema (enums, tables, cross-links, vector layer) — validated on PG16 + pgvector
@@ -32,7 +32,12 @@ Legend: ✅ done · 🟡 partial / in progress · ⬜ to do · 🔑 needs someth
 - ✅ Pilot verified against REAL sources (ACOG, CDC, NHS, PMC) — real URLs, verbatim quotes, dates
 - ✅ Pipeline caught a fabricated "quote" and a wrong threshold; AU claim held back as hidden draft
 - ✅ Automated **audit view** (`/review`) + `npm run verify` runner + per-claim re-verify
-- 🔑 Live re-verification runs on deploy (needs network + ANTHROPIC_API_KEY on Railway/Vercel)
+- ✅ **Content ingestion engine** (`npm run ingest`): source → draft → verbatim-ground → entail →
+  publish only what passes. Validated live on Anthropic `claude-sonnet-5` (one page → ~6 verified claims)
+- ✅ Provider layer made configurable: chatbot = Anthropic (default) or Kimi/Moonshot (switchable);
+  verifier kept independent on Anthropic. Fixed dead default model (`claude-3-5-sonnet-latest` → `claude-sonnet-5`)
+- 🔑 Live re-verification / ingestion run where the network is open (your machine or a Vercel job);
+  needs `ANTHROPIC_API_KEY` (+ `OPENAI_API_KEY` for embeddings)
 - ⬜ Source + verify the AU postnatal-depression claim (RANZCOG / COPE) so it can pass the gates
 
 ## 4. Web app (`app/`)

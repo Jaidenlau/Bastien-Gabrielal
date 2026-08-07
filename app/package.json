@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "embed": "node scripts/embed.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "ingest": "node scripts/ingest.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.27.3",

@@ -74,6 +74,60 @@ async function attachSources(claims: Retrieved[]): Promise<Retrieved[]> {
   return claims.map((c) => ({ ...c, sources: byClaim[c.id] || [] }));
 }
 
+// --- Chat provider (Anthropic default; Kimi/Moonshot switchable) ------------
+// Returns generated text, or null if no provider is configured / the call fails.
+async function generateAnswer(system: string, user: string): Promise<string | null> {
+  const provider = (process.env.CHAT_PROVIDER || "anthropic").toLowerCase();
+
+  // Kimi (Moonshot) — OpenAI-compatible chat completions.
+  if (provider === "kimi") {
+    const key = process.env.KIMI_API_KEY || process.env.MOONSHOT_API_KEY;
+    if (!key) return null;
+    const base = process.env.KIMI_BASE_URL || "https://api.moonshot.ai/v1";
+    const model = process.env.CHAT_MODEL || "kimi-k2-0711-preview";
+    try {
+      const res = await fetch(`${base}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          max_tokens: 700,
+          temperature: 0.3,
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: user },
+          ],
+        }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Anthropic (default).
+  if (process.env.ANTHROPIC_API_KEY) {
+    try {
+      const { default: Anthropic } = await import("@anthropic-ai/sdk");
+      const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+      const model = process.env.CHAT_MODEL || "claude-sonnet-5";
+      const msg = await client.messages.create({
+        model,
+        max_tokens: 700,
+        system,
+        messages: [{ role: "user", content: user }],
+      });
+      return msg.content.map((b: any) => (b.type === "text" ? b.text : "")).join("");
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
 // --- Answer generation ------------------------------------------------------
 export interface ChatResult {
   answer: string;
@@ -103,30 +157,18 @@ export async function answer(query: string, markets: Market[]): Promise<ChatResu
     )
     .join("\n");
 
-  // Generate with Claude when a key is present; otherwise return an extractive
-  // answer straight from the retrieved passages so the flow is fully demoable.
-  if (process.env.ANTHROPIC_API_KEY) {
-    try {
-      const { default: Anthropic } = await import("@anthropic-ai/sdk");
-      const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-      const model = process.env.CHAT_MODEL || "claude-3-5-sonnet-latest";
-      const msg = await client.messages.create({
-        model,
-        max_tokens: 700,
-        system:
-          "You answer strictly from the provided verified passages. Never use outside knowledge. " +
-          "Cite passages as [n]. When markets differ, present each market's guidance separately and " +
-          "state the evidence level (strong evidence / traditional practice / anecdotal). Never give " +
-          "medical advice — describe what the evidence says. Be concise.",
-        messages: [
-          { role: "user", content: `Question: ${query}\n\nVerified passages:\n${context}` },
-        ],
-      });
-      const text = msg.content.map((b: any) => (b.type === "text" ? b.text : "")).join("");
-      return { answer: text, disclaimer: DISCLAIMER, sources: retrieved, grounded: true };
-    } catch (e) {
-      // fall through to extractive
-    }
+  // Generate with the configured chat provider (Anthropic by default; Kimi/Moonshot
+  // when CHAT_PROVIDER=kimi). Falls back to an extractive answer if no key/provider
+  // is available, so the flow is always demoable.
+  const system =
+    "You answer strictly from the provided verified passages. Never use outside knowledge. " +
+    "Cite passages as [n]. When markets differ, present each market's guidance separately and " +
+    "state the evidence level (strong evidence / traditional practice / anecdotal). Never give " +
+    "medical advice — describe what the evidence says. Be concise.";
+  const user = `Question: ${query}\n\nVerified passages:\n${context}`;
+  const generated = await generateAnswer(system, user);
+  if (generated) {
+    return { answer: generated, disclaimer: DISCLAIMER, sources: retrieved, grounded: true };
   }
 
   const extractive =

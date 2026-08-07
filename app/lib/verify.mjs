@@ -52,8 +52,11 @@ function stripHtml(html) {
 // A separate verifier model gets ONLY the grounded quotes (never its own memory)
 // and is told to try to REFUTE that they support the claim. Returns 0..1 support.
 export async function entailClaim(statement, quotes, { apiKey, model } = {}) {
+  // The verifier is deliberately kept on Anthropic and its OWN model env
+  // (VERIFIER_MODEL) so it stays an independent checker even when the chatbot
+  // is switched to another provider (e.g. Kimi).
   apiKey = apiKey || process.env.ANTHROPIC_API_KEY;
-  model = model || process.env.CHAT_MODEL || "claude-3-5-sonnet-latest";
+  model = model || process.env.VERIFIER_MODEL || "claude-sonnet-5";
   if (!apiKey) return { supported: null, confidence: null, reason: "no ANTHROPIC_API_KEY", model: null };
 
   const sys =

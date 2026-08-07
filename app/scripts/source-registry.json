@@ -1,0 +1,34 @@
+[
+  {
+    "publisher": "NHS",
+    "title": "Vitamins, supplements and nutrition in pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/keeping-well/vitamins-minerals-and-supplements/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "sampleFile": "nhs-vitamins.txt"
+  },
+  {
+    "publisher": "WHO",
+    "title": "Infant and young child feeding",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_months_1_3",
+    "credibility_tier": 1,
+    "sampleFile": "who-breastfeeding.txt"
+  },
+  { "publisher": "ACOG", "title": "Nutrition During Pregnancy", "url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1 },
+  { "publisher": "ACOG", "title": "Group B Strep and Pregnancy", "url": "https://www.acog.org/womens-health/faqs/group-b-strep-and-pregnancy", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1 },
+  { "publisher": "ACOG", "title": "Exercise During Pregnancy", "url": "https://www.acog.org/womens-health/faqs/exercise-during-pregnancy", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t2", "credibility_tier": 1 },
+  { "publisher": "CDC", "title": "Breastfeeding", "url": "https://www.cdc.gov/breastfeeding/about/index.html", "source_type": "public_health_body", "market": "US", "life_stage_hint": "postpartum_months_1_3", "credibility_tier": 1 },
+  { "publisher": "CDC", "title": "Urgent Maternal Warning Signs", "url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html", "source_type": "public_health_body", "market": "US", "life_stage_hint": "postpartum_early", "credibility_tier": 1 },
+  { "publisher": "NHS", "title": "20-week screening scan", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/20-week-screening-scan/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t2", "credibility_tier": 1 },
+  { "publisher": "NHS", "title": "Your body after the birth", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/your-body/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_early", "credibility_tier": 1 },
+  { "publisher": "NHS", "title": "Postnatal depression", "url": "https://www.nhs.uk/mental-health/conditions/post-natal-depression/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_early", "credibility_tier": 1 },
+  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Folate and pregnancy", "url": "https://www.pregnancybirthbaby.org.au/folate-and-pregnancy", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1 },
+  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Baby movements during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/movements-your-baby-makes-during-pregnancy", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1 },
+  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Postnatal depression", "url": "https://www.pregnancybirthbaby.org.au/postnatal-depression", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "postpartum_early", "credibility_tier": 1 },
+  { "publisher": "WHO", "title": "Postnatal care", "url": "https://www.who.int/health-topics/postnatal-care", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_early", "credibility_tier": 1 }
+]

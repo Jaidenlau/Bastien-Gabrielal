@@ -59,10 +59,17 @@ in two places below (marked ⚠️).
    | `DATABASE_URL` | the Railway connection string from step 1 |
    | `SITE_PASSWORD` | the shared password you and your wife will type to enter |
    | `AUTH_SECRET` | a long random string (e.g. `openssl rand -hex 32`) |
-   | `OPENAI_API_KEY` | your OpenAI key |
-   | `ANTHROPIC_API_KEY` | your Anthropic key |
+   | `ANTHROPIC_API_KEY` | your Anthropic key (chatbot default + verifier) |
+   | `CHAT_PROVIDER` | `anthropic` (default) — or `kimi` to use Moonshot for chat |
+   | `CHAT_MODEL` | `claude-sonnet-5` (Anthropic) — or a Kimi model if `CHAT_PROVIDER=kimi` |
+   | `VERIFIER_MODEL` | `claude-sonnet-5` (adversarial verifier, kept on Anthropic) |
+   | `OPENAI_API_KEY` | *(optional)* your OpenAI key — **only** used for embeddings |
    | `EMBEDDING_MODEL` | `text-embedding-3-small` |
-   | `CHAT_MODEL` | `claude-3-5-sonnet-latest` |
+   | `KIMI_API_KEY` / `KIMI_BASE_URL` | *(optional)* only if `CHAT_PROVIDER=kimi` |
+
+   > **Model note:** `claude-3-5-sonnet-latest` is **not** on every account — use
+   > `claude-sonnet-5` (or `claude-opus-5`). The app works with **no** AI keys too
+   > (keyword search + extractive answers); keys upgrade it to full RAG + live verification.
 
 4. Click **Deploy**. First build takes ~1–2 min. When it's green, open the URL → you'll
    hit the password gate → enter `SITE_PASSWORD` → you're in.
@@ -89,9 +96,32 @@ npm run verify    # re-runs the 4-gate pipeline against LIVE sources
 ```
 
 - After `npm run embed`, the chatbot and the search bar use semantic vector search
-  (before it, they fall back to keyword search — still functional).
+  (before it, they fall back to keyword search — still functional). **Needs `OPENAI_API_KEY`.**
 - `npm run verify` re-grounds every quote against the live pages and re-runs adversarial
   entailment; it only updates a claim when its sources are reachable (never falsely demotes).
+
+---
+
+## 3b. Scale the content — the ingestion engine (`npm run ingest`)
+
+This is the machine that grows the knowledge base without lowering the accuracy bar.
+For every source in `app/scripts/source-registry.json` it: fetches the page → asks the
+drafting model to extract claims **with verbatim quotes** → verbatim-grounds each quote
+(deterministic — paraphrase/hallucination is dropped) → runs adversarial entailment →
+inserts **only what passes** as `published`, everything else as `in_review`.
+
+```bash
+cd app
+npm run ingest                 # whole registry (needs an open network for fetching)
+npm run ingest -- --market EU  # one market
+npm run ingest -- --limit 5    # first 5 sources
+npm run ingest -- --sample     # bundled sample text only (no network needed)
+```
+
+- Add more authoritative pages to `scripts/source-registry.json` to grow coverage.
+- Re-running is safe: an already-ingested quote for a source is skipped (deduped).
+- One typical authoritative page yields ~5–10 verified claims, so the registry is the
+  dial for going from dozens to hundreds of entries.
 
 ---
 
