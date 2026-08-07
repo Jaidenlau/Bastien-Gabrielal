@@ -14,6 +14,31 @@ export const EVIDENCE: Record<EvidenceLevel, { label: string; tone: "strong" | "
   anecdotal: { label: "Anecdotal", tone: "anec" },
 };
 
+// The combined cross-market view is the default lens. A single market is a drill-down.
+export type MarketView = "combined" | Market;
+
+export function isMarket(v: string | undefined | null): v is Market {
+  return v === "US" || v === "EU" || v === "CN" || v === "AU";
+}
+
+export function marketLabel(code: Market): string {
+  return MARKETS.find((m) => m.code === code)?.label ?? code;
+}
+
+// Human labels for the topic taxonomy (the axis the combined view synthesises along).
+export const TOPIC_LABELS: Record<string, { label: string; icon: string }> = {
+  physical: { label: "Physical recovery", icon: "🫀" },
+  hormonal: { label: "Hormonal", icon: "🔁" },
+  nutritional: { label: "Nutrition", icon: "🥗" },
+  emotional_mental: { label: "Emotional & mental health", icon: "🧠" },
+  medical_clinical: { label: "Clinical & warning signs", icon: "🩺" },
+  social_support: { label: "Care culture & support", icon: "🤝" },
+};
+
+export function topicLabel(code: string): string {
+  return TOPIC_LABELS[code]?.label ?? code.replace(/_/g, " ");
+}
+
 export const LIFE_STAGES: { code: string; label: string; group: "Pregnancy" | "Postpartum" }[] = [
   { code: "pregnancy_t1", label: "First trimester", group: "Pregnancy" },
   { code: "pregnancy_t2", label: "Second trimester", group: "Pregnancy" },

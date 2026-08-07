@@ -55,6 +55,43 @@ export async function getClaimsForStage(stageId: string): Promise<Claim[]> {
   return attachSources(claims);
 }
 
+// Combined-first: published claims for the whole KB, or a single market drill-down.
+// `market = null` returns every market (the default combined lens).
+export async function getPublishedClaims(market: Market | null): Promise<Claim[]> {
+  const rows = await q<Claim>(
+    `select * from claims
+     where status='published' and ($1::market is null or market = $1::market)
+     order by life_stage, topic_domain,
+              array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], evidence_level::text),
+              market`,
+    [market]
+  );
+  return attachSources(rows);
+}
+
+// Claim ids that participate in a recorded cross-market conflict — used to flag
+// divergence on a combined insight card.
+export async function getConflictClaimIds(): Promise<Set<string>> {
+  const rows = await q<{ id: string }>(
+    `select claim_a as id from claim_relations where relation='conflicts'
+     union
+     select claim_b as id from claim_relations where relation='conflicts'`
+  );
+  return new Set(rows.map((r) => r.id));
+}
+
+export async function getCounts(market: Market | null): Promise<Record<string, number>> {
+  const rows = await q<{ evidence_level: string; n: string }>(
+    `select evidence_level, count(*) as n from claims
+     where status='published' and ($1::market is null or market = $1::market)
+     group by evidence_level`,
+    [market]
+  );
+  const out: Record<string, number> = { strong_evidence: 0, traditional_practice: 0, anecdotal: 0 };
+  for (const r of rows) out[r.evidence_level] = Number(r.n);
+  return out;
+}
+
 export async function getEvidenceCounts(markets: Market[]): Promise<Record<string, number>> {
   const filter = markets.length ? markets : null;
   const rows = await q<{ evidence_level: string; n: string }>(
