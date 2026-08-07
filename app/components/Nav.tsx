@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Journey" },
+  { href: "/database", label: "Database" },
   { href: "/competitors", label: "Competitors" },
-  { href: "/chat", label: "Ask" },
-  { href: "/review", label: "Verification" },
+  { href: "/chat", label: "Chatbot" },
 ];
 
 export default function Nav() {
@@ -23,7 +23,10 @@ export default function Nav() {
         </Link>
         <nav className="flex items-center gap-1">
           {LINKS.map((l) => {
-            const active = l.href === "/" ? path === "/" : path.startsWith(l.href);
+            const active =
+              l.href === "/"
+                ? path === "/"
+                : path.startsWith(l.href) || (l.href === "/database" && path.startsWith("/review"));
             return (
               <Link
                 key={l.href}

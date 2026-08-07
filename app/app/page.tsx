@@ -1,167 +1,119 @@
 import Nav from "@/components/Nav";
-import MarketToggle from "@/components/MarketToggle";
-import SearchBar from "@/components/SearchBar";
-import EvidenceBadge from "@/components/EvidenceBadge";
-import MarketTag from "@/components/MarketTag";
-import { getPublishedClaims, getCounts, getConflictClaimIds } from "@/lib/data";
-import {
-  isMarket,
-  stageLabel,
-  topicLabel,
-  marketLabel,
-  TOPIC_LABELS,
-  LIFE_STAGES,
-  Market,
-  Claim,
-  EvidenceLevel,
-} from "@/lib/types";
+import Link from "next/link";
+import { getStageRollup, StageRollup } from "@/lib/data";
+import { MARKETS, TOPIC_LABELS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-interface Insight {
-  key: string;
-  life_stage: string;
-  topic_domain: string;
-  claims: Claim[];
-  markets: Market[];
-  divergent: boolean;
-  consensus: boolean;
+// The journey, in order. Timeframes + icons give the map its spine.
+// (Deeper stage content — Parts B & C — fills in behind these nodes.)
+interface StageMeta {
+  code: string;
+  label: string;
+  timeframe: string;
+  icon: string;
 }
+const PHASES: { phase: string; blurb: string; stages: StageMeta[] }[] = [
+  {
+    phase: "Pregnancy",
+    blurb: "Trimester by trimester — physical, hormonal, nutritional and emotional change.",
+    stages: [
+      { code: "preconception", label: "Preconception", timeframe: "Before pregnancy", icon: "🌱" },
+      { code: "pregnancy_t1", label: "First trimester", timeframe: "Weeks 1–12", icon: "🤍" },
+      { code: "pregnancy_t2", label: "Second trimester", timeframe: "Weeks 13–26", icon: "🌸" },
+      { code: "pregnancy_t3", label: "Third trimester", timeframe: "Weeks 27–40", icon: "🤰" },
+    ],
+  },
+  {
+    phase: "Postpartum",
+    blurb: "Early recovery through the first year — the stage most brands skip.",
+    stages: [
+      { code: "postpartum_early", label: "Early recovery", timeframe: "0–6 weeks", icon: "🩹" },
+      { code: "postpartum_months_1_3", label: "Months 1–3", timeframe: "Settling in", icon: "🍼" },
+      { code: "postpartum_months_4_12", label: "Months 4–12", timeframe: "The first year", icon: "👶" },
+    ],
+  },
+];
 
-const EVIDENCE_RANK: Record<string, number> = {
-  strong_evidence: 0,
-  traditional_practice: 1,
-  anecdotal: 2,
-};
-
-export default async function Dashboard({
-  searchParams,
-}: {
-  searchParams: { market?: string };
-}) {
-  const view: Market | null = isMarket(searchParams.market) ? searchParams.market : null;
-  const combined = view === null;
-
-  const [claims, counts, conflictIds] = await Promise.all([
-    getPublishedClaims(view),
-    getCounts(view),
-    getConflictClaimIds(),
-  ]);
-
-  // Synthesise market-specific claims into one insight per (life_stage × topic).
-  const map = new Map<string, Insight>();
-  for (const c of claims) {
-    const key = `${c.life_stage}::${c.topic_domain}`;
-    let ins = map.get(key);
-    if (!ins) {
-      ins = { key, life_stage: c.life_stage, topic_domain: c.topic_domain, claims: [], markets: [], divergent: false, consensus: false };
-      map.set(key, ins);
-    }
-    ins.claims.push(c);
-    if (!ins.markets.includes(c.market)) ins.markets.push(c.market);
-  }
-  const insights = Array.from(map.values());
-  for (const ins of insights) {
-    const levels = new Set(ins.claims.map((c) => c.evidence_level));
-    const hasConflict = ins.claims.some((c) => conflictIds.has(c.id));
-    ins.divergent = hasConflict || levels.size > 1;
-    ins.consensus = combined && !ins.divergent && ins.markets.length >= 3;
-    ins.claims.sort(
-      (a, b) =>
-        (EVIDENCE_RANK[a.evidence_level] ?? 9) - (EVIDENCE_RANK[b.evidence_level] ?? 9)
-    );
-  }
-
-  // Order life stages by the taxonomy, split into Pregnancy / Postpartum bands.
-  const stageOrder = LIFE_STAGES.map((s) => s.code);
-  insights.sort(
-    (a, b) => stageOrder.indexOf(a.life_stage) - stageOrder.indexOf(b.life_stage)
-  );
-  const bands: { group: string; items: Insight[] }[] = [];
-  for (const grp of ["Pregnancy", "Postpartum"]) {
-    const codes = LIFE_STAGES.filter((s) => s.group === grp).map((s) => s.code);
-    const items = insights.filter((i) => codes.includes(i.life_stage));
-    if (items.length) bands.push({ group: grp, items });
-  }
-
-  const total = counts.strong_evidence + counts.traditional_practice + counts.anecdotal;
-  const divergentCount = insights.filter((i) => i.divergent).length;
+export default async function JourneyPage() {
+  const rollup = await getStageRollup();
+  const totalVerified = Object.values(rollup).reduce((n, r) => n + r.count, 0);
 
   return (
     <>
       <Nav />
       <main className="mx-auto max-w-6xl px-6 py-8">
         {/* Hero */}
-        <div className="mb-7">
-          <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">
-            The verified foundation
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight max-w-2xl leading-tight">
-            One combined view of the pregnancy &amp; postpartum journey —{" "}
-            <span className="text-plum-700">sourced, dated, and rated by evidence.</span>
+        <section className="mb-10">
+          <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">The verified journey</p>
+          <h1 className="font-serif text-3xl md:text-4xl font-semibold tracking-tight max-w-3xl leading-[1.1]">
+            Walk the pregnancy &amp; postpartum journey —{" "}
+            <span className="text-plum-700">every stage backed by checked, sourced evidence.</span>
           </h1>
-          <p className="mt-3 text-muted max-w-2xl">
-            {combined ? (
-              <>
-                You&apos;re looking at the <strong>combined</strong> cross-market view: every topic
-                synthesised across the US, Europe, China, and Australia into one picture, with
-                divergences flagged where the markets genuinely disagree. Toggle a flag to drill
-                into a single market.
-              </>
-            ) : (
-              <>
-                Viewing <strong>{marketLabel(view!)}</strong> only. Switch back to{" "}
-                <strong>Combined</strong> to see every market synthesised into one view.
-              </>
-            )}
+          <p className="mt-4 text-muted max-w-2xl">
+            A living map from preconception through the first year, across the US, Europe, China and
+            Australia. Click any stage to open its verified entries. Where guidance differs by market,
+            the map shows it rather than flattening it.
           </p>
-          <div className="mt-5 max-w-2xl">
-            <SearchBar />
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link href="/database" className="btn-primary">Browse the full database →</Link>
+            <Link href="/chat" className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:border-plum-400 transition-colors">
+              Ask the chatbot
+            </Link>
+            <span className="text-sm text-muted">
+              <strong className="text-ink">{totalVerified}</strong> verified entries and growing
+            </span>
           </div>
+        </section>
+
+        {/* Legend */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted mb-8">
+          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-strong-dot" /> Strong evidence</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-trad-dot" /> Traditional practice</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-anec-dot" /> Anecdotal</span>
+          <span className="text-line">|</span>
+          <span>Click a stage to explore its verified entries</span>
         </div>
 
-        {/* Market toggle — combined-first */}
-        <div className="card p-4 mb-6">
-          <div className="text-xs font-medium uppercase tracking-wide text-muted mb-2.5">View</div>
-          <MarketToggle />
-        </div>
-
-        {/* Stat tiles */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-          <StatTile label={combined ? "Verified entries (all markets)" : "Verified entries"} value={total} accent="plum" />
-          <StatTile label="Strong evidence" value={counts.strong_evidence} accent="strong" />
-          <StatTile label="Traditional practice" value={counts.traditional_practice} accent="trad" />
-          <StatTile label="Cross-market divergences" value={divergentCount} accent="anec" />
-        </div>
-
-        {/* Insights, grouped by band → life stage */}
-        {bands.length === 0 && (
-          <p className="text-muted">No verified entries for this market yet.</p>
-        )}
-        {bands.map((band) => (
-          <section key={band.group} className="mb-10">
-            <div className="flex items-baseline gap-3 mb-4">
-              <h2 className="text-lg font-semibold tracking-tight">{band.group}</h2>
-              <span className="text-xs text-muted">{band.items.length} topic areas</span>
+        {/* The map */}
+        {PHASES.map((p) => (
+          <section key={p.phase} className="mb-12">
+            <div className="flex items-baseline gap-3 mb-1">
+              <h2 className="text-lg font-semibold tracking-tight">{p.phase}</h2>
             </div>
+            <p className="text-sm text-muted mb-5 max-w-2xl">{p.blurb}</p>
 
-            {/* group insights by life stage within the band */}
-            {groupByStage(band.items).map(([lifeStage, items]) => (
-              <div key={lifeStage} className="mb-6">
-                <div className="text-xs font-medium uppercase tracking-wide text-muted mb-2.5">
-                  {stageLabel(lifeStage)}
-                </div>
-                <div className="grid md:grid-cols-2 gap-3">
-                  {items.map((ins) => (
-                    <InsightCard key={ins.key} ins={ins} combined={combined} />
+            {/* Connected stage nodes: a path on desktop, a stack on mobile */}
+            <div className="relative">
+              <div className="hidden md:block absolute left-6 right-6 top-7 h-0.5 bg-gradient-to-r from-plum-100 via-plum-400/70 to-plum-100" aria-hidden />
+              <div className="relative grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                {p.stages.map((s) => (
+                  <StageNode key={s.code} meta={s} roll={rollup[s.code]} />
+                ))}
+                {/* pad postpartum row to keep the 4-col rhythm on desktop */}
+                {p.stages.length < 4 &&
+                  Array.from({ length: 4 - p.stages.length }).map((_, i) => (
+                    <div key={`pad-${i}`} className="hidden md:block" aria-hidden />
                   ))}
-                </div>
               </div>
-            ))}
+            </div>
           </section>
         ))}
 
-        <footer className="mt-14 border-t border-line pt-6 text-[11px] text-muted">
+        {/* Future lifecycle — reflects the roadmap without over-promising */}
+        <section className="card p-5 mb-10">
+          <div className="text-xs font-medium uppercase tracking-wide text-muted mb-2">Built to grow</div>
+          <p className="text-sm text-muted max-w-3xl">
+            This foundation extends up the full women&apos;s-health lifecycle. Coming stages —
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {["Preconception & fertility", "Menstrual health", "Perimenopause", "Menopause", "Long-term wellness"].map((t) => (
+              <span key={t} className="pill bg-canvas border border-line text-muted">{t}</span>
+            ))}
+          </div>
+        </section>
+
+        <footer className="mt-6 border-t border-line pt-6 text-[11px] text-muted">
           Evidence-strength curation, not medical advice. Verify with a qualified clinician.
         </footer>
       </main>
@@ -169,80 +121,62 @@ export default async function Dashboard({
   );
 }
 
-function groupByStage(items: Insight[]): [string, Insight[]][] {
-  const m = new Map<string, Insight[]>();
-  for (const i of items) (m.get(i.life_stage) ?? m.set(i.life_stage, []).get(i.life_stage)!).push(i);
-  return Array.from(m.entries());
-}
+function StageNode({ meta, roll }: { meta: StageMeta; roll?: StageRollup }) {
+  const count = roll?.count ?? 0;
+  const domains = roll?.domains ?? [];
+  const markets = roll?.markets ?? [];
+  const active = count > 0;
 
-function sourceLine(claim: Claim): string {
-  const pubs = (claim.sources || [])
-    .map((s) => (s.publisher || "").replace(/\s*\(.*?\)\s*/g, "").trim())
-    .filter(Boolean);
-  return Array.from(new Set(pubs)).join(" · ");
-}
-
-function InsightCard({ ins, combined }: { ins: Insight; combined: boolean }) {
-  const topic = TOPIC_LABELS[ins.topic_domain];
   return (
-    <div className="card p-5">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-lg leading-none">{topic?.icon ?? "•"}</span>
-          <h3 className="font-semibold tracking-tight truncate">{topicLabel(ins.topic_domain)}</h3>
-        </div>
-        {ins.divergent && (
-          <span className="pill bg-anec-bg text-anec-fg shrink-0" title="Guidance differs across markets or evidence levels">
-            <span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Divergent
-          </span>
-        )}
-        {ins.consensus && (
-          <span className="pill bg-strong-bg text-strong-fg shrink-0" title="Markets agree at the same evidence level">
-            <span className="h-1.5 w-1.5 rounded-full bg-strong-dot" /> Consensus
-          </span>
+    <Link
+      href={active ? `/database?stage=${meta.code}` : "/database"}
+      className={`group relative rounded-2xl border p-4 transition-all ${
+        active
+          ? "bg-surface border-line shadow-card hover:-translate-y-0.5 hover:border-plum-400"
+          : "bg-surface/60 border-dashed border-line hover:border-plum-400"
+      }`}
+    >
+      {/* node dot sitting on the path */}
+      <div className="flex items-center justify-between">
+        <span className={`grid h-11 w-11 place-items-center rounded-full text-lg ring-4 ring-canvas ${active ? "bg-plum-50" : "bg-canvas border border-line"}`}>
+          {meta.icon}
+        </span>
+        {active ? (
+          <span className="pill bg-plum-50 text-plum-700">{count} verified</span>
+        ) : (
+          <span className="pill bg-canvas border border-line text-muted">Mapping…</span>
         )}
       </div>
 
-      {combined && (
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {ins.markets.map((m) => (
-            <MarketTag key={m} code={m} />
+      <div className="mt-3">
+        <div className="font-semibold tracking-tight group-hover:text-plum-700">{meta.label}</div>
+        <div className="text-xs text-muted">{meta.timeframe}</div>
+      </div>
+
+      {/* domain coverage */}
+      {domains.length > 0 ? (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {domains.slice(0, 4).map((d) => (
+            <span key={d} className="inline-flex items-center gap-1 text-[11px] text-muted" title={TOPIC_LABELS[d]?.label ?? d}>
+              <span>{TOPIC_LABELS[d]?.icon ?? "•"}</span>
+            </span>
           ))}
         </div>
+      ) : (
+        <p className="mt-3 text-[11px] text-muted">Content in progress (Parts B–C)</p>
       )}
 
-      <div className="space-y-3">
-        {ins.claims.map((c) => (
-          <div key={c.id} className="border-l-2 border-line pl-3">
-            <div className="flex items-center gap-2 mb-1">
-              {combined && <MarketTag code={c.market} />}
-              <EvidenceBadge level={c.evidence_level as EvidenceLevel} />
-            </div>
-            <p className="text-sm leading-snug">{c.statement}</p>
-            {sourceLine(c) && (
-              <p className="mt-1 text-[11px] text-muted">Source: {sourceLine(c)}</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function StatTile({ label, value, accent }: { label: string; value: number; accent: string }) {
-  const dot: Record<string, string> = {
-    plum: "bg-plum-600",
-    strong: "bg-strong-dot",
-    trad: "bg-trad-dot",
-    anec: "bg-anec-dot",
-  };
-  return (
-    <div className="card p-4">
-      <div className="flex items-center gap-1.5 mb-2">
-        <span className={`h-2 w-2 rounded-full ${dot[accent]}`} />
-        <span className="text-xs text-muted">{label}</span>
-      </div>
-      <div className="text-2xl font-semibold tracking-tight">{value}</div>
-    </div>
+      {/* market coverage */}
+      {markets.length > 0 && (
+        <div className="mt-3 flex items-center gap-1 border-t border-line pt-3">
+          {MARKETS.filter((m) => markets.includes(m.code)).map((m) => (
+            <span key={m.code} className="text-sm" title={m.label}>{m.flag}</span>
+          ))}
+          <span className="ml-1 text-[11px] text-muted">
+            {markets.length} market{markets.length > 1 ? "s" : ""}
+          </span>
+        </div>
+      )}
+    </Link>
   );
 }

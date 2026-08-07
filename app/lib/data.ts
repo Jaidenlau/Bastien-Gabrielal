@@ -80,6 +80,36 @@ export async function getConflictClaimIds(): Promise<Set<string>> {
   return new Set(rows.map((r) => r.id));
 }
 
+// Per-stage rollup for the Journey map: how many verified insights sit at each
+// life stage, across how many markets and topic domains.
+export interface StageRollup {
+  life_stage: string;
+  count: number;
+  markets: string[];
+  domains: string[];
+}
+export async function getStageRollup(): Promise<Record<string, StageRollup>> {
+  const rows = await q<{ life_stage: string; count: string; markets: string[]; domains: string[] }>(
+    `select life_stage,
+            count(*)::int as count,
+            array_agg(distinct market::text) as markets,
+            array_agg(distinct topic_domain::text) as domains
+     from claims
+     where status = 'published'
+     group by life_stage`
+  );
+  const out: Record<string, StageRollup> = {};
+  for (const r of rows) {
+    out[r.life_stage] = {
+      life_stage: r.life_stage,
+      count: Number(r.count),
+      markets: r.markets || [],
+      domains: r.domains || [],
+    };
+  }
+  return out;
+}
+
 export async function getCounts(market: Market | null): Promise<Record<string, number>> {
   const rows = await q<{ evidence_level: string; n: string }>(
     `select evidence_level, count(*) as n from claims
