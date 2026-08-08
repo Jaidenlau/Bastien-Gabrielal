@@ -112,9 +112,10 @@ export default async function DatabasePage({
           </div>
           <Link
             href="/review"
-            className="shrink-0 inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-plum-700 hover:border-plum-400 transition-colors"
+            className="shrink-0 flex flex-col rounded-xl border border-line bg-surface px-4 py-2.5 hover:border-plum-400 transition-colors"
           >
-            🛡️ Verification audit
+            <span className="flex items-center gap-1.5 text-sm font-medium text-plum-700">🛡️ Verification audit</span>
+            <span className="text-[11px] text-muted">See how every claim is checked</span>
           </Link>
         </div>
 
