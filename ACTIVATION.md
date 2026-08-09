@@ -39,14 +39,17 @@ The two files below are **additive and idempotent** (safe to re-run — they use
 `ON CONFLICT DO NOTHING`). Do **not** re-run `db/deploy_all.sql` on an existing
 database (its `CREATE TABLE`s will error); only run these two seeds.
 
-From the repo root, with the public URL exported:
+From the repo root, with the public URL exported, run **every** seed file in
+`db/seed/` in numeric order (there may be more over time):
 ```bash
 export DATABASE_URL="postgresql://postgres:PASSWORD@HOST.proxy.rlwy.net:PORT/railway"
 
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seed/0002_expanded_content.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seed/0003_more_content.sql
+for f in db/seed/*.sql; do
+  echo "loading $f"
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+done
 
-# verify — should print 36
+# verify — should print 50 (or more, as content grows)
 psql "$DATABASE_URL" -c "select count(*) from claims where status='published';"
 ```
 > Note: use `psql`, not Railway's in-dashboard **Query** tab — that tab appends
