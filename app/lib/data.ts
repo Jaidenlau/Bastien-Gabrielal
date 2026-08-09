@@ -161,6 +161,43 @@ export async function getJourneyData(): Promise<Record<string, JourneyStageData>
   return out;
 }
 
+// --- Needs / Opportunities (Section C) ---------------------------------------
+export interface OpportunityNeed {
+  id: string;
+  life_stage: string;
+  market: Market;
+  topic_domain: string | null;
+  need_description: string;
+  existing_solutions: string | null;
+  gap_analysis: string | null;
+  gap_severity: string | null;
+  opportunity_note: string | null;
+  demand_note: string | null;
+  competitors: { id: string; company: string }[];
+}
+export async function getNeeds(market: Market | null): Promise<OpportunityNeed[]> {
+  try {
+    return await q<OpportunityNeed>(
+      `select n.id, n.life_stage, n.market, n.topic_domain, n.need_description,
+              n.existing_solutions, n.gap_analysis, n.gap_severity, n.opportunity_note, n.demand_note,
+              coalesce(
+                json_agg(json_build_object('id', c.id, 'company', c.company))
+                  filter (where c.id is not null),
+                '[]'::json
+              ) as competitors
+       from needs n
+       left join need_solutions ns on ns.need_id = n.id
+       left join competitors c on c.id = ns.competitor_id
+       where ($1::market is null or n.market = $1::market)
+       group by n.id
+       order by n.life_stage, n.gap_severity`,
+      [market]
+    );
+  } catch {
+    return [];
+  }
+}
+
 // --- Myths (belief vs evidence) & data points (by the numbers) --------------
 // Resilient: if the tables aren't loaded on the live DB yet, return [] rather
 // than erroring, so the pages still render.

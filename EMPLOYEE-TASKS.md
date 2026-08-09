@@ -79,9 +79,12 @@ psql "$DATABASE_URL" -c "select status, count(*) from claims group by status;"
 - **Section B (verified content):** delivered by the same steps — loading the seeds
   brings in the 64 curated claims + myths + data points; `npm run ingest` produces
   the deep verified bulk. Optionally curate more Chinese-language sources.
-- **Section C:** _(to be added)_
+- **Section C (needs / opportunity map):** delivered by the same "load all seeds"
+  step — `0007_needs_opportunities.sql` adds the needs/opportunity columns + data.
+  No new employee action; just make sure step 2 runs every file in `db/seed/`.
 
 ---
 
 ### Change log
 - 2026-08-09 — Created. Sections A & B activation steps.
+- 2026-08-09 — Section C added (needs/opportunities); rides the existing load-seeds step.

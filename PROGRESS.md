@@ -67,6 +67,12 @@ Legend: ✅ done · 🟡 partial / in progress · ⬜ to do · 🔑 needs someth
 - 🟡 Needs-to-solutions map: 2 illustrative entries — need real ones per stage/market
 - ⬜ **You + your wife react** to the pilot (product/direction feedback — not verification; the pipeline handles accuracy)
 
+## 5b. Section C — Needs-to-Solutions / Opportunity map ✅
+- ✅ Enriched needs model (gap severity, opportunity note, demand note) + **17 real needs** across all stages/markets
+- ✅ New **Opportunities** tab with two lenses: **strategic** (gaps, severity, whitespace, where-to-build) + **consumer** (what exists, players, shortfalls)
+- ✅ **Whitespace surfacing** — needs no competitor addresses (the clearest openings) flagged automatically
+- ✅ Cross-linked needs → competitors; market-filterable; validated + render-checked
+
 ## 6. Scale (after the gate — the bulk content work)
 - ⬜ Full trimester-by-trimester pregnancy map (all 4 markets)
 - ⬜ Broad-stage postpartum overview (early recovery → first year)
