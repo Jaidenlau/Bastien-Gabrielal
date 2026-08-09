@@ -1,12 +1,17 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import JourneyMap from "@/components/JourneyMap";
-import { getJourneyData } from "@/lib/data";
+import MarketTag from "@/components/MarketTag";
+import { getJourneyData, getMyths, getDataPoints } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
 export default async function JourneyPage() {
-  const data = await getJourneyData();
+  const [data, myths, dataPoints] = await Promise.all([
+    getJourneyData(),
+    getMyths(),
+    getDataPoints(),
+  ]);
   const vals = Object.values(data);
   const totalVerified = vals.reduce((n, r) => n + r.count, 0);
   const marketsCovered = new Set(vals.flatMap((r) => r.markets)).size;
@@ -58,6 +63,61 @@ export default async function JourneyPage() {
 
         {/* The interactive map */}
         <JourneyMap data={data} />
+
+        {/* By the numbers — key quantified facts, each sourced */}
+        {dataPoints.length > 0 && (
+          <section className="mt-10">
+            <div className="flex items-baseline gap-3 mb-4">
+              <h2 className="text-lg font-semibold tracking-tight">By the numbers</h2>
+              <span className="text-xs text-muted">the figures that matter, each sourced</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {dataPoints.map((d) => (
+                <div key={d.id} className="card p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="font-serif text-2xl font-semibold tracking-tight text-plum-700">{d.value}</div>
+                    {d.market && <MarketTag code={d.market} />}
+                  </div>
+                  <div className="text-xs text-ink leading-snug">{d.label}</div>
+                  {d.source_publisher && (
+                    <div className="mt-1.5 text-[10px] uppercase tracking-wide text-muted">{d.source_publisher}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Myths, checked — belief vs. evidence */}
+        {myths.length > 0 && (
+          <section className="mt-10">
+            <div className="flex items-baseline gap-3 mb-1">
+              <h2 className="text-lg font-semibold tracking-tight">Myths, checked</h2>
+            </div>
+            <p className="text-sm text-muted mb-4 max-w-2xl">
+              The wellness internet is full of confident half-truths. Here&apos;s what the evidence actually says.
+            </p>
+            <div className="grid md:grid-cols-2 gap-3">
+              {myths.map((m) => (
+                <div key={m.id} className="card p-5">
+                  <div className="flex items-start gap-2">
+                    <span className="pill bg-anec-bg text-anec-fg shrink-0 mt-0.5">Myth</span>
+                    <p className="text-sm text-muted line-through decoration-anec-dot/40">{m.myth}</p>
+                  </div>
+                  <div className="mt-3 flex items-start gap-2 border-t border-line pt-3">
+                    <span className="pill bg-strong-bg text-strong-fg shrink-0 mt-0.5">Evidence</span>
+                    <div className="min-w-0">
+                      <p className="text-sm leading-snug text-ink">{m.reality}</p>
+                      <p className="mt-1.5 text-[11px] text-muted">
+                        {m.market ? `${m.market} · ` : ""}{m.source_publisher}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Future lifecycle */}
         <section className="mt-8 card p-5">

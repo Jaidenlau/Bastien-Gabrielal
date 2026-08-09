@@ -58,8 +58,10 @@ Legend: ✅ done · 🟡 partial / in progress · ⬜ to do · 🔑 needs someth
 - ✅ **5 cross-market divergences** recorded as analytic relations (confinement vs gradual recovery, GBS universal vs risk-based, hygiene, activity)
 - ✅ Source registry expanded to **40 authoritative pages** → deep, genuinely pipeline-verified content when `npm run ingest` runs
 - ✅ Full integrity audit clean (every published claim grounded + entailed; no duplicates/orphans)
+- ✅ **Myths, checked** — 6 belief-vs-evidence cards on the Journey page (cuts through wellness noise)
+- ✅ **By the numbers** — 8 sourced quantified data points as stat tiles on the Journey page
 - 🟡 Bulk verified generation pending `npm run ingest` on open network (Section A activation)
-- ⬜ Section B overdeliver still open: quantified data points (→ charts), myth-vs-evidence entries, deeper native-language CN sourcing
+- ⬜ Section B overdeliver still open: deeper native-language CN sourcing (more real Chinese-language sources)
 - 🟡 Target ~10–15 **human-confirmed** entries for the sign-off gate
 - 🟡 Competitor profiles: 2, illustrative + flagged — need real, source-verified research
 - 🟡 Needs-to-solutions map: 2 illustrative entries — need real ones per stage/market

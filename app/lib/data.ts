@@ -161,6 +161,52 @@ export async function getJourneyData(): Promise<Record<string, JourneyStageData>
   return out;
 }
 
+// --- Myths (belief vs evidence) & data points (by the numbers) --------------
+// Resilient: if the tables aren't loaded on the live DB yet, return [] rather
+// than erroring, so the pages still render.
+export interface Myth {
+  id: string;
+  life_stage: string | null;
+  market: Market | null;
+  topic_domain: string | null;
+  myth: string;
+  reality: string;
+  evidence_note: string | null;
+  source_publisher: string | null;
+  source_url: string | null;
+}
+export async function getMyths(): Promise<Myth[]> {
+  try {
+    return await q<Myth>(
+      `select id, life_stage, market, topic_domain, myth, reality, evidence_note,
+              source_publisher, source_url
+       from myths order by created_at`
+    );
+  } catch {
+    return [];
+  }
+}
+
+export interface DataPoint {
+  id: string;
+  label: string;
+  value: string;
+  market: Market | null;
+  life_stage: string | null;
+  source_publisher: string | null;
+  source_url: string | null;
+}
+export async function getDataPoints(): Promise<DataPoint[]> {
+  try {
+    return await q<DataPoint>(
+      `select id, label, value, market, life_stage, source_publisher, source_url
+       from data_points order by sort, created_at`
+    );
+  } catch {
+    return [];
+  }
+}
+
 export async function getCounts(market: Market | null): Promise<Record<string, number>> {
   const rows = await q<{ evidence_level: string; n: string }>(
     `select evidence_level, count(*) as n from claims
