@@ -51,9 +51,16 @@ Legend: ✅ done · 🟡 partial / in progress · ⬜ to do · 🔑 needs someth
 - ⬜ UI cross-linking click-through (stage → needs → competitor); data links already exist
 - ⬜ Turn on **real RAG** (needs keys) + run embed pipeline so chatbot uses vector search + Claude 🔑
 
-## 5. Content — the pilot (depth-first)
-- ✅ Pilot topic (postpartum confinement) live across US/EU/CN/AU, source-verified pass
-- 🟡 Pilot depth: 4 published claims — target ~10–15 **human-confirmed** for the sign-off gate
+## 5. Content — Section B (the verified knowledge base)
+- ✅ **64 published claims** across all 7 life stages and all 4 markets (was 4), each sourced + dated + evidence-rated
+- ✅ Coverage matrix balanced — **China now spans the whole journey** (was postpartum-only)
+- ✅ **"When to seek care" red-flag entries** across stages (overdeliver: pre-eclampsia, bleeding, reduced fetal movements, urgent postpartum signs)
+- ✅ **5 cross-market divergences** recorded as analytic relations (confinement vs gradual recovery, GBS universal vs risk-based, hygiene, activity)
+- ✅ Source registry expanded to **40 authoritative pages** → deep, genuinely pipeline-verified content when `npm run ingest` runs
+- ✅ Full integrity audit clean (every published claim grounded + entailed; no duplicates/orphans)
+- 🟡 Bulk verified generation pending `npm run ingest` on open network (Section A activation)
+- ⬜ Section B overdeliver still open: quantified data points (→ charts), myth-vs-evidence entries, deeper native-language CN sourcing
+- 🟡 Target ~10–15 **human-confirmed** entries for the sign-off gate
 - 🟡 Competitor profiles: 2, illustrative + flagged — need real, source-verified research
 - 🟡 Needs-to-solutions map: 2 illustrative entries — need real ones per stage/market
 - ⬜ **You + your wife react** to the pilot (product/direction feedback — not verification; the pipeline handles accuracy)
