@@ -8,9 +8,13 @@ export interface Retrieved extends Claim {
   score?: number;
 }
 
-// --- Embedding (OpenAI) -----------------------------------------------------
+// --- Embedding (optional; never required, never OpenAI unless explicitly chosen)
+// EMBEDDING_PROVIDER defaults to "none" → keyword search. Set to "openai" only if
+// you deliberately want to use an OpenAI key. Returns null → callers fall back to
+// keyword retrieval, so the app always works with just Claude/Kimi keys.
 async function embed(text: string): Promise<number[] | null> {
-  if (!process.env.OPENAI_API_KEY) return null;
+  const provider = (process.env.EMBEDDING_PROVIDER || "none").toLowerCase();
+  if (provider !== "openai" || !process.env.OPENAI_API_KEY) return null;
   const { default: OpenAI } = await import("openai");
   const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   const model = process.env.EMBEDDING_MODEL || "text-embedding-3-small";

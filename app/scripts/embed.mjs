@@ -23,6 +23,12 @@ try {
 const { Pool } = pg;
 const MODEL = process.env.EMBEDDING_MODEL || "text-embedding-3-small";
 
+// Embeddings are OPTIONAL and never require OpenAI. Provider is controlled by
+// EMBEDDING_PROVIDER: "none" (default → keyword search), or "openai" if you
+// explicitly choose to use an OpenAI key. (A free local-model provider can be
+// added on request — no OpenAI, no key.)
+const PROVIDER = (process.env.EMBEDDING_PROVIDER || "none").toLowerCase();
+
 async function embedText(text) {
   const res = await fetch("https://api.openai.com/v1/embeddings", {
     method: "POST",
@@ -38,9 +44,13 @@ async function embedText(text) {
 }
 
 async function main() {
-  if (!process.env.OPENAI_API_KEY) {
-    console.error("OPENAI_API_KEY not set. Add it to .env.local, then re-run.");
-    process.exit(1);
+  if (PROVIDER === "none" || (PROVIDER === "openai" && !process.env.OPENAI_API_KEY)) {
+    console.log(
+      "Semantic embeddings are disabled — the app uses keyword search (no OpenAI needed).\n" +
+      "To enable semantic search later: set EMBEDDING_PROVIDER=openai + OPENAI_API_KEY,\n" +
+      "or ask for the free local-model embedder (no OpenAI, no key)."
+    );
+    process.exit(0);
   }
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,

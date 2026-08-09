@@ -61,9 +61,12 @@ in two places below (marked ⚠️).
    | `CHAT_PROVIDER` | `anthropic` (default) — or `kimi` to use Moonshot for chat |
    | `CHAT_MODEL` | `claude-sonnet-5` (Anthropic) — or a Kimi model if `CHAT_PROVIDER=kimi` |
    | `VERIFIER_MODEL` | `claude-sonnet-5` (adversarial verifier, kept on Anthropic) |
-   | `OPENAI_API_KEY` | *(optional)* your OpenAI key — **only** used for embeddings |
-   | `EMBEDDING_MODEL` | `text-embedding-3-small` |
    | `KIMI_API_KEY` / `KIMI_BASE_URL` | *(optional)* only if `CHAT_PROVIDER=kimi` |
+   | `EMBEDDING_PROVIDER` | `none` (default) — keyword search, **no OpenAI needed** |
+
+   > **No OpenAI required.** Everything runs on Claude (+ Kimi optional). Semantic
+   > search embeddings are optional and default to off (keyword search); they can be
+   > enabled later with a free local model — still no OpenAI.
 
    > **Model note:** `claude-3-5-sonnet-latest` is **not** on every account — use
    > `claude-sonnet-5` (or `claude-opus-5`). The app works with **no** AI keys too
