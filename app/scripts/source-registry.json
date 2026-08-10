@@ -1,49 +1,714 @@
 [
-  { "publisher": "NHS", "title": "Vitamins, supplements and nutrition in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/vitamins-minerals-and-supplements/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "sampleFile": "nhs-vitamins.txt", "maxClaims": 6 },
-  { "publisher": "WHO", "title": "Infant and young child feeding", "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_months_1_3", "credibility_tier": 1, "sampleFile": "who-breastfeeding.txt", "maxClaims": 6 },
-
-  { "publisher": "ACOG", "title": "Good Health Before Pregnancy: Prepregnancy Care", "url": "https://www.acog.org/womens-health/faqs/good-health-before-pregnancy-prepregnancy-care", "source_type": "professional_org", "market": "US", "life_stage_hint": "preconception", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Planning your pregnancy", "url": "https://www.nhs.uk/pregnancy/trying-for-a-baby/planning-your-pregnancy/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "preconception", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "CDC", "title": "Planning for Pregnancy", "url": "https://www.cdc.gov/preconception/planning.html", "source_type": "public_health_body", "market": "US", "life_stage_hint": "preconception", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Planning for pregnancy", "url": "https://www.pregnancybirthbaby.org.au/planning-for-pregnancy", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "preconception", "credibility_tier": 1, "maxClaims": 6 },
-
-  { "publisher": "ACOG", "title": "Nutrition During Pregnancy", "url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "maxClaims": 8 },
-  { "publisher": "ACOG", "title": "Morning Sickness: Nausea and Vomiting of Pregnancy", "url": "https://www.acog.org/womens-health/faqs/morning-sickness-nausea-and-vomiting-of-pregnancy", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Vomiting and morning sickness", "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "CDC", "title": "Alcohol Use in Pregnancy", "url": "https://www.cdc.gov/alcohol-pregnancy/about/index.html", "source_type": "public_health_body", "market": "US", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "NHS", "title": "Stop smoking in pregnancy", "url": "https://www.nhs.uk/pregnancy/keeping-well/stop-smoking/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Folate and pregnancy", "url": "https://www.pregnancybirthbaby.org.au/folate-and-pregnancy", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "maxClaims": 4 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Morning sickness", "url": "https://www.pregnancybirthbaby.org.au/morning-sickness", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "pregnancy_t1", "credibility_tier": 1, "maxClaims": 5 },
-
-  { "publisher": "NHS", "title": "20-week screening scan", "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/20-week-screening-scan/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t2", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "ACOG", "title": "Ultrasound Exams", "url": "https://www.acog.org/womens-health/faqs/ultrasound-exams", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t2", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Gestational diabetes", "url": "https://www.nhs.uk/conditions/gestational-diabetes/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t2", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "ACOG", "title": "Exercise During Pregnancy", "url": "https://www.acog.org/womens-health/faqs/exercise-during-pregnancy", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t2", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Ultrasound scan during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/ultrasound-scan", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "pregnancy_t2", "credibility_tier": 1, "maxClaims": 5 },
-
-  { "publisher": "ACOG", "title": "Group B Strep and Pregnancy", "url": "https://www.acog.org/womens-health/faqs/group-b-strep-and-pregnancy", "source_type": "professional_org", "market": "US", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "NHS", "title": "Group B streptococcus in pregnancy", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/what-happens/group-b-streptococcus/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "NHS", "title": "Pre-eclampsia", "url": "https://www.nhs.uk/conditions/pre-eclampsia/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Signs that labour has begun", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/signs-of-labour/signs-that-labour-has-begun/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Baby movements during pregnancy", "url": "https://www.pregnancybirthbaby.org.au/movements-your-baby-makes-during-pregnancy", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Pre-eclampsia", "url": "https://www.pregnancybirthbaby.org.au/pre-eclampsia", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "pregnancy_t3", "credibility_tier": 1, "maxClaims": 5 },
-
-  { "publisher": "ACOG", "title": "Postpartum Birth Control", "url": "https://www.acog.org/womens-health/faqs/postpartum-birth-control", "source_type": "professional_org", "market": "US", "life_stage_hint": "postpartum_early", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "CDC", "title": "Urgent Maternal Warning Signs", "url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html", "source_type": "public_health_body", "market": "US", "life_stage_hint": "postpartum_early", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Your body after the birth", "url": "https://www.nhs.uk/pregnancy/labour-and-birth/your-body/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_early", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Your 6-week postnatal check", "url": "https://www.nhs.uk/conditions/baby/support-and-services/your-6-week-postnatal-check/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_early", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Your body after having a baby", "url": "https://www.pregnancybirthbaby.org.au/physical-health-after-birth", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "postpartum_early", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Postnatal depression", "url": "https://www.pregnancybirthbaby.org.au/postnatal-depression", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "postpartum_early", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "PMC (peer-reviewed)", "title": "Heterogeneity of Zuo Yuezi practices among Chinese postpartum women", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12989433/", "source_type": "peer_reviewed", "market": "CN", "life_stage_hint": "postpartum_early", "credibility_tier": 2, "maxClaims": 6 },
-  { "publisher": "PMC (peer-reviewed)", "title": "Experiences of postpartum Chinese women undergoing confinement practices", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11608940/", "source_type": "peer_reviewed", "market": "CN", "life_stage_hint": "postpartum_early", "credibility_tier": 2, "maxClaims": 6 },
-
-  { "publisher": "CDC", "title": "Breastfeeding", "url": "https://www.cdc.gov/breastfeeding/about/index.html", "source_type": "public_health_body", "market": "US", "life_stage_hint": "postpartum_months_1_3", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Pelvic floor exercises", "url": "https://www.nhs.uk/conditions/pelvic-floor-exercises/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_months_1_3", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "NHS", "title": "Postnatal depression", "url": "https://www.nhs.uk/mental-health/conditions/post-natal-depression/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_months_1_3", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "NHS", "title": "Contraception after having a baby", "url": "https://www.nhs.uk/conditions/baby/support-and-services/contraception-after-having-a-baby/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_months_1_3", "credibility_tier": 1, "maxClaims": 5 },
-
-  { "publisher": "NHS", "title": "Baby's first solid foods (weaning)", "url": "https://www.nhs.uk/start-for-life/baby/weaning/", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_months_4_12", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "CDC", "title": "When, What, and How to Introduce Solid Foods", "url": "https://www.cdc.gov/nutrition/infantandtoddlernutrition/foods-and-drinks/when-to-introduce-solid-foods.html", "source_type": "public_health_body", "market": "US", "life_stage_hint": "postpartum_months_4_12", "credibility_tier": 1, "maxClaims": 6 },
-  { "publisher": "Pregnancy Birth & Baby (Australian Govt)", "title": "Introducing solid foods", "url": "https://www.pregnancybirthbaby.org.au/introducing-solid-foods", "source_type": "public_health_body", "market": "AU", "life_stage_hint": "postpartum_months_4_12", "credibility_tier": 1, "maxClaims": 5 },
-  { "publisher": "WHO", "title": "Postnatal care", "url": "https://www.who.int/health-topics/postnatal-care", "source_type": "public_health_body", "market": "EU", "life_stage_hint": "postpartum_months_4_12", "credibility_tier": 1, "maxClaims": 4 }
+  {
+    "publisher": "NHS",
+    "title": "Vitamins, supplements and nutrition in pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/keeping-well/vitamins-minerals-and-supplements/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "sampleFile": "nhs-vitamins.txt",
+    "maxClaims": 6
+  },
+  {
+    "publisher": "WHO",
+    "title": "Infant and young child feeding",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_months_1_3",
+    "credibility_tier": 1,
+    "sampleFile": "who-breastfeeding.txt",
+    "maxClaims": 6
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Good Health Before Pregnancy: Prepregnancy Care",
+    "url": "https://www.acog.org/womens-health/faqs/good-health-before-pregnancy-prepregnancy-care",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "preconception",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Planning your pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/trying-for-a-baby/planning-your-pregnancy/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "preconception",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "CDC",
+    "title": "Planning for Pregnancy",
+    "url": "https://www.cdc.gov/preconception/planning.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "preconception",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Planning for pregnancy",
+    "url": "https://www.pregnancybirthbaby.org.au/planning-for-pregnancy",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "preconception",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Nutrition During Pregnancy",
+    "url": "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Morning Sickness: Nausea and Vomiting of Pregnancy",
+    "url": "https://www.acog.org/womens-health/faqs/morning-sickness-nausea-and-vomiting-of-pregnancy",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Vomiting and morning sickness",
+    "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/vomiting-and-morning-sickness/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "CDC",
+    "title": "Alcohol Use in Pregnancy",
+    "url": "https://www.cdc.gov/alcohol-pregnancy/about/index.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "NHS",
+    "title": "Stop smoking in pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/keeping-well/stop-smoking/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Folate and pregnancy",
+    "url": "https://www.pregnancybirthbaby.org.au/folate-and-pregnancy",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 4
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Morning sickness",
+    "url": "https://www.pregnancybirthbaby.org.au/morning-sickness",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "NHS",
+    "title": "20-week screening scan",
+    "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/20-week-screening-scan/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Ultrasound Exams",
+    "url": "https://www.acog.org/womens-health/faqs/ultrasound-exams",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Gestational diabetes",
+    "url": "https://www.nhs.uk/conditions/gestational-diabetes/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Exercise During Pregnancy",
+    "url": "https://www.acog.org/womens-health/faqs/exercise-during-pregnancy",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Ultrasound scan during pregnancy",
+    "url": "https://www.pregnancybirthbaby.org.au/ultrasound-scan",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Group B Strep and Pregnancy",
+    "url": "https://www.acog.org/womens-health/faqs/group-b-strep-and-pregnancy",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "NHS",
+    "title": "Group B streptococcus in pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/labour-and-birth/what-happens/group-b-streptococcus/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "NHS",
+    "title": "Pre-eclampsia",
+    "url": "https://www.nhs.uk/conditions/pre-eclampsia/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Signs that labour has begun",
+    "url": "https://www.nhs.uk/pregnancy/labour-and-birth/signs-of-labour/signs-that-labour-has-begun/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Baby movements during pregnancy",
+    "url": "https://www.pregnancybirthbaby.org.au/movements-your-baby-makes-during-pregnancy",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Pre-eclampsia",
+    "url": "https://www.pregnancybirthbaby.org.au/pre-eclampsia",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Postpartum Birth Control",
+    "url": "https://www.acog.org/womens-health/faqs/postpartum-birth-control",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "CDC",
+    "title": "Urgent Maternal Warning Signs",
+    "url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Your body after the birth",
+    "url": "https://www.nhs.uk/pregnancy/labour-and-birth/your-body/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Your 6-week postnatal check",
+    "url": "https://www.nhs.uk/conditions/baby/support-and-services/your-6-week-postnatal-check/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Your body after having a baby",
+    "url": "https://www.pregnancybirthbaby.org.au/physical-health-after-birth",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Postnatal depression",
+    "url": "https://www.pregnancybirthbaby.org.au/postnatal-depression",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "PMC (peer-reviewed)",
+    "title": "Heterogeneity of Zuo Yuezi practices among Chinese postpartum women",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12989433/",
+    "source_type": "peer_reviewed",
+    "market": "CN",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 2,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "PMC (peer-reviewed)",
+    "title": "Experiences of postpartum Chinese women undergoing confinement practices",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11608940/",
+    "source_type": "peer_reviewed",
+    "market": "CN",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 2,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "CDC",
+    "title": "Breastfeeding",
+    "url": "https://www.cdc.gov/breastfeeding/about/index.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "postpartum_months_1_3",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Pelvic floor exercises",
+    "url": "https://www.nhs.uk/conditions/pelvic-floor-exercises/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_months_1_3",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "NHS",
+    "title": "Postnatal depression",
+    "url": "https://www.nhs.uk/mental-health/conditions/post-natal-depression/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_months_1_3",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "NHS",
+    "title": "Contraception after having a baby",
+    "url": "https://www.nhs.uk/conditions/baby/support-and-services/contraception-after-having-a-baby/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_months_1_3",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "NHS",
+    "title": "Baby's first solid foods (weaning)",
+    "url": "https://www.nhs.uk/start-for-life/baby/weaning/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_months_4_12",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "CDC",
+    "title": "When, What, and How to Introduce Solid Foods",
+    "url": "https://www.cdc.gov/nutrition/infantandtoddlernutrition/foods-and-drinks/when-to-introduce-solid-foods.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "postpartum_months_4_12",
+    "credibility_tier": 1,
+    "maxClaims": 6
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Introducing solid foods",
+    "url": "https://www.pregnancybirthbaby.org.au/introducing-solid-foods",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "postpartum_months_4_12",
+    "credibility_tier": 1,
+    "maxClaims": 5
+  },
+  {
+    "publisher": "WHO",
+    "title": "Postnatal care",
+    "url": "https://www.who.int/health-topics/postnatal-care",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_months_4_12",
+    "credibility_tier": 1,
+    "maxClaims": 4
+  },
+  {
+    "publisher": "ACOG",
+    "title": "How Your Baby Grows",
+    "url": "https://www.acog.org/womens-health/faqs/prenatal-development-how-your-baby-grows-during-pregnancy",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Gestational Diabetes",
+    "url": "https://www.acog.org/womens-health/faqs/gestational-diabetes",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Preeclampsia",
+    "url": "https://www.acog.org/womens-health/faqs/preeclampsia-and-high-blood-pressure-during-pregnancy",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "ACOG",
+    "title": "Breastfeeding Your Baby",
+    "url": "https://www.acog.org/womens-health/faqs/breastfeeding-your-baby",
+    "source_type": "professional_org",
+    "market": "US",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "CDC",
+    "title": "Planning for Pregnancy",
+    "url": "https://www.cdc.gov/preconception/planning/index.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "preconception",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "CDC",
+    "title": "Vaccines During Pregnancy",
+    "url": "https://www.cdc.gov/vaccines-pregnancy/about/index.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "CDC",
+    "title": "Maternal Mental Health",
+    "url": "https://www.cdc.gov/maternal-mental-health/about/index.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "CDC",
+    "title": "Breastfeeding & Medications",
+    "url": "https://www.cdc.gov/breastfeeding-special-circumstances/hcp/vaccinations-medications-drugs/index.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "postpartum_months_1_3",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Office on Women's Health",
+    "title": "Prenatal Care and Tests",
+    "url": "https://www.womenshealth.gov/pregnancy/youre-pregnant-now-what/prenatal-care-and-tests",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Office on Women's Health",
+    "title": "Recovering From Birth",
+    "url": "https://www.womenshealth.gov/pregnancy/childbirth-and-beyond/recovering-birth",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "MedlinePlus",
+    "title": "Pregnancy",
+    "url": "https://medlineplus.gov/pregnancy.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "MedlinePlus",
+    "title": "Postpartum Care",
+    "url": "https://medlineplus.gov/postpartumcare.html",
+    "source_type": "public_health_body",
+    "market": "US",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "NHS",
+    "title": "Exercise in Pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/keeping-well/exercise/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "NHS",
+    "title": "Tiredness in Pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/tiredness/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t1",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "NHS",
+    "title": "Heartburn in Pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/heartburn/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "NHS",
+    "title": "Back Pain in Pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/back-pain/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "NHS",
+    "title": "Breastfeeding Help",
+    "url": "https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/breastfeeding/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "NHS",
+    "title": "Postnatal Check",
+    "url": "https://www.nhs.uk/conditions/baby/support-and-services/your-postnatal-check/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "NHS",
+    "title": "Mental Health in Pregnancy",
+    "url": "https://www.nhs.uk/pregnancy/keeping-well/mental-health/",
+    "source_type": "public_health_body",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "RCOG",
+    "title": "Patient Information Leaflets",
+    "url": "https://www.rcog.org.uk/for-the-public/browse-all-patient-information-leaflets/",
+    "source_type": "professional_org",
+    "market": "EU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Healthy Eating During Pregnancy",
+    "url": "https://www.pregnancybirthbaby.org.au/healthy-eating-during-pregnancy",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Exercise During Pregnancy",
+    "url": "https://www.pregnancybirthbaby.org.au/exercise-during-pregnancy",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t2",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Signs of Labour",
+    "url": "https://www.pregnancybirthbaby.org.au/signs-of-labour",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Breastfeeding Your Baby",
+    "url": "https://www.pregnancybirthbaby.org.au/breastfeeding-your-baby",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Pregnancy Birth & Baby (Australian Govt)",
+    "title": "Your Body After Birth",
+    "url": "https://www.pregnancybirthbaby.org.au/your-body-after-having-a-baby",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "Raising Children Network (Australia)",
+    "title": "Newborn Health",
+    "url": "https://raisingchildren.net.au/newborns/health-daily-care/health-concerns/newborn-health",
+    "source_type": "public_health_body",
+    "market": "AU",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 2,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "WHO",
+    "title": "Breastfeeding (WHO)",
+    "url": "https://www.who.int/health-topics/breastfeeding",
+    "source_type": "public_health_body",
+    "market": "CN",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "WHO",
+    "title": "Preterm Birth (WHO)",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/preterm-birth",
+    "source_type": "public_health_body",
+    "market": "CN",
+    "life_stage_hint": "pregnancy_t3",
+    "credibility_tier": 1,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "UNICEF",
+    "title": "Maternal & Child Health in China",
+    "url": "https://www.unicef.cn/en/what-we-do/health",
+    "source_type": "public_health_body",
+    "market": "CN",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 2,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "PMC (peer-reviewed)",
+    "title": "Postpartum Confinement (Zuo Yuezi)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5537834/",
+    "source_type": "peer_reviewed",
+    "market": "CN",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 2,
+    "maxClaims": 8
+  },
+  {
+    "publisher": "PMC (peer-reviewed)",
+    "title": "Traditional Postpartum Practices",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7014832/",
+    "source_type": "peer_reviewed",
+    "market": "CN",
+    "life_stage_hint": "postpartum_early",
+    "credibility_tier": 2,
+    "maxClaims": 8
+  }
 ]

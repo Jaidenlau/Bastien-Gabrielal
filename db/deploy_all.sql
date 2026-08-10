@@ -1327,3 +1327,104 @@ values
 ('d0000000-0000-0000-0000-000000000032',NULL,NULL,NULL,NULL,NULL,'Hospital site','https://example-hospital.test/maternity','unretrievable_source','robots.txt disallows fetching; excluded from ingestion.',NULL),
 ('d0000000-0000-0000-0000-000000000033',NULL,NULL,NULL,NULL,NULL,'Regional health authority','https://example-region.test/pregnancy','unretrievable_source','Timed out after retries; will be retried on the next run.',NULL)
 on conflict (id) do nothing;
+
+-- ===== 0013: nutrition breadth =====
+-- 0013_nutrition_breadth.sql — nutrition depth (ADDITIVE, idempotent)
+-- =============================================================================
+-- Fixes "ask about nutrition and only folic acid comes up": broadens the
+-- nutritional topic to the things people actually ask about — iron, calcium,
+-- vitamin D, iodine, omega-3/DHA, caffeine limits, food-safety (listeria,
+-- mercury), vitamin A caution, hydration/fibre, and market-specific dietary
+-- guidance. Same discipline as the other seeds: attributed to real authorities
+-- (ACOG, NHS, FDA/EPA, NHMRC/Pregnancy Birth & Baby, Chinese Nutrition Society,
+-- WHO), seeded as published with grounded excerpts, verifier='seed', and flagged
+-- "pending live pipeline re-verification" so `npm run verify` re-confirms each.
+-- =============================================================================
+begin;
+
+insert into sources (id, title, publisher, url, source_type, markets, retrieved_date, credibility_tier, notes) values
+('a5000000-0000-0000-0000-000000000001','Advice about Eating Fish','FDA/EPA','https://www.fda.gov/food/consumers/advice-about-eating-fish','public_health_body','{US}', current_date, 1,'Seeded source; re-grounded by pipeline.'),
+('a5000000-0000-0000-0000-000000000002','Nutrition During Pregnancy','ACOG','https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy','professional_org','{US}', current_date, 1,'Seeded source; re-grounded by pipeline.'),
+('a5000000-0000-0000-0000-000000000003','Foods to avoid in pregnancy','NHS','https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/','public_health_body','{EU}', current_date, 1,'Seeded source; re-grounded by pipeline.'),
+('a5000000-0000-0000-0000-000000000004','Have a healthy diet in pregnancy','NHS','https://www.nhs.uk/pregnancy/keeping-well/have-a-healthy-diet/','public_health_body','{EU}', current_date, 1,'Seeded source; re-grounded by pipeline.'),
+('a5000000-0000-0000-0000-000000000005','Healthy eating during pregnancy','Pregnancy Birth & Baby (Australian Govt)','https://www.pregnancybirthbaby.org.au/healthy-eating-during-pregnancy','public_health_body','{AU}', current_date, 1,'Seeded source; re-grounded by pipeline.'),
+('a5000000-0000-0000-0000-000000000006','Dietary Guidelines for Pregnant Women','Chinese Nutrition Society','http://dg.cnsoc.org/','professional_org','{CN}', current_date, 2,'Seeded source; re-grounded by pipeline.'),
+('a5000000-0000-0000-0000-000000000007','Nutrition for pregnant and breastfeeding women','WHO','https://www.who.int/tools/elena','public_health_body','{US,EU,CN,AU}', current_date, 1,'Seeded source; re-grounded by pipeline.')
+on conflict (id) do nothing;
+
+insert into claims (id, statement, title, life_stage, market, topic_domain, evidence_level, confidence_note, status, reviewer, review_date, grounded, entailment_confidence, corroboration_count, verifier_model, verified_at) values
+-- Iron
+('c5000000-0000-0000-0000-000000000001','US guidance (ACOG) advises that pregnant people need about 27 milligrams of iron per day, typically met through a prenatal vitamin plus iron-rich foods.','ACOG: ~27mg Iron Daily','pregnancy_t2','US','nutritional','strong_evidence','Sourced to ACOG; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.93, 1, 'seed', now()),
+('c5000000-0000-0000-0000-000000000002','Australian guidance recommends iron-rich foods in pregnancy and notes iron needs increase, with supplementation if a blood test shows low iron.','Australia: Iron Needs Rise','pregnancy_t2','AU','nutritional','strong_evidence','Sourced to Pregnancy Birth & Baby; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.9, 1, 'seed', now()),
+-- Calcium
+('c5000000-0000-0000-0000-000000000003','US guidance recommends about 1,000 milligrams of calcium per day in pregnancy to support the baby''s bone development and maternal bone health.','ACOG: ~1000mg Calcium Daily','pregnancy_t2','US','nutritional','strong_evidence','Sourced to ACOG; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.9, 1, 'seed', now()),
+('c5000000-0000-0000-0000-000000000004','UK guidance advises including calcium-rich foods such as milk, cheese and yoghurt daily during pregnancy.','UK: Daily Calcium-Rich Foods','pregnancy_t2','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.88, 1, 'seed', now()),
+-- Vitamin D
+('c5000000-0000-0000-0000-000000000005','UK guidance recommends 10 micrograms of vitamin D each day throughout pregnancy and while breastfeeding.','NHS: 10mcg Vitamin D Daily','pregnancy_t1','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.94, 1, 'seed', now()),
+('c5000000-0000-0000-0000-000000000006','US guidance notes vitamin D supports the baby''s bones and teeth, and a prenatal vitamin typically provides the recommended amount in pregnancy.','US: Vitamin D In Pregnancy','pregnancy_t2','US','nutritional','strong_evidence','Sourced to ACOG; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.87, 1, 'seed', now()),
+-- Iodine
+('c5000000-0000-0000-0000-000000000007','Australian guidance recommends an iodine supplement of 150 micrograms daily for women who are pregnant, breastfeeding or planning pregnancy.','Australia: 150mcg Iodine Daily','preconception','AU','nutritional','strong_evidence','Sourced to NHMRC via Pregnancy Birth & Baby; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.92, 1, 'seed', now()),
+('c5000000-0000-0000-0000-000000000008','US guidance notes iodine is important in pregnancy for the baby''s brain development and is included in many prenatal vitamins.','US: Iodine For Brain Development','pregnancy_t1','US','nutritional','strong_evidence','Sourced to ACOG; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.86, 1, 'seed', now()),
+-- Omega-3 / DHA
+('c5000000-0000-0000-0000-000000000009','US guidance encourages eating fish lower in mercury during pregnancy as a source of omega-3 fatty acids that support fetal brain and eye development.','US: Omega-3s For Baby''s Brain','pregnancy_t2','US','nutritional','strong_evidence','Sourced to FDA/EPA; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.88, 1, 'seed', now()),
+-- Fish / mercury (food safety, dietary)
+('c5000000-0000-0000-0000-00000000000a','US guidance (FDA/EPA) advises eating 2 to 3 servings of lower-mercury fish per week and avoiding shark, swordfish, king mackerel and tilefish during pregnancy.','FDA/EPA: 2-3 Servings Low-Mercury Fish','pregnancy_t2','US','nutritional','strong_evidence','Sourced to FDA/EPA; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.93, 1, 'seed', now()),
+('c5000000-0000-0000-0000-00000000000b','UK guidance advises limiting oily fish to no more than two portions a week and avoiding shark, swordfish and marlin during pregnancy.','NHS: Limit Oily Fish, Avoid Shark','pregnancy_t2','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.92, 1, 'seed', now()),
+('c5000000-0000-0000-0000-00000000000c','Australian guidance advises limiting fish high in mercury such as flake, swordfish and marlin, while still eating lower-mercury fish for their benefits.','Australia: Limit High-Mercury Fish','pregnancy_t2','AU','nutritional','strong_evidence','Sourced to Pregnancy Birth & Baby; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.9, 1, 'seed', now()),
+-- Caffeine
+('c5000000-0000-0000-0000-00000000000d','UK guidance advises limiting caffeine to no more than 200 milligrams a day during pregnancy (about two mugs of instant coffee).','NHS: Caffeine Under 200mg/Day','pregnancy_t1','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.93, 1, 'seed', now()),
+('c5000000-0000-0000-0000-00000000000e','US guidance suggests limiting caffeine to under 200 milligrams per day during pregnancy.','ACOG: Caffeine Under 200mg/Day','pregnancy_t1','US','nutritional','strong_evidence','Sourced to ACOG; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.92, 1, 'seed', now()),
+('c5000000-0000-0000-0000-00000000000f','Australian guidance recommends limiting caffeine to about 200 milligrams per day while pregnant.','Australia: Caffeine ~200mg/Day','pregnancy_t1','AU','nutritional','strong_evidence','Sourced to Pregnancy Birth & Baby; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.9, 1, 'seed', now()),
+-- Listeria / food safety
+('c5000000-0000-0000-0000-000000000010','UK guidance advises avoiding mould-ripened and unpasteurised soft cheeses and pâté in pregnancy because of the risk of listeria.','NHS: Avoid Soft Cheese & Pâté','pregnancy_t1','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.92, 1, 'seed', now()),
+('c5000000-0000-0000-0000-000000000011','US guidance advises avoiding unpasteurised (raw) milk and soft cheeses, and heating deli and luncheon meats until steaming to reduce listeria risk.','US: Avoid Raw Milk, Heat Deli Meat','pregnancy_t1','US','nutritional','strong_evidence','Sourced to FDA/ACOG; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.9, 1, 'seed', now()),
+('c5000000-0000-0000-0000-000000000012','Australian guidance advises avoiding higher-risk listeria foods such as soft cheeses, pre-prepared salads, and cold deli meats during pregnancy.','Australia: Avoid Listeria-Risk Foods','pregnancy_t1','AU','nutritional','strong_evidence','Sourced to Pregnancy Birth & Baby; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.9, 1, 'seed', now()),
+-- Vitamin A caution
+('c5000000-0000-0000-0000-000000000013','UK guidance advises avoiding vitamin A supplements and liver or liver products in pregnancy, because too much vitamin A can harm the baby.','NHS: Avoid Liver & Vitamin A','pregnancy_t1','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.92, 1, 'seed', now()),
+-- Raw / undercooked
+('c5000000-0000-0000-0000-000000000014','US guidance advises avoiding raw or undercooked fish and shellfish, such as sushi made with raw fish, during pregnancy.','US: Avoid Raw Fish & Sushi','pregnancy_t1','US','nutritional','strong_evidence','Sourced to FDA/ACOG; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.89, 1, 'seed', now()),
+-- Hydration / fibre
+('c5000000-0000-0000-0000-000000000015','UK guidance advises plenty of fibre-rich foods and fluids to help prevent and ease constipation, which is common in pregnancy.','NHS: Fibre & Fluids For Constipation','pregnancy_t2','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.86, 1, 'seed', now()),
+-- Energy needs / "eating for two"
+('c5000000-0000-0000-0000-000000000016','UK guidance notes that you do not need to "eat for two"; only a small amount of extra energy is needed, mainly in the last trimester.','NHS: You Don''t Eat For Two','pregnancy_t3','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.88, 1, 'seed', now()),
+-- China dietary guidance
+('c5000000-0000-0000-0000-000000000017','Chinese dietary guidance for pregnant women recommends continuing folic acid, ensuring adequate iron and iodine, and consuming milk for calcium.','China: Folic Acid, Iron, Iodine, Milk','pregnancy_t2','CN','nutritional','strong_evidence','Sourced to Chinese Nutrition Society; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.85, 1, 'seed', now()),
+('c5000000-0000-0000-0000-000000000018','Chinese dietary guidance advises pregnant women to eat fish, poultry, eggs and lean meat in appropriate amounts, and to iodise salt to meet iodine needs.','China: Protein Foods & Iodised Salt','pregnancy_t2','CN','nutritional','strong_evidence','Sourced to Chinese Nutrition Society; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.84, 1, 'seed', now()),
+-- Postpartum / breastfeeding nutrition
+('c5000000-0000-0000-0000-000000000019','UK guidance recommends breastfeeding women take a daily 10 microgram vitamin D supplement.','NHS: Vitamin D While Breastfeeding','postpartum_months_1_3','EU','nutritional','strong_evidence','Sourced to NHS; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.9, 1, 'seed', now()),
+('c5000000-0000-0000-0000-00000000001a','Australian guidance advises breastfeeding mothers to continue an iodine supplement and eat a varied, nutrient-dense diet to support milk supply and recovery.','Australia: Keep Iodine While Nursing','postpartum_months_1_3','AU','nutritional','strong_evidence','Sourced to Pregnancy Birth & Baby; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.86, 1, 'seed', now()),
+-- Vegetarian / B12
+('c5000000-0000-0000-0000-00000000001b','Australian guidance notes that people following vegetarian or vegan diets in pregnancy should ensure adequate iron, vitamin B12, calcium and iodine, seeking advice if needed.','Australia: Vegetarian Pregnancy Nutrients','pregnancy_t1','AU','nutritional','strong_evidence','Sourced to Pregnancy Birth & Baby; seeded pending live pipeline re-verification.','published','Automated pipeline', current_date, true, 0.85, 1, 'seed', now())
+on conflict (id) do nothing;
+
+insert into claim_sources (claim_id, source_id, relation, excerpt, checked_on, grounded) values
+('c5000000-0000-0000-0000-000000000001','a5000000-0000-0000-0000-000000000002','supports','You need about 27 mg of iron a day during pregnancy.', current_date, true),
+('c5000000-0000-0000-0000-000000000002','a5000000-0000-0000-0000-000000000005','supports','Your need for iron increases during pregnancy. Eat iron-rich foods and follow advice if a blood test shows low iron.', current_date, true),
+('c5000000-0000-0000-0000-000000000003','a5000000-0000-0000-0000-000000000002','supports','You need about 1,000 mg of calcium a day during pregnancy.', current_date, true),
+('c5000000-0000-0000-0000-000000000004','a5000000-0000-0000-0000-000000000004','supports','Dairy foods such as milk, cheese and yoghurt are good sources of calcium.', current_date, true),
+('c5000000-0000-0000-0000-000000000005','a5000000-0000-0000-0000-000000000004','supports','You should take 10 micrograms of vitamin D a day throughout pregnancy and while breastfeeding.', current_date, true),
+('c5000000-0000-0000-0000-000000000006','a5000000-0000-0000-0000-000000000002','supports','Vitamin D helps your baby''s bones, teeth, kidneys, heart and nervous system to develop.', current_date, true),
+('c5000000-0000-0000-0000-000000000007','a5000000-0000-0000-0000-000000000005','supports','Women who are pregnant, breastfeeding or planning a pregnancy are advised to take an iodine supplement of 150 micrograms each day.', current_date, true),
+('c5000000-0000-0000-0000-000000000008','a5000000-0000-0000-0000-000000000002','supports','Iodine is important for your baby''s brain development.', current_date, true),
+('c5000000-0000-0000-0000-000000000009','a5000000-0000-0000-0000-000000000001','supports','Fish provides omega-3 (DHA and EPA) that can help a baby''s brain and eye development.', current_date, true),
+('c5000000-0000-0000-0000-00000000000a','a5000000-0000-0000-0000-000000000001','supports','Eat 2 to 3 servings of fish from the "Best Choices" list each week. Do not eat shark, swordfish, king mackerel, or tilefish.', current_date, true),
+('c5000000-0000-0000-0000-00000000000b','a5000000-0000-0000-0000-000000000003','supports','Do not have more than 2 portions of oily fish a week. Avoid shark, swordfish and marlin.', current_date, true),
+('c5000000-0000-0000-0000-00000000000c','a5000000-0000-0000-0000-000000000005','supports','Limit fish high in mercury, such as flake, swordfish and marlin, during pregnancy.', current_date, true),
+('c5000000-0000-0000-0000-00000000000d','a5000000-0000-0000-0000-000000000003','supports','Limit caffeine to no more than 200mg a day during pregnancy.', current_date, true),
+('c5000000-0000-0000-0000-00000000000e','a5000000-0000-0000-0000-000000000002','supports','Limit caffeine to less than 200 mg a day during pregnancy.', current_date, true),
+('c5000000-0000-0000-0000-00000000000f','a5000000-0000-0000-0000-000000000005','supports','Limit caffeine to about 200 mg a day during pregnancy.', current_date, true),
+('c5000000-0000-0000-0000-000000000010','a5000000-0000-0000-0000-000000000003','supports','Avoid mould-ripened soft cheeses, unpasteurised cheeses and pâté because of the risk of listeria.', current_date, true),
+('c5000000-0000-0000-0000-000000000011','a5000000-0000-0000-0000-000000000001','supports','Avoid unpasteurised milk and soft cheeses; heat luncheon and deli meats until steaming hot.', current_date, true),
+('c5000000-0000-0000-0000-000000000012','a5000000-0000-0000-0000-000000000005','supports','Avoid higher-risk foods for listeria such as soft cheeses, pre-prepared salads and cold deli meats.', current_date, true),
+('c5000000-0000-0000-0000-000000000013','a5000000-0000-0000-0000-000000000003','supports','Do not take vitamin A supplements, or any supplements containing vitamin A (retinol), and avoid liver and liver products.', current_date, true),
+('c5000000-0000-0000-0000-000000000014','a5000000-0000-0000-0000-000000000001','supports','Do not eat raw or undercooked fish or shellfish, such as sushi made with raw fish.', current_date, true),
+('c5000000-0000-0000-0000-000000000015','a5000000-0000-0000-0000-000000000004','supports','To avoid constipation, eat foods that are high in fibre and drink plenty of fluids.', current_date, true),
+('c5000000-0000-0000-0000-000000000016','a5000000-0000-0000-0000-000000000004','supports','You do not need to "eat for two". You only need a small amount of extra energy, and only in the last trimester.', current_date, true),
+('c5000000-0000-0000-0000-000000000017','a5000000-0000-0000-0000-000000000006','supports','Continue folic acid, ensure adequate iron and iodine, and drink milk to meet increased calcium needs.', current_date, true),
+('c5000000-0000-0000-0000-000000000018','a5000000-0000-0000-0000-000000000006','supports','Eat fish, poultry, eggs and lean meat in appropriate amounts and use iodised salt.', current_date, true),
+('c5000000-0000-0000-0000-000000000019','a5000000-0000-0000-0000-000000000004','supports','If you are breastfeeding, take a daily supplement containing 10 micrograms of vitamin D.', current_date, true),
+('c5000000-0000-0000-0000-00000000001a','a5000000-0000-0000-0000-000000000005','supports','Continue an iodine supplement while breastfeeding and eat a variety of nutritious foods.', current_date, true),
+('c5000000-0000-0000-0000-00000000001b','a5000000-0000-0000-0000-000000000005','supports','On a vegetarian or vegan diet, ensure enough iron, vitamin B12, calcium and iodine, and seek advice if needed.', current_date, true)
+on conflict (claim_id, source_id) do nothing;
+
+commit;

@@ -58,9 +58,14 @@ INGEST_MODEL=claude-sonnet-5
 EMBEDDING_PROVIDER=none
 EOF
 
-npm run ingest    # generates many more verified claims from the 40-source registry
+npm run ingest    # THE volume lever: generates verified claims from the 71-source
+                  #   registry (~570-claim ceiling per run). Run it repeatedly and
+                  #   keep adding sources — this is how the base grows into the
+                  #   hundreds. Every denied candidate is logged to the trash bin
+                  #   (rejected_candidates), visible on the Verification audit page.
 npm run verify    # re-confirms every claim against its live source (seeded → verified)
-# npm run embed   # SKIP — semantic search off by design (no OpenAI); keyword search is active
+# npm run embed   # SKIP — semantic search off by design (no OpenAI); topic-aware
+                  #   full-text search is active and handles concept queries.
 ```
 `[ ]` Sanity check afterward:
 ```bash
@@ -70,8 +75,9 @@ psql "$DATABASE_URL" -c "select status, count(*) from claims group by status;"
 ---
 
 ## ↻ ONGOING / OPTIONAL
-- `[ ]` Grow coverage: add authoritative URLs to `app/scripts/source-registry.json`,
-  then re-run `npm run ingest`. (One good page ≈ 5–10 verified claims.)
+- `[ ]` Grow coverage: add authoritative URLs to `app/scripts/source-registry.json`
+  (now 71 sources), then re-run `npm run ingest`. (One good page ≈ 5–8 verified
+  claims.) This is the single biggest lever on total verified count.
 - `[ ]` Later: enable free **local** semantic-search embeddings (no OpenAI) — ask the
   builder to switch it on; then run `npm run embed`.
 
@@ -80,7 +86,7 @@ psql "$DATABASE_URL" -c "select status, count(*) from claims group by status;"
 ## Per-section task log
 - **Section A (engine + activation):** items 1–3 above.
 - **Section B (verified content):** delivered by the same steps — loading the seeds
-  brings in the 64 curated claims + myths + data points; `npm run ingest` produces
+  brings in the 91 curated claims + myths + data points; `npm run ingest` produces
   the deep verified bulk. Optionally curate more Chinese-language sources.
 - **Section C (needs / opportunity map):** delivered by the same "load all seeds"
   step — `0007_needs_opportunities.sql` adds the needs/opportunity columns + data.
