@@ -23,7 +23,10 @@ Legend: `[ ]` to do · `[x]` done
 ANTHROPIC_API_KEY = <the Anthropic key>
 CHAT_MODEL        = claude-sonnet-5
 VERIFIER_MODEL    = claude-sonnet-5
+AUTH_SECRET       = <a long random string, e.g. `openssl rand -hex 32`>
 ```
+`AUTH_SECRET` signs the login session — set it to a real random value (the site now
+has a simple email/password **login + sign-up gate**; on first visit, create an account).
 Optional (use the client's Kimi credits for the chatbot): `CHAT_PROVIDER=kimi` + `KIMI_API_KEY`.
 Do **not** set any OpenAI variable. → turns on the live chatbot + language translation.
 

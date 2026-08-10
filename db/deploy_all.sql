@@ -1164,3 +1164,17 @@ delete from competitors where id in
   ('e0000000-0000-0000-0000-000000000001','e0000000-0000-0000-0000-000000000002');
 
 commit;
+
+
+-- ===== 0009: users (login/signup gate) =====
+-- =============================================================================
+-- 0009_users.sql — simple accounts for the login/sign-up gate (idempotent)
+-- =============================================================================
+begin;
+create table if not exists users (
+  id         uuid primary key,
+  email      text unique not null,
+  pass_hash  text not null,
+  created_at timestamptz not null default now()
+);
+commit;

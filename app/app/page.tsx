@@ -34,8 +34,7 @@ export default async function JourneyPage() {
                 Pregnancy &amp; postpartum, <span className="text-plum-700">verified.</span>
               </h1>
               <div className="flex gap-2">
-                <Link href="/database" className="btn-primary">Database →</Link>
-                <Link href="/chat" className="inline-flex items-center rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium hover:border-plum-400 transition-colors">Chatbot</Link>
+                <Link href="/database" className="btn-primary">Explore the database →</Link>
               </div>
             </div>
             <p className="mt-3 max-w-xl text-muted">

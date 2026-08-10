@@ -8,7 +8,6 @@ const LINKS = [
   { href: "/database", label: "Database" },
   { href: "/opportunities", label: "Opportunities" },
   { href: "/competitors", label: "Competitors" },
-  { href: "/chat", label: "Chatbot" },
 ];
 
 export default function Nav() {
@@ -43,6 +42,13 @@ export default function Nav() {
           })}
           <span className="mx-1 h-5 w-px bg-line" />
           <LanguageSwitcher />
+          <button
+            onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.href = "/login"; }}
+            className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
+            title="Sign out"
+          >
+            Sign out
+          </button>
         </nav>
       </div>
     </header>

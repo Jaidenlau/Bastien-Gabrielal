@@ -1,0 +1,32 @@
+import crypto from "crypto";
+
+// Minimal accounts: scrypt-hashed passwords + a signed session cookie.
+// The cookie is `base64url(email).hmac` — verifiable at the edge (middleware)
+// with Web Crypto, and signed here with Node crypto. English is the source of truth.
+
+export const SESSION_COOKIE = "whkb_session";
+
+function secret(): string {
+  return process.env.AUTH_SECRET || "dev-secret-change-me";
+}
+
+export function hashPassword(pw: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(pw, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+export function verifyPassword(pw: string, stored: string): boolean {
+  const [salt, hash] = (stored || "").split(":");
+  if (!salt || !hash) return false;
+  const h = crypto.scryptSync(pw, salt, 64).toString("hex");
+  const a = Buffer.from(h, "hex");
+  const b = Buffer.from(hash, "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+export function makeSession(email: string): string {
+  const payload = Buffer.from(email.toLowerCase()).toString("base64url");
+  const sig = crypto.createHmac("sha256", secret()).update(payload).digest("hex");
+  return `${payload}.${sig}`;
+}
