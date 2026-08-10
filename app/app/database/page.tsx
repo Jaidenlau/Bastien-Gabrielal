@@ -49,7 +49,8 @@ export default async function DatabasePage({
       divergent,
       consensus: combined && !divergent && markets.length >= 3,
       claims: claimsSorted.map((c) => ({
-        id: c.id, market: c.market, evidence_level: c.evidence_level, statement: c.statement, source: sourceLine(c) || null,
+        id: c.id, market: c.market, evidence_level: c.evidence_level,
+        title: c.title || c.statement, statement: c.statement, source: sourceLine(c) || null,
       })),
     };
   });

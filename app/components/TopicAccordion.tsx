@@ -10,6 +10,7 @@ export interface TopicClaim {
   id: string;
   market: Market;
   evidence_level: string;
+  title: string;
   statement: string;
   source: string | null;
 }
@@ -102,7 +103,7 @@ function TopicRow({ topic, combined }: { topic: Topic; combined: boolean }) {
                 <EvidenceBadge level={c.evidence_level as EvidenceLevel} />
                 <span className="ml-auto text-[11px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">details →</span>
               </div>
-              <p className="text-sm leading-snug">{c.statement}</p>
+              <p className="text-sm font-medium leading-snug">{c.title}</p>
               {c.source && <p className="mt-0.5 text-[11px] text-muted">{c.source}</p>}
             </Link>
           ))}

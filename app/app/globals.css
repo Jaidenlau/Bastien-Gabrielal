@@ -38,6 +38,23 @@ body {
 }
 .ambient-blob { animation: ambientFloat 14s ease-in-out infinite; }
 .ambient-blob-2 { animation: ambientFloat2 18s ease-in-out infinite; }
+
+/* Richer, layered depth for the immersive view */
+@keyframes driftA { 0%,100% { transform: translate3d(0,0,0) rotate(0deg) scale(1); } 33% { transform: translate3d(40px,-30px,0) rotate(10deg) scale(1.12); } 66% { transform: translate3d(-24px,26px,0) rotate(-8deg) scale(0.94); } }
+@keyframes driftB { 0%,100% { transform: translate3d(0,0,0) rotate(0deg) scale(1.05); } 50% { transform: translate3d(-44px,22px,0) rotate(-12deg) scale(0.9); } }
+@keyframes driftC { 0%,100% { transform: translate3d(0,0,0) rotate(0deg) scale(0.95); } 40% { transform: translate3d(28px,34px,0) rotate(9deg) scale(1.1); } 75% { transform: translate3d(-30px,-18px,0) rotate(-5deg) scale(1); } }
+@keyframes gloss { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-28px) rotate(10deg); } }
+@keyframes gloss2 { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(22px) rotate(-8deg); } }
+@keyframes twinkle { 0%,100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 0.7; transform: translateY(-10px); } }
+.drift-a { animation: driftA 22s ease-in-out infinite; }
+.drift-b { animation: driftB 28s ease-in-out infinite; }
+.drift-c { animation: driftC 25s ease-in-out infinite; }
+.gloss { animation: gloss 12s ease-in-out infinite; }
+.gloss-2 { animation: gloss2 15s ease-in-out infinite; }
+.twinkle { animation: twinkle 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .drift-a, .drift-b, .drift-c, .gloss, .gloss-2, .twinkle { animation: none; }
+}
 @keyframes riseIn {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }

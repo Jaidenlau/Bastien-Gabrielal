@@ -164,6 +164,7 @@ export function stageLabel(code: string): string {
 export interface Claim {
   id: string;
   statement: string;
+  title?: string | null;
   life_stage: string;
   market: Market;
   topic_domain: string;

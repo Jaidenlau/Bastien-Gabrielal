@@ -295,7 +295,7 @@ function StageDetail({ meta, d, onImmersive }: { meta: StageMeta; d?: JourneySta
           >
             <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${EV[c.evidence_level as keyof typeof EV]?.cls || "bg-line"}`} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm leading-snug">{c.statement}</p>
+              <p className="text-sm font-medium leading-snug">{c.title}</p>
               <p className="text-[11px] text-muted mt-0.5">{c.market}{c.source ? ` · ${c.source}` : ""}</p>
             </div>
             <span className="self-center text-xs text-muted opacity-0 group-hover/c:opacity-100 transition-opacity">→</span>

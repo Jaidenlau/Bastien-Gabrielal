@@ -16,16 +16,36 @@ const STAGES: StageMeta[] = [
   { code: "postpartum_months_4_12", label: "Months 4–12", timeframe: "The first year", icon: "👶", phase: "Postpartum" },
 ];
 
-// A distinct ambient palette per stage — the background shifts as you scroll.
-const AMBIENT: Record<string, { bg: string; blobA: string; blobB: string }> = {
-  preconception:          { bg: "from-[#e9f9f0] via-[#d7f3e4] to-[#eafaf3]", blobA: "bg-emerald-300/40", blobB: "bg-teal-200/40" },
-  pregnancy_t1:           { bg: "from-[#fdeef3] via-[#fbe0ea] to-[#fef1f5]", blobA: "bg-pink-300/40",    blobB: "bg-rose-200/40" },
-  pregnancy_t2:           { bg: "from-[#f7ecf5] via-[#efd9ec] to-[#f9eef7]", blobA: "bg-fuchsia-300/35", blobB: "bg-purple-300/35" },
-  pregnancy_t3:           { bg: "from-[#fdf3e6] via-[#f9e4c6] to-[#fef5ea]", blobA: "bg-amber-300/40",   blobB: "bg-orange-200/40" },
-  postpartum_early:       { bg: "from-[#e7f6f6] via-[#ccecec] to-[#eaf7f7]", blobA: "bg-teal-300/40",    blobB: "bg-cyan-200/40" },
-  postpartum_months_1_3:  { bg: "from-[#efeefb] via-[#ded9f6] to-[#f2f0fc]", blobA: "bg-indigo-300/35",  blobB: "bg-violet-200/40" },
-  postpartum_months_4_12: { bg: "from-[#fdf6e2] via-[#f6ecc0] to-[#fef8e8]", blobA: "bg-yellow-300/40",  blobB: "bg-amber-200/40" },
+// A distinct ambient palette per stage — the background shifts as you scroll,
+// with drifting aurora fields, glossy floating orbs and particles for depth.
+const AMBIENT: Record<string, { bg: string; tones: [string, string, string] }> = {
+  preconception:          { bg: "from-[#e9f9f0] via-[#d7f3e4] to-[#eafaf3]", tones: ["#6ee7b7", "#5eead4", "#34d399"] },
+  pregnancy_t1:           { bg: "from-[#fdeef3] via-[#fbe0ea] to-[#fef1f5]", tones: ["#f9a8d4", "#fda4af", "#f472b6"] },
+  pregnancy_t2:           { bg: "from-[#f7ecf5] via-[#efd9ec] to-[#f9eef7]", tones: ["#e9a8f0", "#d8b4fe", "#c084fc"] },
+  pregnancy_t3:           { bg: "from-[#fdf3e6] via-[#f9e4c6] to-[#fef5ea]", tones: ["#fcd34d", "#fdba74", "#fbbf24"] },
+  postpartum_early:       { bg: "from-[#e7f6f6] via-[#ccecec] to-[#eaf7f7]", tones: ["#67e8f9", "#5eead4", "#22d3ee"] },
+  postpartum_months_1_3:  { bg: "from-[#efeefb] via-[#ded9f6] to-[#f2f0fc]", tones: ["#a5b4fc", "#c4b5fd", "#818cf8"] },
+  postpartum_months_4_12: { bg: "from-[#fdf6e2] via-[#f6ecc0] to-[#fef8e8]", tones: ["#fde68a", "#fcd34d", "#facc15"] },
 };
+
+function AmbientLayer({ tones }: { tones: [string, string, string] }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ perspective: "1000px" }}>
+      {/* drifting aurora fields */}
+      <span className="drift-a absolute -top-40 -left-32 h-[32rem] w-[32rem] rounded-full blur-3xl" style={{ background: tones[0], opacity: 0.42, mixBlendMode: "multiply" }} />
+      <span className="drift-b absolute top-1/4 -right-40 h-[36rem] w-[36rem] rounded-full blur-3xl" style={{ background: tones[1], opacity: 0.34, mixBlendMode: "multiply" }} />
+      <span className="drift-c absolute -bottom-44 left-1/4 h-[30rem] w-[30rem] rounded-full blur-3xl" style={{ background: tones[2], opacity: 0.32, mixBlendMode: "multiply" }} />
+      {/* glossy floating 3D orbs */}
+      <span className="gloss absolute top-[16%] right-[20%] h-28 w-28 rounded-full" style={{ background: `radial-gradient(circle at 32% 26%, rgba(255,255,255,0.95), ${tones[0]} 52%, ${tones[2]} 100%)`, boxShadow: "0 44px 80px -24px rgba(30,20,40,0.30), inset -7px -9px 22px rgba(0,0,0,0.12)" }} />
+      <span className="gloss-2 absolute bottom-[18%] left-[13%] h-20 w-20 rounded-full" style={{ background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), ${tones[1]} 58%)`, boxShadow: "0 30px 60px -20px rgba(30,20,40,0.26), inset -5px -6px 16px rgba(0,0,0,0.10)" }} />
+      <span className="gloss absolute top-[62%] right-[34%] h-12 w-12 rounded-full" style={{ background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), ${tones[2]} 60%)`, boxShadow: "0 20px 40px -16px rgba(30,20,40,0.22)", animationDelay: "-5s" }} />
+      {/* particles */}
+      {Array.from({ length: 7 }).map((_, k) => (
+        <span key={k} className="twinkle absolute h-1.5 w-1.5 rounded-full bg-white/70" style={{ top: `${12 + k * 11}%`, left: `${(k * 19 + 6) % 92}%`, animationDelay: `${-k * 0.9}s` }} />
+      ))}
+    </div>
+  );
+}
 
 const EV: Record<string, string> = {
   strong_evidence: "bg-strong-dot", traditional_practice: "bg-trad-dot", anecdotal: "bg-anec-dot",
@@ -120,8 +140,7 @@ export default function ImmersiveJourney({
               ref={(el) => { sectionRefs.current[i] = el; }}
               className={`relative h-full min-h-screen snap-start grid place-items-center overflow-hidden bg-gradient-to-br ${amb.bg}`}
             >
-              <div className={`ambient-blob pointer-events-none absolute -top-24 -left-16 h-80 w-80 rounded-full blur-3xl ${amb.blobA}`} />
-              <div className={`ambient-blob-2 pointer-events-none absolute -bottom-24 -right-10 h-96 w-96 rounded-full blur-3xl ${amb.blobB}`} />
+              <AmbientLayer tones={amb.tones} />
 
               <div className="relative w-full max-w-2xl px-6 rise-in">
                 <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-ink/50 mb-3">
@@ -164,7 +183,7 @@ export default function ImmersiveJourney({
                         >
                           <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${EV[c.evidence_level] || "bg-ink/30"}`} />
                           <div className="min-w-0">
-                            <p className="text-sm leading-snug text-ink/90">{c.statement}</p>
+                            <p className="text-sm font-medium leading-snug text-ink/90">{c.title}</p>
                             <p className="text-[11px] text-ink/50 mt-0.5">{c.market}{c.source ? ` · ${c.source}` : ""}</p>
                           </div>
                         </Link>

@@ -120,6 +120,7 @@ export interface JourneyStageData {
   domains: string[];
   topClaims: {
     id: string;
+    title: string;
     statement: string;
     market: string;
     evidence_level: string;
@@ -152,6 +153,7 @@ export async function getJourneyData(): Promise<Record<string, JourneyStageData>
     list.sort((a, b) => (rank[a.evidence_level] ?? 9) - (rank[b.evidence_level] ?? 9));
     out[stage].topClaims = list.slice(0, 4).map((c) => ({
       id: c.id,
+      title: c.title || c.statement,
       statement: c.statement,
       market: c.market,
       evidence_level: c.evidence_level,

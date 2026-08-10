@@ -135,13 +135,14 @@ async function main() {
         await client.query("begin");
         await client.query(
           `insert into claims
-             (id, statement, life_stage, market, topic_domain, evidence_level, confidence_note,
+             (id, statement, title, life_stage, market, topic_domain, evidence_level, confidence_note,
               status, reviewer, review_date, grounded, entailment_confidence, corroboration_count,
               verifier_model, verified_at)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,'Automated pipeline',current_date,true,$9,1,$10,now())`,
+           values ($1,$2,$11,$3,$4,$5,$6,$7,$8,'Automated pipeline',current_date,true,$9,1,$10,now())`,
           [claimId, c.statement, c.life_stage, c.market, c.topic_domain, c.evidence_level,
            `Ingested from ${src.publisher}; ${e.reason || ""}`.slice(0, 400),
-           status, conf, e.model || process.env.VERIFIER_MODEL || "claude-sonnet-5"]
+           status, conf, e.model || process.env.VERIFIER_MODEL || "claude-sonnet-5",
+           (c.title || null)]
         );
         await client.query(
           `insert into claim_sources (claim_id, source_id, relation, excerpt, checked_on, grounded)

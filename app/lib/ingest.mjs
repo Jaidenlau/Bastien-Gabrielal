@@ -32,7 +32,8 @@ export async function draftClaims(sourceText, meta, { apiKey, model, maxClaims =
     "do NOT paraphrase, correct grammar, translate, or add words. If you cannot find an exact " +
     "supporting sentence, skip the claim. (3) Write the claim as a neutral, self-contained statement. " +
     "(4) Classify life_stage, topic_domain, evidence_level. " +
-    `Return ONLY compact JSON: {"claims":[{"statement":"...","quote":"...","life_stage":"...","topic_domain":"...","evidence_level":"..."}]}. ` +
+    `(5) Give each claim a SHORT title (max 6 words, no trailing period). ` +
+    `Return ONLY compact JSON: {"claims":[{"title":"...","statement":"...","quote":"...","life_stage":"...","topic_domain":"...","evidence_level":"..."}]}. ` +
     `life_stage in [${[...VALID_STAGES].join(", ")}]. topic_domain in [${[...VALID_TOPICS].join(", ")}]. ` +
     `evidence_level in [strong_evidence, traditional_practice, anecdotal]. At most ${maxClaims} claims.`;
 

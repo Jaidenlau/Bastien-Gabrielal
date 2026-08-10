@@ -41,7 +41,7 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
               </span>
             </div>
             <h1 className="mt-3 font-serif text-2xl md:text-3xl font-semibold tracking-tight leading-snug max-w-3xl">
-              {claim.statement}
+              {claim.title || claim.statement}
             </h1>
           </div>
         </section>
@@ -49,6 +49,7 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
         <div className="mt-6 grid lg:grid-cols-[1fr_300px] gap-8 items-start">
           {/* Main: sources */}
           <div>
+            <p className="text-lg leading-relaxed text-ink mb-6">{claim.statement}</p>
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted mb-3">
               Sources &amp; verbatim evidence
             </h2>
