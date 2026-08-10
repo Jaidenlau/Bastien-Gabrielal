@@ -163,54 +163,6 @@ export async function getJourneyData(): Promise<Record<string, JourneyStageData>
   return out;
 }
 
-// --- Section E: universal search + coverage ---------------------------------
-export interface SearchResults {
-  claims: { id: string; title: string; statement: string; market: string; life_stage: string; topic_domain: string; evidence_level: string }[];
-  competitors: { id: string; company: string; positioning: string | null }[];
-  needs: { id: string; need_description: string; life_stage: string; market: string }[];
-}
-export async function searchAll(query: string, market: Market | null): Promise<SearchResults> {
-  const words = query.split(/\s+/).map((w) => w.trim()).filter((w) => w.length > 2);
-  const patterns = (words.length ? words : [query]).map((w) => `%${w}%`);
-  try {
-    const [claims, competitors, needs] = await Promise.all([
-      q<any>(
-        `select id, title, statement, market::text, life_stage::text, topic_domain::text, evidence_level::text
-         from claims
-         where status='published'
-           and (title ilike any($1) or statement ilike any($1))
-           and ($2::market is null or market = $2::market)
-         limit 24`,
-        [patterns, market]
-      ),
-      q<any>(
-        `select id, company, positioning from competitors
-         where (company ilike any($1) or positioning ilike any($1) or claims_made ilike any($1))
-           and ($2::market[] is null or markets && $2::market[])
-         limit 10`,
-        [patterns, market ? [market] : null]
-      ),
-      q<any>(
-        `select id, need_description, life_stage::text, market::text from needs
-         where (need_description ilike any($1) or existing_solutions ilike any($1) or opportunity_note ilike any($1))
-           and ($2::market is null or market = $2::market)
-         limit 10`,
-        [patterns, market]
-      ),
-    ]);
-    return { claims, competitors, needs };
-  } catch {
-    return { claims: [], competitors: [], needs: [] };
-  }
-}
-
-export async function getCoverage(): Promise<{ life_stage: string; market: string; count: number }[]> {
-  const rows = await q<{ life_stage: string; market: string; n: string }>(
-    `select life_stage::text, market::text, count(*) n from claims where status='published' group by 1,2`
-  );
-  return rows.map((r) => ({ life_stage: r.life_stage, market: r.market, count: Number(r.n) }));
-}
-
 // --- Needs / Opportunities (Section C) ---------------------------------------
 export interface OpportunityNeed {
   id: string;

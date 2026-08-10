@@ -21,10 +21,23 @@ export default function ChatWidget() {
   const [markets, setMarkets] = useState<Market[]>([]);
   const [loading, setLoading] = useState(false);
   const scroller = useRef<HTMLDivElement | null>(null);
+  const sendRef = useRef<(t: string) => void>(() => {});
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
+
+  // The search boxes across the app dispatch `whkb:ask` — open the assistant and
+  // answer the question here, so "search" and "ask" are the same single surface.
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      const q = (e as CustomEvent).detail?.q as string | undefined;
+      setOpen(true);
+      if (q) sendRef.current(q);
+    };
+    window.addEventListener("whkb:ask", onAsk);
+    return () => window.removeEventListener("whkb:ask", onAsk);
+  }, []);
 
   if (pathname?.startsWith("/login")) return null;
 
@@ -47,6 +60,7 @@ export default function ChatWidget() {
       setLoading(false);
     }
   }
+  sendRef.current = send;
 
   return (
     <div data-no-translate className="fixed bottom-5 right-5 z-40 print:hidden">
