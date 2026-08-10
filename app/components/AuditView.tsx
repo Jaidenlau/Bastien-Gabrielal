@@ -2,12 +2,21 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Claim } from "@/lib/types";
+import type { RejectedCandidate } from "@/lib/data";
 import EvidenceBadge from "./EvidenceBadge";
 import MarketTag from "./MarketTag";
 
+const REASON_META: Record<string, { label: string; blurb: string }> = {
+  failed_entailment: { label: "Failed entailment", blurb: "Quote was grounded, but the adversarial verifier scored the claim below 0.70." },
+  ungrounded_quote: { label: "Ungrounded quote", blurb: "The drafted quote was not found verbatim in the source — likely paraphrased or invented." },
+  duplicate: { label: "Duplicate", blurb: "The same fact is already published in the base." },
+  unretrievable_source: { label: "Unretrievable source", blurb: "The source page couldn't be fetched (paywall, 404, robots, timeout)." },
+};
+const REASON_ORDER = ["failed_entailment", "ungrounded_quote", "duplicate", "unretrievable_source"];
+
 // Read-only audit of the automated verification pipeline. No human confirms
 // anything — this shows the machine verdict and lets you re-run the pipeline.
-export default function AuditView({ claims }: { claims: Claim[] }) {
+export default function AuditView({ claims, rejected = [] }: { claims: Claim[]; rejected?: RejectedCandidate[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string>("");
@@ -45,10 +54,11 @@ export default function AuditView({ claims }: { claims: Claim[] }) {
         </div>
       </section>
 
-      <div className="grid grid-cols-3 gap-3 my-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 my-6">
         <Stat n={grounded} label="Grounded & published" tone="strong" />
         <Stat n={published.length - grounded} label="Published, ungrounded" tone="trad" />
-        <Stat n={drafts.length} label="Held back (hidden)" tone="anec" />
+        <Stat n={drafts.length} label="Held for review" tone="anec" />
+        <Stat n={rejected.length} label="Rejected (trash bin)" tone="anec" />
       </div>
 
       {note && <div className="mb-4 rounded-lg border border-line bg-plum-50 px-4 py-2.5 text-sm text-plum-700">{note}</div>}
@@ -58,10 +68,73 @@ export default function AuditView({ claims }: { claims: Claim[] }) {
         {published.length === 0 && <p className="text-sm text-muted">None.</p>}
       </Section>
 
-      <Section title="Held back — failed a gate, hidden from users" hint="Not grounded, or below the entailment threshold.">
+      <Section title="Held for review — failed a gate, hidden from users" hint="Not grounded, or below the entailment threshold. Re-verify to retry.">
         {drafts.map((c) => <AuditRow key={c.id} claim={c} busy={busy} onReverify={reverify} />)}
         {drafts.length === 0 && <p className="text-sm text-muted">None.</p>}
       </Section>
+
+      {/* The trash bin — everything the pipeline denied, and why. */}
+      <section className="mb-8">
+        <h2 className="text-base font-semibold tracking-tight">Rejected — the trash bin</h2>
+        <p className="text-xs text-muted mb-3 max-w-2xl">
+          Candidates the pipeline denied before they could ever reach the base. This is the discipline that keeps
+          the {published.length} published entries clean — for every claim that gets in, others are turned away.
+          The count grows on each ingestion run.
+        </p>
+        {rejected.length === 0 ? (
+          <p className="text-sm text-muted">Nothing rejected yet — run the ingestion pipeline to populate this.</p>
+        ) : (
+          <div className="space-y-6">
+            {REASON_ORDER.filter((r) => rejected.some((x) => x.reason === r)).map((reason) => {
+              const items = rejected.filter((x) => x.reason === reason);
+              const meta = REASON_META[reason] || { label: reason, blurb: "" };
+              return (
+                <div key={reason}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="pill bg-anec-bg text-anec-fg text-[11px]"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> {meta.label}</span>
+                    <span className="text-xs text-muted">{items.length}</span>
+                  </div>
+                  <p className="text-[11px] text-muted mb-2">{meta.blurb}</p>
+                  <div className="space-y-2">
+                    {items.map((x) => <RejectRow key={x.id} item={x} />)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function RejectRow({ item }: { item: RejectedCandidate }) {
+  const conf = typeof item.entailment_confidence === "number" ? Math.round(item.entailment_confidence * 100) : null;
+  return (
+    <div className="rounded-xl border border-line bg-surface/60 p-3.5">
+      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+        {item.market && <MarketTag code={item.market as any} />}
+        {item.topic_domain && <span className="text-[11px] uppercase tracking-wide text-muted">{item.topic_domain.replace(/_/g, " ")}</span>}
+        {conf !== null && (
+          <span className="ml-auto pill bg-anec-bg text-anec-fg text-[11px]">entailment {conf}%</span>
+        )}
+      </div>
+      {item.statement ? (
+        <p className="text-sm leading-relaxed text-ink/90 line-through decoration-anec-dot/60">{item.statement}</p>
+      ) : (
+        <p className="text-sm text-muted italic">Source never yielded a candidate.</p>
+      )}
+      {item.quote && <p className="mt-1 text-xs text-muted italic">drafted quote: “{item.quote}”</p>}
+      {item.reason_detail && <p className="mt-1.5 text-xs text-ink/70">↳ {item.reason_detail}</p>}
+      {(item.source_publisher || item.source_url) && (
+        <div className="mt-1.5 text-[11px] text-muted">
+          {item.source_url ? (
+            <a href={item.source_url} target="_blank" rel="noreferrer" className="hover:underline">{item.source_publisher || item.source_url} ↗</a>
+          ) : (
+            item.source_publisher
+          )}
+        </div>
+      )}
     </div>
   );
 }

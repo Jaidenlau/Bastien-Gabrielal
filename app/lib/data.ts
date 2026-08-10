@@ -399,6 +399,37 @@ export async function getReviewClaims(): Promise<Claim[]> {
   return attachSources(claims);
 }
 
+// The rejection ledger ("trash bin") — candidates the pipeline denied, with why.
+export interface RejectedCandidate {
+  id: string;
+  statement: string | null;
+  quote: string | null;
+  market: string | null;
+  life_stage: string | null;
+  topic_domain: string | null;
+  source_publisher: string | null;
+  source_url: string | null;
+  reason: string;
+  reason_detail: string | null;
+  entailment_confidence: number | null;
+  created_at: string | null;
+}
+export async function getRejectedCandidates(): Promise<RejectedCandidate[]> {
+  try {
+    return await q<RejectedCandidate>(
+      `select id, statement, quote, market::text, life_stage::text, topic_domain::text,
+              source_publisher, source_url, reason, reason_detail, entailment_confidence, created_at
+       from rejected_candidates
+       order by array_position(
+         array['failed_entailment','ungrounded_quote','duplicate','unretrievable_source']::text[], reason),
+         created_at desc
+       limit 500`
+    );
+  } catch {
+    return [];
+  }
+}
+
 // Full provenance for one claim: the claim, all its sources with quotes, and
 // related claims (conflicting, or peers on the same topic/stage in other markets).
 export interface ClaimDetail {

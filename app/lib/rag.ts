@@ -26,15 +26,41 @@ function toVectorLiteral(v: number[]): string {
   return "[" + v.join(",") + "]";
 }
 
+// --- Topic / synonym expansion ----------------------------------------------
+// The knowledge base tags every claim with a topic_domain, but a user's words
+// rarely match a statement verbatim ("nutrition" appears in zero statements even
+// though 17 nutritional claims exist). This map lets a concept word pull in the
+// whole relevant topic, so retrieval works without an embedding model.
+const TOPIC_KEYWORDS: Record<string, string[]> = {
+  nutritional: ["nutrition", "nutritional", "diet", "dietary", "eat", "eating", "food", "foods", "meal", "vitamin", "vitamins", "supplement", "supplements", "prenatal vitamin", "folic", "folate", "iron", "calcium", "iodine", "vitamin d", "omega", "dha", "fish", "caffeine", "coffee", "alcohol", "protein", "fibre", "fiber", "hydration", "water", "breastfeeding", "breast milk", "formula", "weaning", "solids"],
+  physical: ["recovery", "recover", "healing", "pelvic", "pelvic floor", "bleeding", "lochia", "pain", "exercise", "body", "weight", "c-section", "caesarean", "cesarean", "incision", "stitches", "perineum", "back pain", "swelling", "movements", "kicks"],
+  emotional_mental: ["mood", "depression", "depressed", "anxiety", "anxious", "mental", "emotional", "baby blues", "postnatal depression", "postpartum depression", "stress", "sleep", "overwhelmed", "bonding", "wellbeing"],
+  medical_clinical: ["screening", "screen", "test", "scan", "ultrasound", "vaccine", "vaccination", "immunisation", "warning", "warning signs", "symptom", "symptoms", "danger", "emergency", "gestational diabetes", "group b strep", "blood pressure", "preeclampsia", "pre-eclampsia", "infection", "fever", "checkup", "appointment"],
+  hormonal: ["hormone", "hormones", "hormonal", "thyroid", "hcg", "estrogen", "oestrogen", "progesterone", "prolactin"],
+  social_support: ["support", "confinement", "zuo yuezi", "family", "culture", "cultural", "care", "help", "community", "partner", "visitors", "tradition", "traditional"],
+};
+
+// Which topic_domains does this query touch? (substring match on the query text)
+function expandTopics(query: string): string[] {
+  const ql = " " + query.toLowerCase() + " ";
+  const hits = new Set<string>();
+  for (const [topic, words] of Object.entries(TOPIC_KEYWORDS)) {
+    if (words.some((w) => ql.includes(w))) hits.add(topic);
+  }
+  return [...hits];
+}
+
 // --- Retrieval --------------------------------------------------------------
-// Vector search when embeddings + OpenAI key exist; keyword fallback otherwise.
-export async function retrieve(query: string, markets: Market[], k = 6): Promise<Retrieved[]> {
+// Vector search when embeddings + OpenAI key exist; otherwise Postgres full-text
+// search over title+statement, UNIONed with topic/synonym expansion so concept
+// questions resolve even when the exact word never appears in a statement.
+export async function retrieve(query: string, markets: Market[], k = 10): Promise<Retrieved[]> {
   const vec = await embed(query);
   const marketFilter = markets.length ? markets : null;
 
   if (vec) {
     const rows = await q<Retrieved>(
-      `select c.id, c.statement, c.life_stage, c.market, c.topic_domain,
+      `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
               c.evidence_level, c.confidence_note, c.status,
               1 - (e.embedding <=> $1::vector) as score
        from embeddings e
@@ -48,20 +74,47 @@ export async function retrieve(query: string, markets: Market[], k = 6): Promise
     if (rows.length) return attachSources(rows);
   }
 
-  // Keyword fallback — keeps the chatbot usable before the vector layer is populated.
-  const terms = query.split(/\s+/).filter((w) => w.length > 3).slice(0, 6);
-  const like = terms.length ? terms.map((_, i) => `c.statement ilike $${i + 2}`).join(" or ") : "true";
+  // Full-text + topic expansion. websearch_to_tsquery drops stopwords for us, so
+  // "should"/"take"/"what" no longer create noise matches. A claim qualifies if
+  // its text matches the query OR it sits in a topic the query is about; results
+  // are ranked text-match first, then by evidence strength, then text relevance.
+  const topics = expandTopics(query);
   const rows = await q<Retrieved>(
-    `select c.id, c.statement, c.life_stage, c.market, c.topic_domain,
+    `with tq as (select websearch_to_tsquery('english', $1) as query)
+     select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
+            c.evidence_level, c.confidence_note, c.status,
+            ts_rank(c.search_tsv, tq.query) as score,
+            (c.search_tsv @@ tq.query) as text_hit
+     from claims c, tq
+     where c.status = 'published'
+       and ($2::market[] is null or c.market = any($2::market[]))
+       and (
+         c.search_tsv @@ tq.query
+         or ($3::text[] is not null and c.topic_domain::text = any($3::text[]))
+       )
+     order by
+       (c.search_tsv @@ tq.query) desc,
+       array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text),
+       ts_rank(c.search_tsv, tq.query) desc,
+       c.market
+     limit $4`,
+    [query, marketFilter, topics.length ? topics : null, k]
+  );
+  if (rows.length) return attachSources(rows);
+
+  // Last resort: if the query matched neither text nor any topic, return the
+  // strongest-evidence claims so the assistant still has grounded material.
+  const fallback = await q<Retrieved>(
+    `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
             c.evidence_level, c.confidence_note, c.status
      from claims c
      where c.status = 'published'
        and ($1::market[] is null or c.market = any($1::market[]))
-       and (${like})
-     limit ${k}`,
-    [marketFilter, ...terms.map((t) => `%${t}%`)]
+     order by array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text)
+     limit $2`,
+    [marketFilter, k]
   );
-  return attachSources(rows);
+  return attachSources(fallback);
 }
 
 async function attachSources(claims: Retrieved[]): Promise<Retrieved[]> {

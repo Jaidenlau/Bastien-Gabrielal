@@ -1,15 +1,15 @@
 import Nav from "@/components/Nav";
 import AuditView from "@/components/AuditView";
-import { getReviewClaims } from "@/lib/data";
+import { getReviewClaims, getRejectedCandidates } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
 export default async function AuditPage() {
-  const claims = await getReviewClaims();
+  const [claims, rejected] = await Promise.all([getReviewClaims(), getRejectedCandidates()]);
   return (
     <>
       <Nav />
-      <AuditView claims={claims} />
+      <AuditView claims={claims} rejected={rejected} />
     </>
   );
 }

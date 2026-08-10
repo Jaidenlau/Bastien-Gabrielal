@@ -47,6 +47,21 @@ function normStatement(s) {
   return String(s).toLowerCase().replace(/\s+/g, " ").replace(/[.,;]+$/g, "").trim();
 }
 
+// Record a denied candidate in the trash bin. Best-effort: if the table isn't
+// present (older DB), we silently skip rather than break ingestion.
+async function insertReject(pool, r) {
+  try {
+    await pool.query(
+      `insert into rejected_candidates
+         (statement, quote, market, life_stage, topic_domain, source_publisher, source_url, reason, reason_detail, entailment_confidence)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [r.statement ?? null, r.quote ?? null, r.market ?? null, r.life_stage ?? null, r.topic_domain ?? null,
+       r.source_publisher ?? null, r.source_url ?? null, r.reason,
+       r.reason_detail ?? null, typeof r.entailment_confidence === "number" ? r.entailment_confidence : null]
+    );
+  } catch {}
+}
+
 async function main() {
   const registryPath = path.join(process.cwd(), "scripts", "source-registry.json");
   let registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
@@ -64,7 +79,7 @@ async function main() {
     ssl: process.env.DATABASE_URL?.includes("localhost") ? false : { rejectUnauthorized: false },
   });
 
-  let totals = { sources: 0, drafted: 0, grounded: 0, published: 0, review: 0, skipped_dup: 0 };
+  let totals = { sources: 0, drafted: 0, grounded: 0, published: 0, rejected: 0, skipped_dup: 0 };
 
   for (const src of registry) {
     // Gate 1 — get the source text (bundled sample, or live fetch).
@@ -78,6 +93,12 @@ async function main() {
     }
     if (!text || text.length < 200) {
       console.log(`✗ ${src.publisher} — source unretrievable, skipped`);
+      await insertReject(pool, {
+        source_publisher: src.publisher, source_url: src.url,
+        reason: "unretrievable_source",
+        reason_detail: "Source text unretrievable or too short to draft from.",
+      });
+      totals.rejected++;
       continue;
     }
     totals.sources++;
@@ -104,7 +125,17 @@ async function main() {
 
     for (const c of candidates) {
       // Gate 2 — deterministic verbatim grounding (drops paraphrase/hallucination).
-      if (!groundQuote(text, c.quote).grounded) continue;
+      if (!groundQuote(text, c.quote).grounded) {
+        await insertReject(pool, {
+          statement: c.statement, quote: c.quote, market: c.market,
+          life_stage: c.life_stage, topic_domain: c.topic_domain,
+          source_publisher: src.publisher, source_url: src.url,
+          reason: "ungrounded_quote",
+          reason_detail: "Drafted quote was not found verbatim in the source.",
+        });
+        totals.rejected++;
+        continue;
+      }
       totals.grounded++;
 
       // Dedupe — robust: the quote is verbatim, so if this exact excerpt is already
@@ -118,13 +149,35 @@ async function main() {
          limit 1`,
         [sourceId, c.quote, c.market, "%" + normStatement(c.statement).slice(0, 50) + "%"]
       );
-      if (dup.rows.length) { totals.skipped_dup++; continue; }
+      if (dup.rows.length) {
+        await insertReject(pool, {
+          statement: c.statement, quote: c.quote, market: c.market,
+          life_stage: c.life_stage, topic_domain: c.topic_domain,
+          source_publisher: src.publisher, source_url: src.url,
+          reason: "duplicate",
+          reason_detail: "The same fact is already present in the base.",
+        });
+        totals.skipped_dup++;
+        continue;
+      }
 
-      // Gate 3 — adversarial entailment.
+      // Gate 3 — adversarial entailment. Below threshold → rejected, not published.
       const e = await entailClaim(c.statement, [c.quote]);
       const conf = typeof e.confidence === "number" ? e.confidence : 0;
-      const passes = conf >= ENTAIL_THRESHOLD;
-      const status = passes ? "published" : "in_review";
+      if (conf < ENTAIL_THRESHOLD) {
+        await insertReject(pool, {
+          statement: c.statement, quote: c.quote, market: c.market,
+          life_stage: c.life_stage, topic_domain: c.topic_domain,
+          source_publisher: src.publisher, source_url: src.url,
+          reason: "failed_entailment",
+          reason_detail: (e.reason || "Scored below the entailment threshold.").slice(0, 300),
+          entailment_confidence: conf,
+        });
+        totals.rejected++;
+        console.log(`  ✗ REJECTED (entailment ${Math.round(conf * 100)}%) ${c.statement.slice(0, 70)}`);
+        continue;
+      }
+      const status = "published";
 
       // Insert claim + supporting source in ONE transaction. The publish gate is a
       // deferred constraint trigger that checks at COMMIT — so the supporting source
@@ -158,8 +211,8 @@ async function main() {
         continue;
       }
       client.release();
-      if (passes) totals.published++; else totals.review++;
-      console.log(`  ${passes ? "✓ PUBLISHED" : "· in_review"} [${c.market}/${c.life_stage}/${c.topic_domain}] ${c.statement.slice(0, 80)}`);
+      totals.published++;
+      console.log(`  ✓ PUBLISHED [${c.market}/${c.life_stage}/${c.topic_domain}] ${c.statement.slice(0, 80)}`);
     }
     console.log(`— ${src.publisher} (${src.market}) done`);
   }
@@ -171,7 +224,7 @@ async function main() {
     `  verbatim-grounded : ${totals.grounded}\n` +
     `  duplicates skipped: ${totals.skipped_dup}\n` +
     `  PUBLISHED         : ${totals.published}\n` +
-    `  held in_review    : ${totals.review}`
+    `  REJECTED (trash)  : ${totals.rejected}`
   );
   await pool.end();
 }
