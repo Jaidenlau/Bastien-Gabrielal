@@ -18,7 +18,7 @@ export default function SearchBar({ initial = "", autoFocus = false }: { initial
         value={q}
         onChange={(e) => setQ(e.target.value)}
         autoFocus={autoFocus}
-        placeholder="Semantic search across the knowledge base…"
+        placeholder="Search claims, competitors & opportunities…"
         className="w-full rounded-xl border border-line bg-surface pl-10 pr-4 py-3 text-[15px] outline-none focus:border-plum-400"
       />
     </form>

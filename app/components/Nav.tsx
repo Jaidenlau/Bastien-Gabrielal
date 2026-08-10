@@ -6,6 +6,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 const LINKS = [
   { href: "/", label: "Journey" },
   { href: "/database", label: "Database" },
+  { href: "/compare", label: "Compare" },
   { href: "/opportunities", label: "Opportunities" },
   { href: "/competitors", label: "Competitors" },
 ];
