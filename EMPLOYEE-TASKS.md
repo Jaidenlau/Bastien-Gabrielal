@@ -82,6 +82,9 @@ psql "$DATABASE_URL" -c "select status, count(*) from claims group by status;"
 - **Section C (needs / opportunity map):** delivered by the same "load all seeds"
   step — `0007_needs_opportunities.sql` adds the needs/opportunity columns + data.
   No new employee action; just make sure step 2 runs every file in `db/seed/`.
+- **Section D (competitor depth):** same — `0008_competitor_depth.sql` adds price
+  tiers + the claim-by-claim evidence check and removes the placeholder stubs.
+  No new employee action.
 
 ---
 

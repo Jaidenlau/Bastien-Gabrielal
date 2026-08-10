@@ -73,6 +73,12 @@ Legend: ✅ done · 🟡 partial / in progress · ⬜ to do · 🔑 needs someth
 - ✅ **Whitespace surfacing** — needs no competitor addresses (the clearest openings) flagged automatically
 - ✅ Cross-linked needs → competitors; market-filterable; validated + render-checked
 
+## 5c. Section D — Competitor landscape ✅
+- ✅ **20 real companies** (placeholder stubs removed), each with market coverage, price tier, categories
+- ✅ **Claim-by-claim evidence check** — 40 marketing claims verdicted (supported / partial / unsupported / positioning) with assessments
+- ✅ Redesigned for clarity: clean clickable cards → a **competitor detail page** (claims checked, evidence-check summary, needs they address)
+- ✅ Cross-linked competitors ↔ needs; market-filterable; validated + render-checked
+
 ## 6. Scale (after the gate — the bulk content work)
 - ⬜ Full trimester-by-trimester pregnancy map (all 4 markets)
 - ⬜ Broad-stage postpartum overview (early recovery → first year)
