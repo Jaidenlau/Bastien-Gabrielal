@@ -41,7 +41,7 @@ function SeverityBadge({ s }: { s: string | null }) {
 
 function CompetitorChips({ need }: { need: OpportunityNeed }) {
   if (!need.competitors.length) {
-    return <span className="pill bg-plum-50 text-plum-700">✦ No established solution yet</span>;
+    return <span className="pill bg-plum-50 text-plum-700">No established solution yet</span>;
   }
   return (
     <>
@@ -119,8 +119,7 @@ export default async function OpportunitiesPage({
 
             {whitespace.length > 0 && (
               <section className="mb-10">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-lg">✦</span>
+                <div className="mb-1">
                   <h2 className="text-lg font-semibold tracking-tight">Open whitespace — nobody&apos;s addressing these</h2>
                 </div>
                 <p className="text-sm text-muted mb-4 max-w-2xl">
@@ -135,7 +134,7 @@ export default async function OpportunitiesPage({
                       </div>
                       <p className="font-medium leading-snug">{n.need_description}</p>
                       {n.opportunity_note && (
-                        <p className="mt-2 text-sm text-plum-700">💡 {n.opportunity_note}</p>
+                        <p className="mt-2 text-sm text-plum-700">{n.opportunity_note}</p>
                       )}
                     </div>
                   ))}

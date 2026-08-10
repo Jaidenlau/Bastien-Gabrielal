@@ -17,7 +17,7 @@ export default function SearchBar({ initial = "", autoFocus = false }: { initial
       }}
       className="relative"
     >
-      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">💬</span>
+      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">⌕</span>
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}

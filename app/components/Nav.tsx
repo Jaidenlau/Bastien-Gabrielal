@@ -10,9 +10,9 @@ const TABS = [
   { href: "/database", label: "Database" },
 ];
 const MORE = [
-  { href: "/compare", label: "Compare markets", desc: "Coverage & where markets diverge", icon: "📊" },
-  { href: "/opportunities", label: "Opportunities", desc: "Unmet needs & market gaps", icon: "🎯" },
-  { href: "/competitors", label: "Competitors", desc: "The landscape, fact-checked", icon: "🏷️" },
+  { href: "/compare", label: "Compare markets", desc: "Coverage & where markets diverge" },
+  { href: "/opportunities", label: "Opportunities", desc: "Unmet needs & market gaps" },
+  { href: "/competitors", label: "Competitors", desc: "The landscape, fact-checked" },
 ];
 
 export default function Nav() {
@@ -82,11 +82,10 @@ export default function Nav() {
                       <Link
                         key={m.href}
                         href={m.href}
-                        className={`flex items-start gap-3 px-4 py-3 transition-colors ${
+                        className={`block px-4 py-3 transition-colors ${
                           active ? "bg-plum-50" : "hover:bg-line/40"
                         }`}
                       >
-                        <span className="mt-0.5 text-lg leading-none">{m.icon}</span>
                         <span className="leading-tight">
                           <span className={`block text-sm font-medium ${active ? "text-plum-700" : "text-ink"}`}>{m.label}</span>
                           <span className="block text-[11px] text-muted">{m.desc}</span>

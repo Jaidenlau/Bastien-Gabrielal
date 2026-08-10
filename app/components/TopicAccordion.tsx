@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import EvidenceBadge from "./EvidenceBadge";
 import MarketTag from "./MarketTag";
-import { TOPIC_LABELS, topicLabel, LIFE_STAGES, stageLabel, Market, EvidenceLevel } from "@/lib/types";
+import { topicLabel, LIFE_STAGES, stageLabel, Market, EvidenceLevel } from "@/lib/types";
 
 export interface TopicClaim {
   id: string;
@@ -62,14 +62,12 @@ export default function TopicAccordion({ topics, combined }: { topics: Topic[]; 
 
 function TopicRow({ topic, combined }: { topic: Topic; combined: boolean }) {
   const [open, setOpen] = useState(false);
-  const icon = TOPIC_LABELS[topic.topic_domain]?.icon ?? "•";
   return (
     <div>
       <button
         onClick={() => setOpen(!open)}
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-plum-50/50 transition-colors"
       >
-        <span className="text-lg leading-none">{icon}</span>
         <span className="font-medium">{topicLabel(topic.topic_domain)}</span>
         {topic.divergent && (
           <span className="pill bg-anec-bg text-anec-fg text-[11px]"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Divergent</span>

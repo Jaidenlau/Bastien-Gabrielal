@@ -54,7 +54,7 @@ function NeedRow({ need, lens }: { need: OpportunityNeed; lens: "opportunity" | 
         )}
         <span className="min-w-0 flex-1 text-sm font-medium truncate">{need.need_description}</span>
         {lens === "opportunity" && whitespace && (
-          <span className="pill bg-plum-50 text-plum-700 text-[11px] shrink-0">✦ whitespace</span>
+          <span className="pill bg-plum-50 text-plum-700 text-[11px] shrink-0">whitespace</span>
         )}
         <span className="hidden sm:block text-xs text-muted shrink-0">
           {need.competitors.length ? `${need.competitors.length} solving` : "0 solving"}

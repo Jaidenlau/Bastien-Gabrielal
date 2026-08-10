@@ -135,13 +135,13 @@ export function marketLabel(code: Market): string {
 }
 
 // Human labels for the topic taxonomy (the axis the combined view synthesises along).
-export const TOPIC_LABELS: Record<string, { label: string; icon: string }> = {
-  physical: { label: "Physical recovery", icon: "🫀" },
-  hormonal: { label: "Hormonal", icon: "🔁" },
-  nutritional: { label: "Nutrition", icon: "🥗" },
-  emotional_mental: { label: "Emotional & mental health", icon: "🧠" },
-  medical_clinical: { label: "Clinical & warning signs", icon: "🩺" },
-  social_support: { label: "Care culture & support", icon: "🤝" },
+export const TOPIC_LABELS: Record<string, { label: string }> = {
+  physical: { label: "Physical recovery" },
+  hormonal: { label: "Hormonal" },
+  nutritional: { label: "Nutrition" },
+  emotional_mental: { label: "Emotional & mental health" },
+  medical_clinical: { label: "Clinical & warning signs" },
+  social_support: { label: "Care culture & support" },
 };
 
 export function topicLabel(code: string): string {

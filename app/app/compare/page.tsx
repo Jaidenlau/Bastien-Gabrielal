@@ -209,7 +209,7 @@ export default async function ComparePage() {
           <div className="mb-4">
             <h2 className="text-sm font-semibold tracking-tight">Where the markets diverge</h2>
             <p className="text-xs text-muted mt-0.5">
-              By topic, the dominant evidence level in each market. A <span className="pill bg-anec-bg text-anec-fg">⚡ diverges</span> flag means markets disagree — the most valuable rows for a market-aware product.
+              By topic, the dominant evidence level in each market. A <span className="pill bg-anec-bg text-anec-fg"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Diverges</span> flag means markets disagree — the most valuable rows for a market-aware product.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -229,9 +229,10 @@ export default async function ComparePage() {
                   <tr key={row.topic}>
                     <td className="pr-2 py-1 align-middle">
                       <div className="flex items-center gap-2">
-                        <span className="text-base">{TOPIC_LABELS[row.topic]?.icon}</span>
                         <span className="text-xs text-ink leading-tight">{topicLabel(row.topic)}</span>
-                        {row.divergent && <span className="pill bg-anec-bg text-anec-fg text-[10px]">⚡</span>}
+                        {row.divergent && (
+                          <span className="pill bg-anec-bg text-anec-fg text-[10px]"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Diverges</span>
+                        )}
                       </div>
                     </td>
                     {MARKETS.map((m) => {
