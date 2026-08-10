@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { MARKETS } from "@/lib/types";
 import type { JourneyStageData } from "@/lib/data";
+import ImmersiveJourney from "./ImmersiveJourney";
 
 interface StageMeta {
   code: string;
@@ -65,6 +66,8 @@ export default function JourneyMap({ data }: { data: Record<string, JourneyStage
 
   const sel = data[selected];
   const selMeta = STAGES.find((s) => s.code === selected)!;
+  const selectedIdx = Math.max(0, STAGES.findIndex((s) => s.code === selected));
+  const [immersiveAt, setImmersiveAt] = useState<number | null>(null);
 
   return (
     <div>
@@ -148,13 +151,23 @@ export default function JourneyMap({ data }: { data: Record<string, JourneyStage
           <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-anec-dot" /> Anecdotal</span>
           <span className="text-line">•</span>
           <span>Bigger node = more verified evidence · click a stage</span>
+          <button
+            onClick={() => setImmersiveAt(selectedIdx)}
+            className="ml-auto inline-flex items-center gap-1 rounded-full border border-plum-200 bg-plum-50 px-3 py-1 text-[11px] font-medium text-plum-700 hover:bg-plum-100 transition-colors"
+          >
+            ⤢ Immersive view
+          </button>
         </div>
       </div>
 
       {/* ---- Detail panel for the selected stage ---- */}
       <div className="mt-4 card p-6">
-        <StageDetail meta={selMeta} d={sel} />
+        <StageDetail meta={selMeta} d={sel} onImmersive={() => setImmersiveAt(selectedIdx)} />
       </div>
+
+      {immersiveAt !== null && (
+        <ImmersiveJourney data={data} startIndex={immersiveAt} onClose={() => setImmersiveAt(null)} />
+      )}
     </div>
   );
 }
@@ -202,7 +215,7 @@ function StageNode({
   );
 }
 
-function StageDetail({ meta, d }: { meta: StageMeta; d?: JourneyStageData }) {
+function StageDetail({ meta, d, onImmersive }: { meta: StageMeta; d?: JourneyStageData; onImmersive?: () => void }) {
   if (!d || d.count === 0) {
     return (
       <div className="flex items-center gap-4">
@@ -231,9 +244,16 @@ function StageDetail({ meta, d }: { meta: StageMeta; d?: JourneyStageData }) {
             </p>
           </div>
         </div>
-        <Link href={`/database?stage=${meta.code}`} className="btn-primary shrink-0">
-          Explore all {total} →
-        </Link>
+        <div className="flex shrink-0 gap-2">
+          {onImmersive && (
+            <button onClick={onImmersive} className="inline-flex items-center gap-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-medium hover:border-plum-400 transition-colors">
+              ⤢ Expand
+            </button>
+          )}
+          <Link href={`/database?stage=${meta.code}`} className="btn-primary">
+            Explore all {total} →
+          </Link>
+        </div>
       </div>
 
       {/* Evidence-mix meter */}

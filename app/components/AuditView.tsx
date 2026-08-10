@@ -32,12 +32,18 @@ export default function AuditView({ claims }: { claims: Claim[] }) {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Verification audit</h1>
-      <p className="mt-1 text-muted max-w-2xl text-sm">
-        Accuracy is enforced by an automated pipeline, not a person. A claim is published only when every
-        supporting quote is verbatim-grounded in its source and an adversarial verifier confirms it. This is
-        the audit trail — inspect it, or re-run the pipeline.
-      </p>
+      <section className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-plum-50 via-[#FBF1EA] to-canvas px-6 py-6 md:px-8 mb-6">
+        <div className="pointer-events-none absolute -top-16 -right-8 h-48 w-48 rounded-full bg-plum-300/25 blur-3xl" aria-hidden />
+        <div className="relative">
+          <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">The differentiator</p>
+          <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Verification audit</h1>
+          <p className="mt-2 text-muted max-w-2xl text-sm">
+            Accuracy is enforced by an automated pipeline, not a person. A claim is published only when every
+            supporting quote is verbatim-grounded in its source and an adversarial verifier confirms it. This is
+            the audit trail — inspect it, or re-run the pipeline.
+          </p>
+        </div>
+      </section>
 
       <div className="grid grid-cols-3 gap-3 my-6">
         <Stat n={grounded} label="Grounded & published" tone="strong" />

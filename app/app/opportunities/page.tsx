@@ -3,6 +3,7 @@ import Link from "next/link";
 import MarketToggle from "@/components/MarketToggle";
 import LensToggle from "@/components/LensToggle";
 import MarketTag from "@/components/MarketTag";
+import NeedsAccordion from "@/components/NeedsAccordion";
 import { getNeeds, OpportunityNeed } from "@/lib/data";
 import { isMarket, marketLabel, Market } from "@/lib/types";
 
@@ -69,8 +70,6 @@ export default async function OpportunitiesPage({
 
   const whitespace = needs.filter((n) => n.competitors.length === 0);
   const highCount = needs.filter((n) => n.gap_severity === "high").length;
-  const grouped = groupByStage(needs);
-
   return (
     <>
       <Nav />
@@ -144,76 +143,13 @@ export default async function OpportunitiesPage({
               </section>
             )}
 
-            {grouped.map(([stage, items]) => (
-              <section key={stage} className="mb-8">
-                <div className="text-xs font-medium uppercase tracking-wide text-muted mb-3">{STAGE_LABEL[stage]}</div>
-                <div className="grid md:grid-cols-2 gap-3">
-                  {items.map((n) => (
-                    <div key={n.id} className="card p-5">
-                      <div className="flex flex-wrap items-center gap-2 mb-2">
-                        <SeverityBadge s={n.gap_severity} />
-                        <MarketTag code={n.market} />
-                        {n.demand_note && <span className="ml-auto text-[11px] text-muted">{n.demand_note}</span>}
-                      </div>
-                      <p className="font-medium leading-snug">{n.need_description}</p>
-                      {n.gap_analysis && (
-                        <p className="mt-2 text-sm text-muted"><span className="text-ink font-medium">Gap:</span> {n.gap_analysis}</p>
-                      )}
-                      {n.opportunity_note && (
-                        <div className="mt-3 rounded-lg bg-plum-50 border border-plum-100 p-3">
-                          <div className="text-[11px] font-medium uppercase tracking-wide text-plum-700 mb-1">Opportunity</div>
-                          <p className="text-sm text-plum-700">{n.opportunity_note}</p>
-                        </div>
-                      )}
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] uppercase tracking-wide text-muted mr-1">Addressed by</span>
-                        <CompetitorChips need={n} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))}
+            <NeedsAccordion needs={needs} lens="opportunity" />
           </>
         )}
 
         {/* ===================== SOLUTIONS LENS ===================== */}
         {lens === "solutions" && needs.length > 0 && (
-          <>
-            {grouped.map(([stage, items]) => (
-              <section key={stage} className="mb-8">
-                <div className="text-xs font-medium uppercase tracking-wide text-muted mb-3">{STAGE_LABEL[stage]}</div>
-                <div className="grid md:grid-cols-2 gap-3">
-                  {items.map((n) => (
-                    <div key={n.id} className="card p-5">
-                      <div className="flex items-center gap-2 mb-2">
-                        <MarketTag code={n.market} />
-                        <span className="text-[11px] uppercase tracking-wide text-muted">{STAGE_LABEL[n.life_stage]}</span>
-                      </div>
-                      <p className="font-medium leading-snug">{n.need_description}</p>
-                      {n.existing_solutions && (
-                        <div className="mt-3">
-                          <div className="text-[11px] font-medium uppercase tracking-wide text-muted mb-1">What exists</div>
-                          <p className="text-sm">{n.existing_solutions}</p>
-                        </div>
-                      )}
-                      {n.competitors.length > 0 && (
-                        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] uppercase tracking-wide text-muted mr-1">Players</span>
-                          <CompetitorChips need={n} />
-                        </div>
-                      )}
-                      {n.gap_analysis && (
-                        <p className="mt-3 text-xs text-muted border-l-2 border-line pl-2.5">
-                          Where it falls short: {n.gap_analysis}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </>
+          <NeedsAccordion needs={needs} lens="solutions" />
         )}
 
         <footer className="mt-10 border-t border-line pt-6 text-[11px] text-muted">

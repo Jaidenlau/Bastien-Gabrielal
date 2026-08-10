@@ -28,19 +28,23 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
     <>
       <Nav />
       <main className="mx-auto max-w-5xl px-6 py-8">
-        <Link href="/database" className="text-sm text-muted hover:text-ink">← Database</Link>
-
-        {/* Header */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <MarketTag code={claim.market} />
-          {claim.evidence_level && <EvidenceBadge level={claim.evidence_level as EvidenceLevel} />}
-          <span className="text-[11px] uppercase tracking-wide text-muted">
-            {stageLabel(claim.life_stage)} · {topicLabel(claim.topic_domain)}
-          </span>
-        </div>
-        <h1 className="mt-3 font-serif text-2xl md:text-3xl font-semibold tracking-tight leading-snug max-w-3xl">
-          {claim.statement}
-        </h1>
+        {/* Colored header */}
+        <section className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-plum-50 via-[#FBF1EA] to-canvas px-6 py-6 md:px-8 mb-6">
+          <div className="pointer-events-none absolute -top-16 -right-8 h-48 w-48 rounded-full bg-plum-300/25 blur-3xl" aria-hidden />
+          <div className="relative">
+            <Link href="/database" className="text-sm text-muted hover:text-ink">← Database</Link>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <MarketTag code={claim.market} />
+              {claim.evidence_level && <EvidenceBadge level={claim.evidence_level as EvidenceLevel} />}
+              <span className="text-[11px] uppercase tracking-wide text-muted">
+                {stageLabel(claim.life_stage)} · {topicLabel(claim.topic_domain)}
+              </span>
+            </div>
+            <h1 className="mt-3 font-serif text-2xl md:text-3xl font-semibold tracking-tight leading-snug max-w-3xl">
+              {claim.statement}
+            </h1>
+          </div>
+        </section>
 
         <div className="mt-6 grid lg:grid-cols-[1fr_300px] gap-8 items-start">
           {/* Main: sources */}

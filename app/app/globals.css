@@ -27,6 +27,26 @@ body {
   }
 }
 
+/* Immersive journey — floating ambient blobs + gentle reveal */
+@keyframes ambientFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, -24px) scale(1.08); }
+}
+@keyframes ambientFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1.05); }
+  50% { transform: translate(-26px, 18px) scale(1); }
+}
+.ambient-blob { animation: ambientFloat 14s ease-in-out infinite; }
+.ambient-blob-2 { animation: ambientFloat2 18s ease-in-out infinite; }
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise-in { animation: riseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob, .ambient-blob-2, .rise-in { animation: none; }
+}
+
 @layer components {
   .card {
     @apply bg-surface border border-line rounded-2xl shadow-card;
