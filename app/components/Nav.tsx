@@ -18,9 +18,17 @@ const MORE = [
 export default function Nav() {
   const path = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [authed, setAuthed] = useState<boolean | null>(null);
 
   // Close the dropdown whenever the route changes.
   useEffect(() => { setMoreOpen(false); }, [path]);
+
+  // The site is public; this only picks Log in vs Sign out.
+  useEffect(() => {
+    let live = true;
+    fetch("/api/auth/me").then((r) => r.json()).then((d) => { if (live) setAuthed(!!d.authed); }).catch(() => {});
+    return () => { live = false; };
+  }, [path]);
 
   const moreActive = MORE.some((m) => path.startsWith(m.href));
 
@@ -100,13 +108,22 @@ export default function Nav() {
 
           <span className="mx-1 h-5 w-px bg-line" />
           <LanguageSwitcher />
-          <button
-            onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.href = "/login"; }}
-            className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
-            title="Sign out"
-          >
-            Sign out
-          </button>
+          {authed ? (
+            <button
+              onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.href = "/"; }}
+              className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
+              title="Sign out"
+            >
+              Sign out
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-lg bg-plum-600 px-3 py-2 text-xs font-medium text-white hover:bg-plum-700 transition-colors"
+            >
+              Log in / Sign up
+            </Link>
+          )}
         </nav>
       </div>
     </header>

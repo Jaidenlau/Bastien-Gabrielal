@@ -30,3 +30,18 @@ export function makeSession(email: string): string {
   const sig = crypto.createHmac("sha256", secret()).update(payload).digest("hex");
   return `${payload}.${sig}`;
 }
+
+// Returns the signed-in email if the cookie is valid, else null. Used to show
+// the right thing in the nav (Log in vs Sign out) — the site itself is public.
+export function readSession(token: string | undefined): string | null {
+  if (!token) return null;
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) return null;
+  const expected = crypto.createHmac("sha256", secret()).update(payload).digest("hex");
+  if (expected !== sig) return null;
+  try {
+    return Buffer.from(payload, "base64url").toString("utf8");
+  } catch {
+    return null;
+  }
+}

@@ -85,6 +85,10 @@ export default function LoginPage() {
             </button>
           </p>
         </div>
+
+        <p className="text-center mt-4">
+          <a href="/" className="text-sm text-muted hover:text-ink">← Continue without an account</a>
+        </p>
       </div>
     </main>
   );
