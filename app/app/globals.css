@@ -89,6 +89,28 @@ body {
   .ambient-blob, .ambient-blob-2, .rise-in { animation: none; }
 }
 
+/* Loading skeletons */
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: theme(colors.line);
+  border-radius: 0.6rem;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+}
+
 @layer components {
   .card {
     @apply bg-surface border border-line rounded-2xl shadow-card;
