@@ -146,6 +146,9 @@ export default function ChatWidget() {
               />
               <button type="submit" disabled={loading} className="btn-primary px-3 py-2 text-sm">↑</button>
             </form>
+            <p className="mt-1.5 text-center text-[10px] text-muted">
+              Answers only from verified sources · not medical advice
+            </p>
           </div>
         </div>
       )}

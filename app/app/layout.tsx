@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import ChatWidget from "@/components/ChatWidget";
+import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "Verified Knowledge Base · Pregnancy & Postpartum",
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         {children}
+        <SiteFooter />
         <ChatWidget />
       </body>
     </html>

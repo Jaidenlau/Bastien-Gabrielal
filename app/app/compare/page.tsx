@@ -271,10 +271,6 @@ export default async function ComparePage() {
             <span className="ml-auto">Dot = dominant evidence level in that market · number = entries</span>
           </div>
         </section>
-
-        <footer className="mt-10 border-t border-line pt-6 text-[11px] text-muted">
-          Evidence-strength curation, not medical advice. Verify with a qualified clinician.
-        </footer>
       </main>
     </>
   );

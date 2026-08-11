@@ -133,10 +133,6 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
             </p>
           </aside>
         </div>
-
-        <footer className="mt-12 border-t border-line pt-6 text-[11px] text-muted">
-          Evidence-strength curation, not medical advice. Verify with a qualified clinician.
-        </footer>
       </main>
     </>
   );

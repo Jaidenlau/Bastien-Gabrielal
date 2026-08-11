@@ -130,10 +130,6 @@ export default async function JourneyPage() {
             ))}
           </div>
         </section>
-
-        <footer className="mt-10 border-t border-line pt-6 text-[11px] text-muted">
-          Evidence-strength curation, not medical advice. Verify with a qualified clinician.
-        </footer>
       </main>
     </>
   );
