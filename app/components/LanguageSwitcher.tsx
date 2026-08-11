@@ -11,6 +11,7 @@ export default function LanguageSwitcher() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const originals = useRef(new Map<Text, string>());
+  const origPlaceholders = useRef(new Map<Element, string>());
   const observer = useRef<MutationObserver | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
@@ -46,8 +47,31 @@ export default function LanguageSwitcher() {
     setBusy(true);
     const nodes = collectTextNodes();
     for (const node of nodes) if (!originals.current.has(node)) originals.current.set(node, node.nodeValue || "");
+    // Input/textarea placeholders aren't text nodes — translate them too.
+    const placeholderEls = Array.from(
+      document.querySelectorAll("input[placeholder], textarea[placeholder]")
+    ).filter((el) => !el.closest("[data-no-translate]"));
+    for (const el of placeholderEls) {
+      if (!origPlaceholders.current.has(el)) origPlaceholders.current.set(el, el.getAttribute("placeholder") || "");
+    }
     const cache = cacheFor(code);
-    const sources = Array.from(new Set(nodes.map((n) => (originals.current.get(n) || "").trim()).filter(Boolean)));
+    // Apply whatever's translatable right now (from cache) — instant for repeat visits.
+    const applyAll = () => {
+      for (const node of nodes) {
+        const orig = originals.current.get(node) || "";
+        const key = orig.trim();
+        if (key && key in cache) { try { node.nodeValue = orig.replace(key, cache[key]); } catch {} }
+      }
+      for (const el of placeholderEls) {
+        const key = (origPlaceholders.current.get(el) || "").trim();
+        if (key && key in cache) el.setAttribute("placeholder", cache[key]);
+      }
+    };
+    applyAll();
+    const sources = Array.from(new Set([
+      ...nodes.map((n) => (originals.current.get(n) || "").trim()),
+      ...placeholderEls.map((el) => (origPlaceholders.current.get(el) || "").trim()),
+    ].filter(Boolean)));
     const missing = sources.filter((s) => !(s in cache));
     for (let i = 0; i < missing.length; i += 60) {
       const batch = missing.slice(i, i + 60);
@@ -62,17 +86,14 @@ export default function LanguageSwitcher() {
       } catch {
         batch.forEach((src) => (cache[src] = src));
       }
+      applyAll(); // progressive: reveal each batch as it arrives instead of one big flip
     }
     saveCache(code, cache);
-    for (const node of nodes) {
-      const orig = originals.current.get(node) || "";
-      const key = orig.trim();
-      if (key && key in cache) node.nodeValue = orig.replace(key, cache[key]);
-    }
     setBusy(false);
   }
   function restore() {
     originals.current.forEach((v, node) => { try { node.nodeValue = v; } catch {} });
+    origPlaceholders.current.forEach((v, el) => { try { el.setAttribute("placeholder", v); } catch {} });
   }
   function attachObserver(code: string) {
     observer.current?.disconnect();
@@ -125,7 +146,17 @@ export default function LanguageSwitcher() {
         title={`Language: ${current?.name || "English"}`}
         className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-muted hover:text-ink hover:bg-line/50 transition-colors"
       >
-        <span className="text-[15px] leading-none">{busy ? "⏳" : "🌐"}</span>
+        {busy ? (
+          <svg className="motion-safe:animate-spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <circle cx="12" cy="12" r="9" opacity="0.25" />
+            <path d="M21 12a9 9 0 0 0-9-9" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18" />
+          </svg>
+        )}
         <span className="text-[11px] font-medium uppercase tracking-wide">{lang}</span>
       </button>
 
@@ -156,6 +187,9 @@ export default function LanguageSwitcher() {
             ))}
             {filtered.length === 0 && <li className="px-3 py-2 text-sm text-muted">No match</li>}
           </ul>
+          <p className="border-t border-line px-3 py-2 text-[10.5px] leading-snug text-muted">
+            Machine-translated from English, which is the source of truth. Please verify medical details in the original.
+          </p>
         </div>
       )}
     </div>

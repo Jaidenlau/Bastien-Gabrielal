@@ -88,6 +88,14 @@ export default function AboutPage() {
             </p>
           </Block>
 
+          <Block title="Languages">
+            <p>
+              The site can display in around 100 languages. Those translations are machine-generated for
+              accessibility — <strong>English is the source of truth</strong>, so for anything clinical, check
+              the original English wording or confirm with your clinician.
+            </p>
+          </Block>
+
           <Block title="Privacy">
             <p>
               You can browse the whole site without an account. If you create one, we store only your email
