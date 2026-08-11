@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prestart": "node scripts/migrate.mjs",
     "start": "next start",
+    "migrate": "node scripts/migrate.mjs",
     "embed": "node scripts/embed.mjs",
     "verify": "node scripts/verify.mjs",
     "ingest": "node scripts/ingest.mjs"

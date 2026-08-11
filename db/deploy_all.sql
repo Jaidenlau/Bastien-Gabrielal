@@ -23,7 +23,8 @@ create extension if not exists "vector";      -- pgvector (RAG embeddings)
 -- Stored as enums so the journey map, needs map, and competitor profiles all
 -- reference the exact same tags. Extending a vocab later = `alter type ... add value`.
 
-create type life_stage as enum (
+do $tp$ begin
+  create type life_stage as enum (
   'preconception',            -- future
   'pregnancy_t1',
   'pregnancy_t2',
@@ -32,16 +33,25 @@ create type life_stage as enum (
   'postpartum_months_1_3',
   'postpartum_months_4_12'
 );
+exception when duplicate_object then null;
+end $tp$;
 
-create type market as enum ('US', 'EU', 'CN', 'AU');
+do $tp$ begin
+  create type market as enum ('US', 'EU', 'CN', 'AU');
+exception when duplicate_object then null;
+end $tp$;
 
-create type evidence_level as enum (
+do $tp$ begin
+  create type evidence_level as enum (
   'strong_evidence',
   'traditional_practice',
   'anecdotal'
 );
+exception when duplicate_object then null;
+end $tp$;
 
-create type topic_domain as enum (
+do $tp$ begin
+  create type topic_domain as enum (
   'physical',
   'hormonal',
   'nutritional',
@@ -49,8 +59,11 @@ create type topic_domain as enum (
   'medical_clinical',
   'social_support'
 );
+exception when duplicate_object then null;
+end $tp$;
 
-create type source_type as enum (
+do $tp$ begin
+  create type source_type as enum (
   'clinical_guideline',
   'peer_reviewed',
   'public_health_body',
@@ -61,12 +74,23 @@ create type source_type as enum (
   'marketing',
   'news'
 );
+exception when duplicate_object then null;
+end $tp$;
 
-create type claim_status as enum ('draft', 'in_review', 'published');
+do $tp$ begin
+  create type claim_status as enum ('draft', 'in_review', 'published');
+exception when duplicate_object then null;
+end $tp$;
 
-create type claim_source_relation as enum ('supports', 'contradicts', 'context');
+do $tp$ begin
+  create type claim_source_relation as enum ('supports', 'contradicts', 'context');
+exception when duplicate_object then null;
+end $tp$;
 
-create type embedding_entity_type as enum ('claim', 'journey_stage', 'need', 'competitor');
+do $tp$ begin
+  create type embedding_entity_type as enum ('claim', 'journey_stage', 'need', 'competitor');
+exception when duplicate_object then null;
+end $tp$;
 
 -- --- updated_at helper -------------------------------------------------------
 create or replace function set_updated_at() returns trigger as $$
@@ -82,7 +106,7 @@ $$ language plpgsql;
 
 -- Sources: every source is a first-class record so a claim points at exactly
 -- what backs it. credibility_tier (1 best -> 4 anecdotal) supports rating.
-create table sources (
+create table if not exists sources (
   id               uuid primary key default gen_random_uuid(),
   title            text not null,
   publisher        text,                       -- ACOG, NHS, NHC, RANZCOG, ...
@@ -96,12 +120,13 @@ create table sources (
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
+drop trigger if exists sources_updated_at on sources;
 create trigger sources_updated_at before update on sources
   for each row execute function set_updated_at();
 
 -- Claims: the atomic unit of the KB. One verified, market-specific statement.
 -- A fact that differs across markets becomes MULTIPLE claims, one per market.
-create table claims (
+create table if not exists claims (
   id              uuid primary key default gen_random_uuid(),
   statement       text not null,
   life_stage      life_stage not null,
@@ -123,21 +148,22 @@ create table claims (
     or (evidence_level is not null and reviewer is not null and review_date is not null)
   )
 );
+drop trigger if exists claims_updated_at on claims;
 create trigger claims_updated_at before update on claims
   for each row execute function set_updated_at();
-create index claims_filter_idx on claims (market, life_stage, evidence_level, status);
+create index if not exists claims_filter_idx on claims (market, life_stage, evidence_level, status);
 
 -- Claim <-> Source (M:N). A claim can rest on several sources; a source backs many.
-create table claim_sources (
+create table if not exists claim_sources (
   claim_id  uuid not null references claims(id) on delete cascade,
   source_id uuid not null references sources(id) on delete restrict,
   relation  claim_source_relation not null default 'supports',
   primary key (claim_id, source_id)
 );
-create index claim_sources_source_idx on claim_sources (source_id);
+create index if not exists claim_sources_source_idx on claim_sources (source_id);
 
 -- Journey map nodes: one per (life_stage x market).
-create table journey_stages (
+create table if not exists journey_stages (
   id           uuid primary key default gen_random_uuid(),
   life_stage   life_stage not null,
   market       market not null,
@@ -151,12 +177,13 @@ create table journey_stages (
   updated_at   timestamptz not null default now(),
   unique (life_stage, market)
 );
+drop trigger if exists journey_stages_updated_at on journey_stages;
 create trigger journey_stages_updated_at before update on journey_stages
   for each row execute function set_updated_at();
 
 -- Needs-to-solutions map: for each stage/market, what's needed and where
 -- current solutions genuinely fall short.
-create table needs (
+create table if not exists needs (
   id                uuid primary key default gen_random_uuid(),
   life_stage        life_stage not null,
   market            market not null,
@@ -166,11 +193,12 @@ create table needs (
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now()
 );
+drop trigger if exists needs_updated_at on needs;
 create trigger needs_updated_at before update on needs
   for each row execute function set_updated_at();
 
 -- Competitor / product profiles.
-create table competitors (
+create table if not exists competitors (
   id                  uuid primary key default gen_random_uuid(),
   company             text not null,
   markets             market[] not null default '{}',
@@ -183,6 +211,7 @@ create table competitors (
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now()
 );
+drop trigger if exists competitors_updated_at on competitors;
 create trigger competitors_updated_at before update on competitors
   for each row execute function set_updated_at();
 
@@ -190,19 +219,19 @@ create trigger competitors_updated_at before update on competitors
 -- Cross-links — driven off the shared vocab, this is what lets the Dashboard
 -- jump stage -> what addresses it -> who sells it.
 -- =============================================================================
-create table stage_claims (
+create table if not exists stage_claims (
   journey_stage_id uuid not null references journey_stages(id) on delete cascade,
   claim_id         uuid not null references claims(id) on delete cascade,
   primary key (journey_stage_id, claim_id)
 );
 
-create table stage_needs (
+create table if not exists stage_needs (
   journey_stage_id uuid not null references journey_stages(id) on delete cascade,
   need_id          uuid not null references needs(id) on delete cascade,
   primary key (journey_stage_id, need_id)
 );
 
-create table need_solutions (
+create table if not exists need_solutions (
   need_id       uuid not null references needs(id) on delete cascade,
   competitor_id uuid not null references competitors(id) on delete cascade,
   primary key (need_id, competitor_id)
@@ -214,7 +243,7 @@ create table need_solutions (
 -- by market / evidence level and THEN do vector similarity. Every retrieved
 -- chunk carries its source + rating back into the answer.
 -- =============================================================================
-create table embeddings (
+create table if not exists embeddings (
   id             uuid primary key default gen_random_uuid(),
   entity_type    embedding_entity_type not null,
   entity_id      uuid not null,
@@ -227,10 +256,10 @@ create table embeddings (
   evidence_level evidence_level,  -- denormalized
   created_at     timestamptz not null default now()
 );
-create index embeddings_entity_idx on embeddings (entity_type, entity_id);
-create index embeddings_filter_idx on embeddings (market, life_stage, evidence_level);
+create index if not exists embeddings_entity_idx on embeddings (entity_type, entity_id);
+create index if not exists embeddings_filter_idx on embeddings (market, life_stage, evidence_level);
 -- Approximate nearest-neighbour index for cosine similarity retrieval.
-create index embeddings_vector_idx on embeddings
+create index if not exists embeddings_vector_idx on embeddings
   using hnsw (embedding vector_cosine_ops);
 
 -- =============================================================================
@@ -264,6 +293,7 @@ begin
 end;
 $$ language plpgsql;
 
+drop trigger if exists claims_publish_needs_source on claims;
 create constraint trigger claims_publish_needs_source
   after insert or update on claims
   deferrable initially deferred
@@ -351,7 +381,10 @@ alter table claim_sources add column if not exists grounded boolean not null def
 -- Cross-claim relationships (e.g. cross-market conflicts) are ANALYTIC links
 -- between two independently-grounded claims — NOT fabricated source quotes.
 do $$ begin
+  do $tp$ begin
   create type claim_relation_type as enum ('conflicts', 'refines', 'supports');
+exception when duplicate_object then null;
+end $tp$;
 exception when duplicate_object then null; end $$;
 
 create table if not exists claim_relations (
@@ -417,14 +450,14 @@ insert into sources (id, title, publisher, url, source_type, markets, published_
 ('a0000000-0000-0000-0000-000000000003', 'Your 6-week postnatal check', 'NHS', 'https://www.nhs.uk/baby/support-and-services/your-6-week-postnatal-check/', 'public_health_body', '{EU}', null, '2026-07-31', 1, 'UK NHS guidance on the 6-8 week postnatal check.'),
 ('a0000000-0000-0000-0000-000000000004', 'Your body after the birth', 'NHS', 'https://www.nhs.uk/pregnancy/labour-and-birth/your-body/', 'public_health_body', '{EU}', null, '2026-07-31', 1, 'UK NHS guidance on physical recovery after birth.'),
 ('a0000000-0000-0000-0000-000000000005', 'Heterogeneity of "Zuo Yuezi" practices among Chinese postpartum women', 'PMC (peer-reviewed)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12989433/', 'peer_reviewed', '{CN}', null, '2026-07-31', 2, 'Peer-reviewed documentation of zuo yuezi prevalence and duration.'),
-('a0000000-0000-0000-0000-000000000006', 'Experiences of postpartum Chinese women undergoing confinement practices: a qualitative meta-synthesis', 'PMC (peer-reviewed)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11608940/', 'peer_reviewed', '{CN}', null, '2026-07-31', 2, 'Peer-reviewed meta-synthesis describing confinement precautions.');
+('a0000000-0000-0000-0000-000000000006', 'Experiences of postpartum Chinese women undergoing confinement practices: a qualitative meta-synthesis', 'PMC (peer-reviewed)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11608940/', 'peer_reviewed', '{CN}', null, '2026-07-31', 2, 'Peer-reviewed meta-synthesis describing confinement precautions.') on conflict do nothing;
 
 -- --- Journey stages ---------------------------------------------------------
 insert into journey_stages (id, life_stage, market, title, overview, physical, emotional) values
 ('b0000000-0000-0000-0000-000000000001', 'postpartum_early', 'US', 'Early Recovery (0-6 weeks) — US', 'US guidance emphasises recognising urgent warning signs in the early weeks.', 'Watch for warning signs such as very heavy bleeding.', 'Mood changes are monitored.'),
 ('b0000000-0000-0000-0000-000000000002', 'postpartum_early', 'EU', 'Early Recovery (0-6 weeks) — EU/NHS', 'NHS frames recovery as gradual and individual, with a formal check at 6-8 weeks.', 'Lochia (bleeding) usually stops after 6-8 weeks; recovery varies.', 'Mental wellbeing discussed at the postnatal check.'),
 ('b0000000-0000-0000-0000-000000000003', 'postpartum_early', 'CN', 'Early Recovery (0-6 weeks) — CN (Confinement)', 'Shaped by zuo yuezi: a widely-practised ~1-month structured confinement.', 'Extended rest; dietary and bathing restrictions are common.', 'Family support central during confinement.'),
-('b0000000-0000-0000-0000-000000000004', 'postpartum_early', 'AU', 'Early Recovery (0-6 weeks) — AU', 'Australian guidance (verification pending).', null, null);
+('b0000000-0000-0000-0000-000000000004', 'postpartum_early', 'AU', 'Early Recovery (0-6 weeks) — AU', 'Australian guidance (verification pending).', null, null) on conflict do nothing;
 
 -- --- Claims (published carry the machine verdict; AU stays draft) ------------
 insert into claims (id, statement, life_stage, market, topic_domain, evidence_level, confidence_note, status, reviewer, review_date, grounded, entailment_confidence, corroboration_count, verifier_model, verified_at) values
@@ -450,7 +483,7 @@ insert into claims (id, statement, life_stage, market, topic_domain, evidence_le
  'Zuo yuezi confinement customs commonly include hygiene precautions such as restricting bathing and hair-washing during the confinement month.',
  'postpartum_early', 'CN', 'physical', 'traditional_practice',
  'Verbatim-grounded in peer-reviewed meta-synthesis. Clinical evidence does not support the bathing-avoidance rationale; labelled traditional practice, not endorsed.',
- 'published', 'Automated pipeline', '2026-07-31', true, 0.93, 1, 'claude-3-5-sonnet (adversarial entailment)', '2026-07-31 00:00:00+00');
+ 'published', 'Automated pipeline', '2026-07-31', true, 0.93, 1, 'claude-3-5-sonnet (adversarial entailment)', '2026-07-31 00:00:00+00') on conflict do nothing;
 
 -- AU: no grounded source this pass → pipeline leaves it draft (hidden).
 insert into claims (id, statement, life_stage, market, topic_domain, evidence_level, confidence_note, status, grounded) values
@@ -458,7 +491,7 @@ insert into claims (id, statement, life_stage, market, topic_domain, evidence_le
  'Routine screening for postnatal depression during the early postpartum period is recommended in Australia.',
  'postpartum_early', 'AU', 'emotional_mental', null,
  'Not grounded this pass (no retrievable source quote yet). The pipeline leaves it as draft — demonstrating that unverifiable content stays hidden.',
- 'draft', false);
+ 'draft', false) on conflict do nothing;
 
 -- --- Claim <-> Source links (supporting only, grounded quotes) ---------------
 insert into claim_sources (claim_id, source_id, relation, excerpt, checked_on, grounded) values
@@ -473,38 +506,38 @@ insert into claim_sources (claim_id, source_id, relation, excerpt, checked_on, g
 ('c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000005', 'supports',
  'Approximately 95% of women practiced "Zuo Yuezi" for >=30 days, and nearly half strictly followed a 30-day "Zuo Yuezi" period.', '2026-07-31', true),
 ('c0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000006', 'supports',
- 'Zuo yuezi included ... hygiene precautions, such as restricting bathing and dental hygiene ...', '2026-07-31', true);
+ 'Zuo yuezi included ... hygiene precautions, such as restricting bathing and dental hygiene ...', '2026-07-31', true) on conflict do nothing;
 
 -- --- Cross-market conflict = analytic relation between two GROUNDED claims ---
 -- (NOT a fabricated source quote. Both claims stand on their own evidence.)
 insert into claim_relations (claim_a, claim_b, relation, rationale, ai_generated) values
 ('c0000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000002', 'conflicts',
- 'CN prescribes a structured ~30-day confinement (rest, staying inside); NHS frames recovery as gradual and individual with a 6-8 week check. A genuine care-culture difference — shown side by side, not flattened.', true);
+ 'CN prescribes a structured ~30-day confinement (rest, staying inside); NHS frames recovery as gradual and individual with a 6-8 week check. A genuine care-culture difference — shown side by side, not flattened.', true) on conflict do nothing;
 
 -- --- Stage <-> Claim links (published claims only) --------------------------
 insert into stage_claims (journey_stage_id, claim_id) values
 ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001'),
 ('b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000002'),
 ('b0000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000003'),
-('b0000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000004');
+('b0000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000004') on conflict do nothing;
 
 -- --- Needs -------------------------------------------------------------------
 insert into needs (id, life_stage, market, need_description, existing_solutions, gap_analysis) values
 ('d0000000-0000-0000-0000-000000000001', 'postpartum_early', 'CN', 'Structured confinement support (meals, care, guidance) during zuo yuezi.', 'Confinement centers (yue zi zhong xin), live-in confinement nannies (yue sao), meal delivery services.', 'Highly variable quality; little integration of evidence-based clinical safety with the tradition.'),
-('d0000000-0000-0000-0000-000000000002', 'postpartum_early', 'US', 'Clear, sourced guidance on early-weeks warning signs alongside recovery products.', 'Postpartum recovery kits, pads, peri bottles, lactation support products.', 'Warning-sign guidance is fragmented across brands and marketing; little that is genuinely evidence-rated.');
+('d0000000-0000-0000-0000-000000000002', 'postpartum_early', 'US', 'Clear, sourced guidance on early-weeks warning signs alongside recovery products.', 'Postpartum recovery kits, pads, peri bottles, lactation support products.', 'Warning-sign guidance is fragmented across brands and marketing; little that is genuinely evidence-rated.') on conflict do nothing;
 
 insert into stage_needs (journey_stage_id, need_id) values
 ('b0000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000001'),
-('b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002');
+('b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002') on conflict do nothing;
 
 -- --- Competitors (illustrative, flagged as not yet source-verified) ---------
 insert into competitors (id, company, markets, categories, positioning, communication_notes, claims_made, evidence_check) values
 ('e0000000-0000-0000-0000-000000000001', 'Example Confinement Center (CN)', '{CN}', '{confinement_care,postpartum_meals,nanny_service}', 'Premium zuo yuezi confinement care.', 'Tradition-forward; family reassurance; premium wellness tone.', 'Faster recovery and better lactation via traditional confinement.', 'Recovery/lactation claims are marketing framing over a traditional-practice base; not clinically established. (Illustrative — competitor research not yet run through the pipeline.)'),
-('e0000000-0000-0000-0000-000000000002', 'Example Postpartum Recovery Brand (US)', '{US}', '{recovery_products,lactation}', 'Modern, clinical-feeling postpartum recovery kit.', 'Clean/clinical branding; empowerment tone.', 'Clinically informed recovery essentials.', '"Clinically informed" is positioning, not an evidence rating. (Illustrative — competitor research not yet run through the pipeline.)');
+('e0000000-0000-0000-0000-000000000002', 'Example Postpartum Recovery Brand (US)', '{US}', '{recovery_products,lactation}', 'Modern, clinical-feeling postpartum recovery kit.', 'Clean/clinical branding; empowerment tone.', 'Clinically informed recovery essentials.', '"Clinically informed" is positioning, not an evidence rating. (Illustrative — competitor research not yet run through the pipeline.)') on conflict do nothing;
 
 insert into need_solutions (need_id, competitor_id) values
 ('d0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001'),
-('d0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000002');
+('d0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000002') on conflict do nothing;
 
 commit;
 

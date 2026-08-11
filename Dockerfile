@@ -13,6 +13,11 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.mjs ./next.config.mjs
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
+# Scripts + SQL needed for the on-boot database migration (prestart hook).
+COPY --from=builder /app/scripts ./scripts
+COPY db ./db
 
 EXPOSE 3000
+# `npm start` runs the prestart hook (scripts/migrate.mjs) first, which brings the
+# database up to date from db/deploy_all.sql, then starts Next.
 CMD ["npm", "start"]

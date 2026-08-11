@@ -285,28 +285,32 @@ export interface CompetitorSummary {
 }
 export async function getCompetitorsList(market: Market | null): Promise<CompetitorSummary[]> {
   const filter = market ? [market] : null;
-  const rows = await q<any>(
-    `select c.id, c.company, c.markets::text[] as markets, c.categories, c.positioning, c.price_tier,
-            count(cc.id)::int as claim_count,
-            count(*) filter (where cc.verdict='supported')::int   as v_supported,
-            count(*) filter (where cc.verdict='partial')::int     as v_partial,
-            count(*) filter (where cc.verdict='unsupported')::int as v_unsupported,
-            count(*) filter (where cc.verdict='positioning')::int as v_positioning
-     from competitors c
-     left join competitor_claims cc on cc.competitor_id = c.id
-     where ($1::market[] is null or c.markets && $1::market[])
-     group by c.id
-     order by c.company`,
-    [filter]
-  );
-  return rows.map((r) => ({
-    id: r.id, company: r.company, markets: r.markets as Market[], categories: r.categories || [],
-    positioning: r.positioning, price_tier: r.price_tier, claim_count: r.claim_count,
-    verdicts: {
-      supported: r.v_supported, partial: r.v_partial,
-      unsupported: r.v_unsupported, positioning: r.v_positioning,
-    },
-  }));
+  try {
+    const rows = await q<any>(
+      `select c.id, c.company, c.markets::text[] as markets, c.categories, c.positioning, c.price_tier,
+              count(cc.id)::int as claim_count,
+              count(*) filter (where cc.verdict='supported')::int   as v_supported,
+              count(*) filter (where cc.verdict='partial')::int     as v_partial,
+              count(*) filter (where cc.verdict='unsupported')::int as v_unsupported,
+              count(*) filter (where cc.verdict='positioning')::int as v_positioning
+       from competitors c
+       left join competitor_claims cc on cc.competitor_id = c.id
+       where ($1::market[] is null or c.markets && $1::market[])
+       group by c.id
+       order by c.company`,
+      [filter]
+    );
+    return rows.map((r) => ({
+      id: r.id, company: r.company, markets: r.markets as Market[], categories: r.categories || [],
+      positioning: r.positioning, price_tier: r.price_tier, claim_count: r.claim_count,
+      verdicts: {
+        supported: r.v_supported, partial: r.v_partial,
+        unsupported: r.v_unsupported, positioning: r.v_positioning,
+      },
+    }));
+  } catch {
+    return [];
+  }
 }
 
 export interface CompetitorClaim { id: string; claim: string; verdict: string; assessment: string | null }
@@ -318,6 +322,7 @@ export interface CompetitorDetail extends Competitor {
   needs: { id: string; need_description: string; life_stage: string; market: string }[];
 }
 export async function getCompetitorDetail(id: string): Promise<CompetitorDetail | null> {
+ try {
   const [c] = await q<any>(
     `select id, company, markets::text[] as markets, categories, positioning, branding_notes,
             communication_notes, claims_made, evidence_check, price_tier
@@ -337,11 +342,15 @@ export async function getCompetitorDetail(id: string): Promise<CompetitorDetail 
     [id]
   );
   return { ...c, claims, needs };
+ } catch {
+  return null;
+ }
 }
 
 export async function getCompetitorStats(): Promise<{
   total: number; verdicts: Verdicts; density: Record<string, number>; tiers: Record<string, number>;
 }> {
+ try {
   const [tot] = await q<{ n: string }>(`select count(*) n from competitors`);
   const vv = await q<{ verdict: string; n: string }>(`select verdict, count(*) n from competitor_claims group by verdict`);
   const verdicts: Verdicts = { supported: 0, partial: 0, unsupported: 0, positioning: 0 };
@@ -357,20 +366,27 @@ export async function getCompetitorStats(): Promise<{
   const tiers: Record<string, number> = {};
   for (const r of tt) tiers[r.price_tier] = Number(r.n);
   return { total: Number(tot.n), verdicts, density, tiers };
+ } catch {
+  return { total: 0, verdicts: { supported: 0, partial: 0, unsupported: 0, positioning: 0 }, density: {}, tiers: {} };
+ }
 }
 
 export async function getCompetitors(markets: Market[]): Promise<Competitor[]> {
   const filter = markets.length ? markets : null;
   // Cast the enum array to text[] so the pg driver returns a JS array
   // (custom enum arrays come back as a raw "{US,CN}" string otherwise).
-  return q<Competitor>(
-    `select id, company, markets::text[] as markets, categories,
-            positioning, branding_notes, communication_notes, claims_made, evidence_check
-     from competitors
-     where ($1::market[] is null or markets && $1::market[])
-     order by company`,
-    [filter]
-  );
+  try {
+    return await q<Competitor>(
+      `select id, company, markets::text[] as markets, categories,
+              positioning, branding_notes, communication_notes, claims_made, evidence_check
+       from competitors
+       where ($1::market[] is null or markets && $1::market[])
+       order by company`,
+      [filter]
+    );
+  } catch {
+    return [];
+  }
 }
 
 // Claims involved in an analytic cross-market conflict relation (AI-derived,
