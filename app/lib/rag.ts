@@ -59,62 +59,73 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
   const marketFilter = markets.length ? markets : null;
 
   if (vec) {
-    const rows = await q<Retrieved>(
-      `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
-              c.evidence_level, c.confidence_note, c.status,
-              1 - (e.embedding <=> $1::vector) as score
-       from embeddings e
-       join claims c on c.id = e.entity_id
-       where e.entity_type = 'claim' and c.status = 'published'
-         and ($2::market[] is null or c.market = any($2::market[]))
-       order by e.embedding <=> $1::vector
-       limit $3`,
-      [toVectorLiteral(vec), marketFilter, k]
-    );
-    if (rows.length) return attachSources(rows);
+    try {
+      const rows = await q<Retrieved>(
+        `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
+                c.evidence_level, c.confidence_note, c.status,
+                1 - (e.embedding <=> $1::vector) as score
+         from embeddings e
+         join claims c on c.id = e.entity_id
+         where e.entity_type = 'claim' and c.status = 'published'
+           and ($2::market[] is null or c.market = any($2::market[]))
+         order by e.embedding <=> $1::vector
+         limit $3`,
+        [toVectorLiteral(vec), marketFilter, k]
+      );
+      if (rows.length) return attachSources(rows);
+    } catch { /* fall through to full-text */ }
   }
 
   // Full-text + topic expansion. websearch_to_tsquery drops stopwords for us, so
   // "should"/"take"/"what" no longer create noise matches. A claim qualifies if
   // its text matches the query OR it sits in a topic the query is about; results
   // are ranked text-match first, then by evidence strength, then text relevance.
+  // The search index (search_tsv) may not exist on an un-migrated DB — if this
+  // query throws for any reason, fall through to the plain fallback below rather
+  // than failing the whole chat.
   const topics = expandTopics(query);
-  const rows = await q<Retrieved>(
-    `with tq as (select websearch_to_tsquery('english', $1) as query)
-     select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
-            c.evidence_level, c.confidence_note, c.status,
-            ts_rank(c.search_tsv, tq.query) as score,
-            (c.search_tsv @@ tq.query) as text_hit
-     from claims c, tq
-     where c.status = 'published'
-       and ($2::market[] is null or c.market = any($2::market[]))
-       and (
-         c.search_tsv @@ tq.query
-         or ($3::text[] is not null and c.topic_domain::text = any($3::text[]))
-       )
-     order by
-       (c.search_tsv @@ tq.query) desc,
-       array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text),
-       ts_rank(c.search_tsv, tq.query) desc,
-       c.market
-     limit $4`,
-    [query, marketFilter, topics.length ? topics : null, k]
-  );
-  if (rows.length) return attachSources(rows);
+  try {
+    const rows = await q<Retrieved>(
+      `with tq as (select websearch_to_tsquery('english', $1) as query)
+       select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
+              c.evidence_level, c.confidence_note, c.status,
+              ts_rank(c.search_tsv, tq.query) as score,
+              (c.search_tsv @@ tq.query) as text_hit
+       from claims c, tq
+       where c.status = 'published'
+         and ($2::market[] is null or c.market = any($2::market[]))
+         and (
+           c.search_tsv @@ tq.query
+           or ($3::text[] is not null and c.topic_domain::text = any($3::text[]))
+         )
+       order by
+         (c.search_tsv @@ tq.query) desc,
+         array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text),
+         ts_rank(c.search_tsv, tq.query) desc,
+         c.market
+       limit $4`,
+      [query, marketFilter, topics.length ? topics : null, k]
+    );
+    if (rows.length) return attachSources(rows);
+  } catch { /* fall through to plain fallback */ }
 
-  // Last resort: if the query matched neither text nor any topic, return the
-  // strongest-evidence claims so the assistant still has grounded material.
-  const fallback = await q<Retrieved>(
-    `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
-            c.evidence_level, c.confidence_note, c.status
-     from claims c
-     where c.status = 'published'
-       and ($1::market[] is null or c.market = any($1::market[]))
-     order by array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text)
-     limit $2`,
-    [marketFilter, k]
-  );
-  return attachSources(fallback);
+  // Last resort: return the strongest-evidence claims so the assistant still has
+  // grounded material even before the search index exists.
+  try {
+    const fallback = await q<Retrieved>(
+      `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
+              c.evidence_level, c.confidence_note, c.status
+       from claims c
+       where c.status = 'published'
+         and ($1::market[] is null or c.market = any($1::market[]))
+       order by array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text)
+       limit $2`,
+      [marketFilter, k]
+    );
+    return attachSources(fallback);
+  } catch {
+    return [];
+  }
 }
 
 async function attachSources(claims: Retrieved[]): Promise<Retrieved[]> {
