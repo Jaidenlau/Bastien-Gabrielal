@@ -8,6 +8,7 @@ import { getNeeds, OpportunityNeed } from "@/lib/data";
 import { isMarket, marketLabel, Market } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Opportunities" };
 
 const STAGE_ORDER = [
   "preconception", "pregnancy_t1", "pregnancy_t2", "pregnancy_t3",

@@ -4,8 +4,23 @@ import ChatWidget from "@/components/ChatWidget";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Verified Knowledge Base · Pregnancy & Postpartum",
-  description: "A verified, evidence-rated, market-aware knowledge base.",
+  title: {
+    default: "Verified Knowledge Base · Pregnancy & Postpartum",
+    template: "%s · Verified Knowledge Base",
+  },
+  description:
+    "An evidence-rated, source-checked, market-aware reference for pregnancy and postpartum across the US, China, EU and Australia. Every claim is verified against its source — not medical advice.",
+  applicationName: "Verified Knowledge Base",
+  openGraph: {
+    title: "Verified Knowledge Base · Pregnancy & Postpartum",
+    description:
+      "Evidence-rated, source-checked, market-aware guidance across the US, China, EU and Australia.",
+    type: "website",
+  },
+};
+
+export const viewport = {
+  themeColor: "#7C3F62",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

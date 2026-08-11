@@ -7,6 +7,7 @@ import { getPublishedClaims, getConflictClaimIds } from "@/lib/data";
 import { isMarket, stageLabel, marketLabel, LIFE_STAGES, Market, Claim } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Database" };
 
 const EVIDENCE_RANK: Record<string, number> = { strong_evidence: 0, traditional_practice: 1, anecdotal: 2 };
 

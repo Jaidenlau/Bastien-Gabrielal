@@ -12,6 +12,7 @@ import {
 } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Compare markets" };
 
 const EV_RANK: Record<string, number> = { strong_evidence: 0, traditional_practice: 1, anecdotal: 2 };
 const EV_DOT: Record<string, string> = {

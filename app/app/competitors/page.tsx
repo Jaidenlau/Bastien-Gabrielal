@@ -7,6 +7,7 @@ import { getCompetitorsList, getCompetitorStats } from "@/lib/data";
 import { isMarket, marketLabel, MARKETS, Market } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Competitors" };
 
 const TIER_LABEL: Record<string, string> = { free: "Free", budget: "Budget", mid: "Mid", premium: "Premium" };
 
