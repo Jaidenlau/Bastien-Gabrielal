@@ -4,6 +4,7 @@ import ChatWidget from "@/components/ChatWidget";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bastien-gabrielal-production.up.railway.app"),
   title: {
     default: "Verified Knowledge Base · Pregnancy & Postpartum",
     template: "%s · Verified Knowledge Base",
