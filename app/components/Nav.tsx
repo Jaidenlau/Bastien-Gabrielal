@@ -18,10 +18,11 @@ const MORE = [
 export default function Nav() {
   const path = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // mobile
   const [authed, setAuthed] = useState<boolean | null>(null);
 
-  // Close the dropdown whenever the route changes.
-  useEffect(() => { setMoreOpen(false); }, [path]);
+  // Close menus whenever the route changes.
+  useEffect(() => { setMoreOpen(false); setMenuOpen(false); }, [path]);
 
   // The site is public; this only picks Log in vs Sign out.
   useEffect(() => {
@@ -37,67 +38,88 @@ export default function Nav() {
     return path.startsWith(href) || (href === "/database" && path.startsWith("/review"));
   }
 
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/";
+  }
+
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur">
-      <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-plum-600 text-white font-serif text-lg">V</span>
-          <div className="leading-tight">
-            <div className="text-sm font-semibold tracking-tight">Verified Knowledge Base</div>
-            <div className="text-[11px] text-muted -mt-0.5">Pregnancy &amp; Postpartum · 4 markets</div>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-plum-600 text-white font-serif text-lg">V</span>
+          <div className="hidden sm:block leading-tight min-w-0">
+            <div className="text-sm font-semibold tracking-tight truncate">Verified Knowledge Base</div>
+            <div className="text-[11px] text-muted -mt-0.5 truncate">Pregnancy &amp; Postpartum · 4 markets</div>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1">
-          {TABS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                tabActive(l.href) ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
-              }`}
-            >
-              {l.label}
-            </Link>
-          ))}
+        <nav className="flex items-center gap-0.5 sm:gap-1">
+          {/* Desktop: inline tabs + More dropdown */}
+          <div className="hidden sm:flex items-center gap-1">
+            {TABS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  tabActive(l.href) ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
+            <div className="relative">
+              <button
+                onClick={() => setMoreOpen((v) => !v)}
+                aria-expanded={moreOpen}
+                className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  moreActive || moreOpen ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
+                }`}
+              >
+                More
+                <span className={`text-[10px] transition-transform ${moreOpen ? "rotate-180" : ""}`}>▾</span>
+              </button>
+              {moreOpen && (
+                <>
+                  <button aria-hidden tabIndex={-1} onClick={() => setMoreOpen(false)} className="fixed inset-0 z-10 cursor-default" />
+                  <div className="absolute right-0 mt-2 z-20 w-64 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+                    {MORE.map((m) => {
+                      const active = path.startsWith(m.href);
+                      return (
+                        <Link key={m.href} href={m.href} className={`block px-4 py-3 transition-colors ${active ? "bg-plum-50" : "hover:bg-line/40"}`}>
+                          <span className="leading-tight">
+                            <span className={`block text-sm font-medium ${active ? "text-plum-700" : "text-ink"}`}>{m.label}</span>
+                            <span className="block text-[11px] text-muted">{m.desc}</span>
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
 
-          {/* More dropdown */}
-          <div className="relative">
+          {/* Mobile: a single Menu button with everything */}
+          <div className="sm:hidden relative">
             <button
-              onClick={() => setMoreOpen((v) => !v)}
-              aria-expanded={moreOpen}
-              className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                moreActive || moreOpen ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
-              }`}
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-label="Menu"
+              className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-sm font-medium text-ink hover:bg-line/50 transition-colors"
             >
-              More
-              <span className={`text-[10px] transition-transform ${moreOpen ? "rotate-180" : ""}`}>▾</span>
+              Menu
+              <span className={`text-[10px] transition-transform ${menuOpen ? "rotate-180" : ""}`}>▾</span>
             </button>
-
-            {moreOpen && (
+            {menuOpen && (
               <>
-                {/* click-away catcher */}
-                <button
-                  aria-hidden
-                  tabIndex={-1}
-                  onClick={() => setMoreOpen(false)}
-                  className="fixed inset-0 z-10 cursor-default"
-                />
-                <div className="absolute right-0 mt-2 z-20 w-64 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-                  {MORE.map((m) => {
-                    const active = path.startsWith(m.href);
+                <button aria-hidden tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-10 cursor-default" />
+                <div className="absolute right-0 mt-2 z-20 w-60 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+                  {[...TABS, ...MORE].map((m) => {
+                    const active = m.href === "/" ? path === "/" : path.startsWith(m.href);
                     return (
-                      <Link
-                        key={m.href}
-                        href={m.href}
-                        className={`block px-4 py-3 transition-colors ${
-                          active ? "bg-plum-50" : "hover:bg-line/40"
-                        }`}
-                      >
-                        <span className="leading-tight">
-                          <span className={`block text-sm font-medium ${active ? "text-plum-700" : "text-ink"}`}>{m.label}</span>
-                          <span className="block text-[11px] text-muted">{m.desc}</span>
-                        </span>
+                      <Link key={m.href} href={m.href} className={`block px-4 py-2.5 text-sm font-medium transition-colors ${active ? "bg-plum-50 text-plum-700" : "text-ink hover:bg-line/40"}`}>
+                        {m.label}
                       </Link>
                     );
                   })}
@@ -106,11 +128,11 @@ export default function Nav() {
             )}
           </div>
 
-          <span className="mx-1 h-5 w-px bg-line" />
+          <span className="mx-0.5 sm:mx-1 h-5 w-px bg-line" />
           <LanguageSwitcher />
           {authed ? (
             <button
-              onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.href = "/"; }}
+              onClick={logout}
               className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
               title="Sign out"
             >
@@ -119,9 +141,10 @@ export default function Nav() {
           ) : (
             <Link
               href="/login"
-              className="rounded-lg bg-plum-600 px-3 py-2 text-xs font-medium text-white hover:bg-plum-700 transition-colors"
+              className="shrink-0 rounded-lg bg-plum-600 px-3 py-2 text-xs font-medium text-white hover:bg-plum-700 transition-colors"
             >
-              Log in / Sign up
+              <span className="hidden sm:inline">Log in / Sign up</span>
+              <span className="sm:hidden">Log in</span>
             </Link>
           )}
         </nav>
