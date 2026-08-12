@@ -57,67 +57,6 @@ export async function getChatSessionMessages(email: string, sessionId: string): 
   } catch { return null; }
 }
 
-// --- Admin dashboard ---------------------------------------------------------
-export interface AdminStats {
-  published: number; held: number; rejected: number; sources: number;
-  needs: number; competitors: number; users: number; chats: number; queued: number;
-}
-async function count(sql: string): Promise<number> {
-  try { const [r] = await q<{ n: string }>(sql); return Number(r?.n || 0); } catch { return 0; }
-}
-export async function getAdminStats(): Promise<AdminStats> {
-  const [published, held, rejected, sources, needs, competitors, users, chats, queued] = await Promise.all([
-    count(`select count(*) n from claims where status='published'`),
-    count(`select count(*) n from claims where status in ('in_review','draft')`),
-    count(`select count(*) n from rejected_candidates`),
-    count(`select count(*) n from sources`),
-    count(`select count(*) n from needs`),
-    count(`select count(*) n from competitors`),
-    count(`select count(*) n from users`),
-    count(`select count(*) n from chat_sessions`),
-    count(`select count(*) n from source_queue where status='queued'`),
-  ]);
-  return { published, held, rejected, sources, needs, competitors, users, chats, queued };
-}
-
-export interface QueuedSource { id: string; url: string; publisher: string | null; market: string | null; note: string | null; status: string; created_at: string }
-export async function listSourceQueue(): Promise<QueuedSource[]> {
-  try {
-    return await q<QueuedSource>(`select id, url, publisher, market, note, status, created_at from source_queue order by created_at desc limit 200`);
-  } catch { return []; }
-}
-export async function addSourceQueue(url: string, publisher: string, market: string, note: string, addedBy: string): Promise<boolean> {
-  try {
-    await q(`insert into source_queue (url, publisher, market, note, added_by) values ($1,$2,$3,$4,$5)
-             on conflict (url) do nothing`, [url.trim(), publisher || null, market || null, note || null, addedBy]);
-    return true;
-  } catch { return false; }
-}
-export async function removeSourceQueue(id: string): Promise<boolean> {
-  try { await q(`delete from source_queue where id=$1`, [id]); return true; } catch { return false; }
-}
-
-export interface AdminClaimRow { id: string; title: string | null; statement: string; market: string; life_stage: string; status: string }
-export async function getAdminClaims(search: string): Promise<AdminClaimRow[]> {
-  try {
-    const like = `%${(search || "").trim()}%`;
-    return await q<AdminClaimRow>(
-      `select id, title, statement, market::text, life_stage::text, status::text from claims
-       where ($1='%%' or title ilike $1 or statement ilike $1)
-       order by array_position(array['in_review','draft','published']::text[], status::text), market
-       limit 60`,
-      [like]
-    );
-  } catch { return []; }
-}
-export async function setClaimStatus(id: string, status: string): Promise<boolean> {
-  if (!["published", "in_review"].includes(status)) return false;
-  try { await q(`update claims set status=$2::claim_status where id=$1`, [id, status]); return true; } catch { return false; }
-}
-export async function deleteReject(id: string): Promise<boolean> {
-  try { await q(`delete from rejected_candidates where id=$1`, [id]); return true; } catch { return false; }
-}
-
 // --- Week-by-week: lean claims grouped by life stage ------------------------
 export interface LiteClaim {
   id: string; title: string | null; statement: string; market: string;

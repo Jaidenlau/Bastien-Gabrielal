@@ -21,15 +21,14 @@ export default function Nav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // mobile
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [admin, setAdmin] = useState(false);
 
   // Close menus whenever the route changes.
   useEffect(() => { setMoreOpen(false); setMenuOpen(false); }, [path]);
 
-  // The site is public; this only picks Log in vs Sign out (and the Admin link).
+  // The site is public; this only picks Log in vs Sign out.
   useEffect(() => {
     let live = true;
-    fetch("/api/auth/me").then((r) => r.json()).then((d) => { if (live) { setAuthed(!!d.authed); setAdmin(!!d.admin); } }).catch(() => {});
+    fetch("/api/auth/me").then((r) => r.json()).then((d) => { if (live) setAuthed(!!d.authed); }).catch(() => {});
     return () => { live = false; };
   }, [path]);
 
@@ -143,17 +142,6 @@ export default function Nav() {
               >
                 Library
               </Link>
-              {admin && (
-                <Link
-                  href="/admin"
-                  className={`hidden sm:inline-flex px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
-                    path.startsWith("/admin") ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
-                  }`}
-                  title="Admin"
-                >
-                  Admin
-                </Link>
-              )}
               <button
                 onClick={logout}
                 className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
