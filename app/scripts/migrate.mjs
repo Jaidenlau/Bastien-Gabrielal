@@ -36,10 +36,18 @@ if (!sqlPath) {
   process.exit(0);
 }
 
+// Hosts that speak plaintext: loopback, and Railway's private network — asking
+// either for TLS fails with "The server does not support SSL connections".
+function useSsl(connUrl) {
+  const override = process.env.DATABASE_SSL;
+  if (override) return override.toLowerCase() === "true";
+  return !/localhost|127\.0\.0\.1|\.railway\.internal/.test(connUrl);
+}
+
 const sql = fs.readFileSync(sqlPath, "utf8");
 const pool = new pg.Pool({
   connectionString: url,
-  ssl: url.includes("localhost") ? false : { rejectUnauthorized: false },
+  ssl: useSsl(url) ? { rejectUnauthorized: false } : false,
 });
 
 (async () => {
