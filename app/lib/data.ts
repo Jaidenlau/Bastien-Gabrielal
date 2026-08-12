@@ -1,6 +1,62 @@
 import { q } from "./db";
 import type { Claim, Competitor, JourneyStage, Market } from "./types";
 
+// --- Saved chat history (logged-in users) -----------------------------------
+export interface ChatSessionSummary { id: string; title: string | null; updated_at: string }
+export interface StoredMessage { role: string; content: string; sources: any[] | null }
+
+// Persist one Q&A turn. Creates a session on first turn (title = the question).
+// Best-effort: never throws into the chat flow.
+export async function saveChatTurn(
+  email: string, sessionId: string | null, userText: string, assistantText: string, sources: any
+): Promise<string | null> {
+  try {
+    let sid = sessionId;
+    if (!sid) {
+      const title = userText.trim().slice(0, 80);
+      const [row] = await q<{ id: string }>(
+        `insert into chat_sessions (user_email, title) values ($1, $2) returning id`,
+        [email.toLowerCase(), title]
+      );
+      sid = row.id;
+    } else {
+      // Ownership check + bump updated_at.
+      const owned = await q(`update chat_sessions set updated_at = now() where id = $1 and user_email = $2 returning id`,
+        [sid, email.toLowerCase()]);
+      if (!owned.length) return null;
+    }
+    await q(
+      `insert into chat_messages (session_id, role, content, sources) values
+         ($1,'user',$2,null), ($1,'assistant',$3,$4::jsonb)`,
+      [sid, userText, assistantText, sources ? JSON.stringify(sources) : null]
+    );
+    return sid;
+  } catch {
+    return null;
+  }
+}
+
+export async function listChatSessions(email: string): Promise<ChatSessionSummary[]> {
+  try {
+    return await q<ChatSessionSummary>(
+      `select id, title, updated_at from chat_sessions
+       where user_email = $1 order by updated_at desc limit 50`,
+      [email.toLowerCase()]
+    );
+  } catch { return []; }
+}
+
+export async function getChatSessionMessages(email: string, sessionId: string): Promise<StoredMessage[] | null> {
+  try {
+    const owned = await q(`select 1 from chat_sessions where id = $1 and user_email = $2`, [sessionId, email.toLowerCase()]);
+    if (!owned.length) return null;
+    return await q<StoredMessage>(
+      `select role, content, sources from chat_messages where session_id = $1 order by created_at`,
+      [sessionId]
+    );
+  } catch { return null; }
+}
+
 export async function getStages(markets: Market[]): Promise<JourneyStage[]> {
   const filter = markets.length ? markets : null;
   return q<JourneyStage>(
