@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import ChatWidget from "@/components/ChatWidget";
 import SiteFooter from "@/components/SiteFooter";
+import PWARegister from "@/components/PWARegister";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bastien-gabrielal-production.up.railway.app"),
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div id="main-content">{children}</div>
         <SiteFooter />
         <ChatWidget />
+        <PWARegister />
       </body>
     </html>
   );
