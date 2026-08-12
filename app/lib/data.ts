@@ -57,6 +57,25 @@ export async function getChatSessionMessages(email: string, sessionId: string): 
   } catch { return null; }
 }
 
+// --- Week-by-week: lean claims grouped by life stage ------------------------
+export interface LiteClaim {
+  id: string; title: string | null; statement: string; market: string;
+  life_stage: string; topic_domain: string; evidence_level: string;
+}
+export async function getStageClaimsLite(): Promise<Record<string, LiteClaim[]>> {
+  const out: Record<string, LiteClaim[]> = {};
+  try {
+    const rows = await q<LiteClaim>(
+      `select id, title, statement, market::text, life_stage::text, topic_domain::text, evidence_level::text
+       from claims where status='published'
+       order by array_position(array['medical_clinical','physical','hormonal','nutritional','emotional_mental','social_support']::text[], topic_domain::text),
+                array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], evidence_level::text)`
+    );
+    for (const r of rows) (out[r.life_stage] ||= []).push(r);
+  } catch { /* empty */ }
+  return out;
+}
+
 // --- My Library: bookmarks + private notes ----------------------------------
 const SAVE_TYPES = new Set(["claim", "competitor", "need"]);
 

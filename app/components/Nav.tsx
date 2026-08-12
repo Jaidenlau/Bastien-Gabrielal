@@ -10,6 +10,7 @@ const TABS = [
   { href: "/database", label: "Database" },
 ];
 const MORE = [
+  { href: "/week", label: "Week by week", desc: "Guidance for your current stage" },
   { href: "/compare", label: "Compare markets", desc: "Coverage & where markets diverge" },
   { href: "/opportunities", label: "Opportunities", desc: "Unmet needs & market gaps" },
   { href: "/competitors", label: "Competitors", desc: "The landscape, fact-checked" },
