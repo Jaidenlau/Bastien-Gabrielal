@@ -57,6 +57,95 @@ export async function getChatSessionMessages(email: string, sessionId: string): 
   } catch { return null; }
 }
 
+// --- My Library: bookmarks + private notes ----------------------------------
+const SAVE_TYPES = new Set(["claim", "competitor", "need"]);
+
+// Toggle a bookmark; returns the new saved state.
+export async function toggleSaved(email: string, type: string, id: string): Promise<boolean> {
+  if (!SAVE_TYPES.has(type)) return false;
+  try {
+    const del = await q(
+      `delete from saved_items where user_email=$1 and entity_type=$2 and entity_id=$3 returning id`,
+      [email.toLowerCase(), type, id]
+    );
+    if (del.length) return false; // was saved -> now removed
+    await q(
+      `insert into saved_items (user_email, entity_type, entity_id) values ($1,$2,$3)
+       on conflict (user_email, entity_type, entity_id) do nothing`,
+      [email.toLowerCase(), type, id]
+    );
+    return true;
+  } catch { return false; }
+}
+
+export async function isSaved(email: string, type: string, id: string): Promise<boolean> {
+  try {
+    const r = await q(`select 1 from saved_items where user_email=$1 and entity_type=$2 and entity_id=$3`,
+      [email.toLowerCase(), type, id]);
+    return r.length > 0;
+  } catch { return false; }
+}
+
+export interface SavedGroup {
+  claims: { id: string; title: string | null; statement: string; market: string; life_stage: string; evidence_level: string }[];
+  competitors: { id: string; company: string; positioning: string | null }[];
+  needs: { id: string; need_description: string; market: string; life_stage: string }[];
+}
+export async function listSaved(email: string): Promise<SavedGroup> {
+  const empty: SavedGroup = { claims: [], competitors: [], needs: [] };
+  try {
+    const [claims, competitors, needs] = await Promise.all([
+      q<any>(`select c.id, c.title, c.statement, c.market::text, c.life_stage::text, c.evidence_level::text
+              from saved_items s join claims c on c.id = s.entity_id
+              where s.user_email=$1 and s.entity_type='claim' order by s.created_at desc`, [email.toLowerCase()]),
+      q<any>(`select c.id, c.company, c.positioning
+              from saved_items s join competitors c on c.id = s.entity_id
+              where s.user_email=$1 and s.entity_type='competitor' order by s.created_at desc`, [email.toLowerCase()]),
+      q<any>(`select n.id, n.need_description, n.market::text, n.life_stage::text
+              from saved_items s join needs n on n.id = s.entity_id
+              where s.user_email=$1 and s.entity_type='need' order by s.created_at desc`, [email.toLowerCase()]),
+    ]);
+    return { claims, competitors, needs };
+  } catch { return empty; }
+}
+
+export async function getNote(email: string, claimId: string): Promise<string | null> {
+  try {
+    const [r] = await q<{ body: string }>(`select body from claim_notes where user_email=$1 and claim_id=$2`,
+      [email.toLowerCase(), claimId]);
+    return r?.body ?? null;
+  } catch { return null; }
+}
+
+// Upsert a note; empty body deletes it. Returns the saved body ("" if deleted).
+export async function saveNote(email: string, claimId: string, body: string): Promise<string> {
+  const trimmed = (body || "").trim();
+  try {
+    if (!trimmed) {
+      await q(`delete from claim_notes where user_email=$1 and claim_id=$2`, [email.toLowerCase(), claimId]);
+      return "";
+    }
+    await q(
+      `insert into claim_notes (user_email, claim_id, body, updated_at) values ($1,$2,$3, now())
+       on conflict (user_email, claim_id) do update set body=excluded.body, updated_at=now()`,
+      [email.toLowerCase(), claimId, trimmed.slice(0, 2000)]
+    );
+    return trimmed.slice(0, 2000);
+  } catch { return ""; }
+}
+
+export interface SavedNote { claim_id: string; title: string | null; statement: string; body: string; updated_at: string }
+export async function listNotes(email: string): Promise<SavedNote[]> {
+  try {
+    return await q<SavedNote>(
+      `select n.claim_id, c.title, c.statement, n.body, n.updated_at
+       from claim_notes n join claims c on c.id = n.claim_id
+       where n.user_email=$1 order by n.updated_at desc`,
+      [email.toLowerCase()]
+    );
+  } catch { return []; }
+}
+
 export async function getStages(markets: Market[]): Promise<JourneyStage[]> {
   const filter = markets.length ? markets : null;
   return q<JourneyStage>(

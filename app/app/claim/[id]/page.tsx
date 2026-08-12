@@ -1,8 +1,12 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import MarketTag from "@/components/MarketTag";
 import EvidenceBadge from "@/components/EvidenceBadge";
-import { getClaimDetail } from "@/lib/data";
+import SaveButton from "@/components/SaveButton";
+import ClaimNote from "@/components/ClaimNote";
+import { getClaimDetail, isSaved, getNote } from "@/lib/data";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
 import { stageLabel, topicLabel, marketLabel, EvidenceLevel } from "@/lib/types";
 import { notFound } from "next/navigation";
 
@@ -24,6 +28,11 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
   const conf = typeof claim.entailment_confidence === "number" ? Math.round(claim.entailment_confidence * 100) : null;
   const supporting = (claim.sources || []).filter((s) => s.relation === "supports" || !s.relation);
 
+  const email = readSession(cookies().get(SESSION_COOKIE)?.value);
+  const [saved, note] = email
+    ? await Promise.all([isSaved(email, "claim", claim.id), getNote(email, claim.id)])
+    : [false, null];
+
   return (
     <>
       <Nav />
@@ -32,7 +41,10 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
         <section className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-plum-50 via-[#FBF1EA] to-canvas px-6 py-6 md:px-8 mb-6">
           <div className="pointer-events-none absolute -top-16 -right-8 h-48 w-48 rounded-full bg-plum-300/25 blur-3xl" aria-hidden />
           <div className="relative">
-            <Link href="/database" className="text-sm text-muted hover:text-ink">← Database</Link>
+            <div className="flex items-center justify-between gap-3">
+              <Link href="/database" className="text-sm text-muted hover:text-ink">← Database</Link>
+              <SaveButton type="claim" id={claim.id} initialSaved={saved} size="sm" />
+            </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <MarketTag code={claim.market} />
               {claim.evidence_level && <EvidenceBadge level={claim.evidence_level as EvidenceLevel} />}
@@ -50,6 +62,12 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
           {/* Main: sources */}
           <div>
             <p className="text-lg leading-relaxed text-ink mb-6">{claim.statement}</p>
+
+            <div className="mb-8">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">Your note</h2>
+              <ClaimNote claimId={claim.id} initialNote={note || ""} authed={!!email} />
+            </div>
+
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted mb-3">
               Sources &amp; verbatim evidence
             </h2>

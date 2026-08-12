@@ -115,7 +115,7 @@ export default function Nav() {
               <>
                 <button aria-hidden tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-10 cursor-default" />
                 <div className="absolute right-0 mt-2 z-20 w-60 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-                  {[...TABS, ...MORE].map((m) => {
+                  {[...TABS, ...MORE, ...(authed ? [{ href: "/library", label: "My Library" }] : [])].map((m) => {
                     const active = m.href === "/" ? path === "/" : path.startsWith(m.href);
                     return (
                       <Link key={m.href} href={m.href} className={`block px-4 py-2.5 text-sm font-medium transition-colors ${active ? "bg-plum-50 text-plum-700" : "text-ink hover:bg-line/40"}`}>
@@ -131,13 +131,24 @@ export default function Nav() {
           <span className="mx-0.5 sm:mx-1 h-5 w-px bg-line" />
           <LanguageSwitcher />
           {authed ? (
-            <button
-              onClick={logout}
-              className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
-              title="Sign out"
-            >
-              Sign out
-            </button>
+            <>
+              <Link
+                href="/library"
+                className={`hidden sm:inline-flex px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                  path.startsWith("/library") ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
+                }`}
+                title="My library"
+              >
+                Library
+              </Link>
+              <button
+                onClick={logout}
+                className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
+                title="Sign out"
+              >
+                Sign out
+              </button>
+            </>
           ) : (
             <Link
               href="/login"
