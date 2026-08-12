@@ -39,10 +39,11 @@ export default function SiteFooter() {
 
         <div className="mt-8 flex flex-col gap-3 border-t border-line pt-5 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link href="/about" className="hover:text-ink">About &amp; disclaimer</Link>
+            <Link href="/warning-signs" className="hover:text-ink">Warning signs</Link>
+            <Link href="/glossary" className="hover:text-ink">Glossary</Link>
+            <Link href="/about" className="hover:text-ink">About</Link>
             <Link href="/methodology" className="hover:text-ink">Methodology</Link>
-            <Link href="/review" className="hover:text-ink">Verification audit</Link>
-            <span>US · China · EU · Australia</span>
+            <Link href="/review" className="hover:text-ink">Verification</Link>
           </div>
           <span>Evidence-strength curation, not medical advice.</span>
         </div>

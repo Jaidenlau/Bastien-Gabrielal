@@ -137,6 +137,22 @@ export async function getStageClaimsLite(): Promise<Record<string, LiteClaim[]>>
   return out;
 }
 
+// Verified warning-sign / emergency claims for the red-flag guide.
+export async function getRedFlagClaims(): Promise<LiteClaim[]> {
+  try {
+    return await q<LiteClaim>(
+      `select id, title, statement, market::text, life_stage::text, topic_domain::text, evidence_level::text
+       from claims where status='published'
+         and (
+           statement ilike any(array['%warning sign%','%urgent%','%emergency%','%immediately%','%heavy bleeding%','%pre-eclampsia%','%preeclampsia%','%psychosis%','%contact%provider%','%seek%help%','%movements%'])
+           or title ilike any(array['%warning%','%urgent%','%emergency%','%bleeding%','%pre-eclampsia%','%psychosis%'])
+         )
+       order by array_position(array['preconception','pregnancy_t1','pregnancy_t2','pregnancy_t3','postpartum_early','postpartum_months_1_3','postpartum_months_4_12']::text[], life_stage::text),
+                market`
+    );
+  } catch { return []; }
+}
+
 // --- My Library: bookmarks + private notes ----------------------------------
 const SAVE_TYPES = new Set(["claim", "competitor", "need"]);
 
