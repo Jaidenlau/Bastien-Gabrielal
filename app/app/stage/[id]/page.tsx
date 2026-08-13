@@ -17,7 +17,7 @@ export default async function StagePage({ params }: { params: { id: string } }) 
     <>
       <Nav />
       <main className="mx-auto max-w-4xl px-6 py-8">
-        <Link href="/" className="text-sm text-muted hover:text-ink">← Journey</Link>
+        <Link href="/journey" className="text-sm text-muted hover:text-ink">← Journey</Link>
         <div className="mt-3 flex items-center gap-2 mb-1">
           <MarketTag code={stage.market} />
           <span className="text-xs uppercase tracking-wide text-muted">{stageLabel(stage.life_stage)}</span>

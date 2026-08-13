@@ -1,136 +1,135 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
-import JourneyMap from "@/components/JourneyMap";
-import MarketTag from "@/components/MarketTag";
-import { getJourneyData, getMyths, getDataPoints } from "@/lib/data";
+import SearchBar from "@/components/SearchBar";
+import { getJourneyData } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
-export default async function JourneyPage() {
-  const [data, myths, dataPoints] = await Promise.all([
-    getJourneyData(),
-    getMyths(),
-    getDataPoints(),
-  ]);
+export default async function HomePage() {
+  const data = await getJourneyData();
   const vals = Object.values(data);
   const totalVerified = vals.reduce((n, r) => n + r.count, 0);
-  const marketsCovered = new Set(vals.flatMap((r) => r.markets)).size;
-  const stagesMapped = vals.filter((r) => r.count > 0).length;
-  const strong = vals.reduce((n, r) => n + r.evidence.strong_evidence, 0);
-  const strongShare = totalVerified ? Math.round((strong / totalVerified) * 100) : 0;
+  const marketsCovered = new Set(vals.flatMap((r) => r.markets)).size || 4;
 
   return (
     <>
       <Nav />
       <main className="mx-auto max-w-6xl px-6 py-8">
-        {/* Hero — soft, warm, data-forward without boxes */}
-        <section className="relative mb-7 overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-plum-50 via-[#FBF1EA] to-canvas px-6 py-8 md:px-10 md:py-9">
+        {/* HERO — what this is + the primary action */}
+        <section className="relative mb-8 overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-plum-50 via-[#EEF2FB] to-canvas px-6 py-9 md:px-10 md:py-12">
           <div className="pointer-events-none absolute -top-16 -right-8 h-56 w-56 rounded-full bg-plum-300/25 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[#F3C7A6]/25 blur-3xl" aria-hidden />
-          <div className="relative">
-            <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">The verified journey</p>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h1 className="font-serif text-3xl md:text-[2.5rem] font-semibold tracking-tight leading-[1.05]">
-                Pregnancy &amp; postpartum, <span className="text-plum-700">verified.</span>
-              </h1>
-              <div className="flex gap-2">
-                <Link href="/database" className="btn-primary">Explore the database →</Link>
-              </div>
-            </div>
-            <p className="mt-3 max-w-xl text-muted">
-              A living, source-checked map of the journey across four markets. Click any stage to see what the
-              evidence actually says.
+          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[#9CB0DF]/25 blur-3xl" aria-hidden />
+          <div className="relative max-w-3xl">
+            <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-3">Verified pregnancy &amp; postpartum knowledge system</p>
+            <h1 className="font-serif text-3xl md:text-[2.7rem] font-semibold tracking-tight leading-[1.05]">
+              Every claim verified.<br />Every market <span className="text-plum-700">compared.</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+              A source-checked, evidence-rated knowledge base for pregnancy and postpartum across the US, China,
+              the EU and Australia — for market intelligence, and for guidance you can actually trust.
             </p>
 
-            {/* Inline stats — no boxes */}
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted">
-              <span><strong className="text-ink font-semibold">{totalVerified}</strong> verified entries</span>
+            <div className="mt-6 max-w-xl">
+              <SearchBar />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <Link href="/database" className="btn-primary">Browse the verified database →</Link>
+              <Link href="/methodology" className="text-sm font-medium text-plum-700 hover:underline">See how it&apos;s verified</Link>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted">
+              <span><strong className="text-ink font-semibold">{totalVerified}</strong> verified claims</span>
               <span className="text-line">·</span>
               <span><strong className="text-ink font-semibold">{marketsCovered}</strong> markets</span>
-              <span className="text-line">·</span>
-              <span><strong className="text-ink font-semibold">{stagesMapped}/7</strong> stages mapped</span>
-              <span className="text-line">·</span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-strong-dot" />
-                <strong className="text-ink font-semibold">{strongShare}%</strong> strong evidence
-              </span>
               <span className="text-line">·</span>
               <span><strong className="text-ink font-semibold">100%</strong> source-grounded</span>
             </div>
           </div>
         </section>
 
-        {/* The interactive map */}
-        <JourneyMap data={data} />
+        {/* START HERE — the clear 3-step procedure */}
+        <section className="mb-10">
+          <h2 className="text-lg font-semibold tracking-tight mb-1">New here? Start with these.</h2>
+          <p className="text-sm text-muted mb-4">Three ways in — pick whichever fits what you need.</p>
+          <div className="grid gap-3 md:grid-cols-3">
+            <StepCard n={1} href="/database" title="Browse the database" desc="Every claim, sourced, dated and rated. Filter by market and stage." cta="Open the database" />
+            <StepCard n={2} href="/compare" title="Compare the four markets" desc="See where the US, China, EU and Australia agree — and where they diverge." cta="Compare markets" />
+            <StepCard n={3} href="/warning-signs" title="Check warning signs" desc="The verified red-flags for each stage, with when to seek urgent care." cta="See warning signs" />
+          </div>
+        </section>
 
-        {/* By the numbers — key quantified facts, each sourced */}
-        {dataPoints.length > 0 && (
-          <section className="mt-10">
-            <div className="flex items-baseline gap-3 mb-4">
-              <h2 className="text-lg font-semibold tracking-tight">By the numbers</h2>
-              <span className="text-xs text-muted">the figures that matter, each sourced</span>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {dataPoints.map((d) => (
-                <div key={d.id} className="card p-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="font-serif text-2xl font-semibold tracking-tight text-plum-700">{d.value}</div>
-                    {d.market && <MarketTag code={d.market} />}
-                  </div>
-                  <div className="text-xs text-ink leading-snug">{d.label}</div>
-                  {d.source_publisher && (
-                    <div className="mt-1.5 text-[10px] uppercase tracking-wide text-muted">{d.source_publisher}</div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* TWO DOORS — the two audiences, labelled */}
+        <section className="mb-10">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="h-4 w-1 rounded-full bg-plum-500" />
+            <h2 className="text-base font-semibold tracking-tight">Market intelligence</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <DoorCard href="/compare" title="Compare markets" desc="Coverage heatmap and where guidance diverges across markets." />
+            <DoorCard href="/opportunities" title="Opportunities" desc="Unmet needs and open whitespace in the market." />
+            <DoorCard href="/competitors" title="Competitors" desc="20 companies, their claims fact-checked against the evidence." />
+          </div>
+        </section>
 
-        {/* Myths, checked — belief vs. evidence */}
-        {myths.length > 0 && (
-          <section className="mt-10">
-            <div className="flex items-baseline gap-3 mb-1">
-              <h2 className="text-lg font-semibold tracking-tight">Myths, checked</h2>
-            </div>
-            <p className="text-sm text-muted mb-4 max-w-2xl">
-              The wellness internet is full of confident half-truths. Here&apos;s what the evidence actually says.
-            </p>
-            <div className="grid md:grid-cols-2 gap-3">
-              {myths.map((m) => (
-                <div key={m.id} className="card p-5">
-                  <div className="flex items-start gap-2">
-                    <span className="pill bg-anec-bg text-anec-fg shrink-0 mt-0.5">Myth</span>
-                    <p className="text-sm text-muted line-through decoration-anec-dot/40">{m.myth}</p>
-                  </div>
-                  <div className="mt-3 flex items-start gap-2 border-t border-line pt-3">
-                    <span className="pill bg-strong-bg text-strong-fg shrink-0 mt-0.5">Evidence</span>
-                    <div className="min-w-0">
-                      <p className="text-sm leading-snug text-ink">{m.reality}</p>
-                      <p className="mt-1.5 text-[11px] text-muted">
-                        {m.market ? `${m.market} · ` : ""}{m.source_publisher}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <section className="mb-10">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="h-4 w-1 rounded-full bg-[#9CB0DF]" />
+            <h2 className="text-base font-semibold tracking-tight">Guidance for parents</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <DoorCard href="/journey" title="The journey map" desc="An interactive map of the whole pregnancy & postpartum journey." />
+            <DoorCard href="/week" title="Week by week" desc="Enter your due date and see the guidance for your current stage." />
+            <DoorCard href="/glossary" title="Glossary" desc="Plain-language definitions of common terms." />
+          </div>
+        </section>
 
-        {/* Future lifecycle */}
-        <section className="mt-8 card p-5">
-          <div className="text-xs font-medium uppercase tracking-wide text-muted mb-2">Built to grow</div>
-          <p className="text-sm text-muted max-w-3xl">
-            This foundation extends up the full women&apos;s-health lifecycle. Coming stages —
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {["Fertility", "Menstrual health", "Perimenopause", "Menopause", "Long-term wellness"].map((t) => (
-              <span key={t} className="pill bg-canvas border border-line text-muted">{t}</span>
+        {/* TRUST STRIP */}
+        <section className="rounded-2xl border border-line bg-surface p-5 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold tracking-tight">Why you can trust what&apos;s here</h2>
+              <p className="mt-1 text-[13px] text-muted max-w-2xl">
+                Nothing is published on anyone&apos;s say-so. Every claim traces to a real source, its quote is found
+                word-for-word, an adversarial check confirms it, and it carries an evidence rating.
+              </p>
+            </div>
+            <Link href="/methodology" className="shrink-0 text-sm font-medium text-plum-700 hover:underline">Read the methodology →</Link>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+            {["Retrievable source", "Grounded verbatim", "Adversarially entailed", "Evidence-rated"].map((g) => (
+              <span key={g} className="pill bg-strong-bg text-strong-fg">✓ {g}</span>
             ))}
           </div>
+          <p className="mt-4 border-t border-line pt-3 text-[11px] text-muted">
+            Evidence-strength curation, not medical advice. In an emergency, contact your care provider or local emergency number.
+          </p>
         </section>
       </main>
     </>
+  );
+}
+
+function StepCard({ n, href, title, desc, cta }: { n: number; href: string; title: string; desc: string; cta: string }) {
+  return (
+    <Link href={href} className="group card p-5 hover:border-plum-400 transition-colors">
+      <div className="flex items-center gap-2.5 mb-2">
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-plum-600 text-sm font-semibold text-white">{n}</span>
+        <h3 className="text-[15px] font-semibold tracking-tight group-hover:text-plum-700">{title}</h3>
+      </div>
+      <p className="text-[13px] leading-relaxed text-muted">{desc}</p>
+      <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-plum-700">{cta} <span className="transition-transform group-hover:translate-x-0.5">→</span></span>
+    </Link>
+  );
+}
+
+function DoorCard({ href, title, desc }: { href: string; title: string; desc: string }) {
+  return (
+    <Link href={href} className="group rounded-xl border border-line bg-surface p-4 hover:border-plum-400 transition-colors">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold group-hover:text-plum-700">{title}</h3>
+        <span className="text-muted transition-transform group-hover:translate-x-0.5">→</span>
+      </div>
+      <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{desc}</p>
+    </Link>
   );
 }

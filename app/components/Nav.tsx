@@ -4,17 +4,30 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LanguageSwitcher from "./LanguageSwitcher";
 
-// Two primary destinations; everything analytical lives under "More".
+// The database is the primary destination; the rest lives under "More",
+// grouped by audience (market intelligence vs. parent guidance).
 const TABS = [
-  { href: "/", label: "Journey" },
   { href: "/database", label: "Database" },
 ];
-const MORE = [
-  { href: "/week", label: "Week by week", desc: "Guidance for your current stage" },
-  { href: "/compare", label: "Compare markets", desc: "Coverage & where markets diverge" },
-  { href: "/opportunities", label: "Opportunities", desc: "Unmet needs & market gaps" },
-  { href: "/competitors", label: "Competitors", desc: "The landscape, fact-checked" },
+const MORE_GROUPS = [
+  {
+    label: "Market intelligence",
+    items: [
+      { href: "/compare", label: "Compare markets", desc: "Coverage & where markets diverge" },
+      { href: "/opportunities", label: "Opportunities", desc: "Unmet needs & market gaps" },
+      { href: "/competitors", label: "Competitors", desc: "The landscape, fact-checked" },
+    ],
+  },
+  {
+    label: "Guidance",
+    items: [
+      { href: "/journey", label: "Journey map", desc: "The whole journey, interactive" },
+      { href: "/week", label: "Week by week", desc: "Guidance for your current stage" },
+      { href: "/warning-signs", label: "Warning signs", desc: "Verified red-flags by stage" },
+    ],
+  },
 ];
+const MORE = MORE_GROUPS.flatMap((g) => g.items);
 
 export default function Nav() {
   const path = usePathname();
@@ -83,18 +96,23 @@ export default function Nav() {
               {moreOpen && (
                 <>
                   <button aria-hidden tabIndex={-1} onClick={() => setMoreOpen(false)} className="fixed inset-0 z-10 cursor-default" />
-                  <div className="absolute right-0 mt-2 z-20 w-64 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-                    {MORE.map((m) => {
-                      const active = path.startsWith(m.href);
-                      return (
-                        <Link key={m.href} href={m.href} className={`block px-4 py-3 transition-colors ${active ? "bg-plum-50" : "hover:bg-line/40"}`}>
-                          <span className="leading-tight">
-                            <span className={`block text-sm font-medium ${active ? "text-plum-700" : "text-ink"}`}>{m.label}</span>
-                            <span className="block text-[11px] text-muted">{m.desc}</span>
-                          </span>
-                        </Link>
-                      );
-                    })}
+                  <div className="absolute right-0 mt-2 z-20 w-72 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+                    {MORE_GROUPS.map((g) => (
+                      <div key={g.label} className="border-b border-line last:border-0">
+                        <div className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">{g.label}</div>
+                        {g.items.map((m) => {
+                          const active = path.startsWith(m.href);
+                          return (
+                            <Link key={m.href} href={m.href} className={`block px-4 py-2.5 transition-colors ${active ? "bg-plum-50" : "hover:bg-line/40"}`}>
+                              <span className="leading-tight">
+                                <span className={`block text-sm font-medium ${active ? "text-plum-700" : "text-ink"}`}>{m.label}</span>
+                                <span className="block text-[11px] text-muted">{m.desc}</span>
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ))}
                   </div>
                 </>
               )}
