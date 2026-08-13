@@ -142,12 +142,29 @@ async function attachSources(claims: Retrieved[]): Promise<Retrieved[]> {
   return claims.map((c) => ({ ...c, sources: byClaim[c.id] || [] }));
 }
 
+// A user-attached image, decoded from a data URL into the parts an LLM needs.
+export interface InputImage {
+  media_type: string; // e.g. "image/jpeg"
+  data: string; // base64, no data-URL prefix
+}
+
+// Split a `data:image/…;base64,…` URL into its media type and raw base64.
+// Returns null for anything that isn't a base64 image data URL.
+export function parseDataUrl(url: string | null | undefined): InputImage | null {
+  if (!url) return null;
+  const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(url.trim());
+  if (!m) return null;
+  return { media_type: m[1], data: m[2] };
+}
+
 // --- Chat provider (Anthropic default; Kimi/Moonshot switchable) ------------
 // Returns generated text, or null if no provider is configured / the call fails.
-async function generateAnswer(system: string, user: string): Promise<string | null> {
+// An optional attached image is passed to vision-capable providers (Anthropic).
+async function generateAnswer(system: string, user: string, image?: InputImage | null): Promise<string | null> {
   const provider = (process.env.CHAT_PROVIDER || "anthropic").toLowerCase();
 
-  // Kimi (Moonshot) — OpenAI-compatible chat completions.
+  // Kimi (Moonshot) — OpenAI-compatible chat completions. Text only here; if an
+  // image was attached we still answer from the passages and note we can't see it.
   if (provider === "kimi") {
     const key = process.env.KIMI_API_KEY || process.env.MOONSHOT_API_KEY;
     if (!key) return null;
@@ -175,17 +192,22 @@ async function generateAnswer(system: string, user: string): Promise<string | nu
     }
   }
 
-  // Anthropic (default).
+  // Anthropic (default; vision-capable).
   if (process.env.ANTHROPIC_API_KEY) {
     try {
       const { default: Anthropic } = await import("@anthropic-ai/sdk");
       const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
       const model = process.env.CHAT_MODEL || "claude-sonnet-5";
+      const content: any[] = [];
+      if (image) {
+        content.push({ type: "image", source: { type: "base64", media_type: image.media_type, data: image.data } });
+      }
+      content.push({ type: "text", text: user });
       const msg = await client.messages.create({
         model,
         max_tokens: 700,
         system,
-        messages: [{ role: "user", content: user }],
+        messages: [{ role: "user", content }],
       });
       return msg.content.map((b: any) => (b.type === "text" ? b.text : "")).join("");
     } catch {
@@ -204,8 +226,12 @@ export interface ChatResult {
   grounded: boolean;
 }
 
-export async function answer(query: string, markets: Market[]): Promise<ChatResult> {
-  const retrieved = await retrieve(query, markets);
+export async function answer(query: string, markets: Market[], image?: InputImage | null): Promise<ChatResult> {
+  // When only an image is sent, retrieval has no words to work with, so fall back
+  // to the strongest-evidence entries; the model reads the image and connects it
+  // to whatever verified material is relevant.
+  const retrievalQuery = query.trim() || "pregnancy postpartum nutrition recovery";
+  const retrieved = await retrieve(retrievalQuery, markets);
 
   if (!retrieved.length) {
     return {
@@ -228,13 +254,22 @@ export async function answer(query: string, markets: Market[]): Promise<ChatResu
   // Generate with the configured chat provider (Anthropic by default; Kimi/Moonshot
   // when CHAT_PROVIDER=kimi). Falls back to an extractive answer if no key/provider
   // is available, so the flow is always demoable.
-  const system =
+  let system =
     "You answer strictly from the provided verified passages. Never use outside knowledge. " +
     "Cite passages as [n]. When markets differ, present each market's guidance separately and " +
     "state the evidence level (strong evidence / traditional practice / anecdotal). Never give " +
     "medical advice — describe what the evidence says. Be concise.";
-  const user = `Question: ${query}\n\nVerified passages:\n${context}`;
-  const generated = await generateAnswer(system, user);
+  if (image) {
+    system +=
+      " The user has attached an image for context — typically a product label, ingredient list, " +
+      "leaflet, or document. Read it carefully and use what it says to focus your answer, but ground " +
+      "every health statement strictly in the verified passages above; do not treat text printed on a " +
+      "product as verified evidence. If the image is a clinical or personal medical photograph (a wound, " +
+      "rash, scan, or body part) or asks you to diagnose, do not interpret it — say it can't be assessed " +
+      "here and to consult a qualified clinician.";
+  }
+  const user = `Question: ${query || "(no text — please read the attached image and tell me what the verified knowledge base says about it)"}\n\nVerified passages:\n${context}`;
+  const generated = await generateAnswer(system, user, image);
   if (generated) {
     return { answer: generated, disclaimer: DISCLAIMER, sources: retrieved, grounded: true };
   }

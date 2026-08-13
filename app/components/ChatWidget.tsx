@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { MARKETS, Market } from "@/lib/types";
 
-interface Msg { role: "user" | "assistant"; text: string; sources?: any[] }
+interface Msg { role: "user" | "assistant"; text: string; sources?: any[]; image?: string }
 interface SessionRow { id: string; title: string | null; updated_at: string }
 
 const SUGGESTIONS = [
@@ -15,6 +15,37 @@ const SUGGESTIONS = [
 
 function fmtDate(s: string) {
   try { return new Date(s).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch { return ""; }
+}
+
+// Downscale an attached image to Anthropic's optimal max dimension and re-encode
+// as JPEG, so uploads stay small and vision tokens don't balloon. Runs entirely
+// in the browser; nothing leaves the device until the message is sent.
+async function fileToDataUrl(file: File): Promise<string> {
+  const MAX = 1568;
+  try {
+    const bitmap = await createImageBitmap(file);
+    let { width, height } = bitmap;
+    if (width > MAX || height > MAX) {
+      const r = Math.min(MAX / width, MAX / height);
+      width = Math.round(width * r);
+      height = Math.round(height * r);
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no ctx");
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } catch {
+    // Fallback: read as-is (e.g. HEIC that createImageBitmap can't decode).
+    return await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result));
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+  }
 }
 
 export default function ChatWidget() {
@@ -29,6 +60,9 @@ export default function ChatWidget() {
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [view, setView] = useState<"chat" | "history">("chat");
+  const [image, setImage] = useState<string | null>(null); // data URL of a pending attachment
+  const [imgBusy, setImgBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
   const sendRef = useRef<(t: string) => void>(() => {});
 
@@ -62,17 +96,30 @@ export default function ChatWidget() {
 
   if (pathname?.startsWith("/login")) return null;
 
+  async function pickImage(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return;
+    if (file.size > 12 * 1024 * 1024) { // 12MB raw cap; downscale shrinks it further
+      setMessages((m) => [...m, { role: "assistant", text: "That image is too large — please attach one under 12 MB." }]);
+      return;
+    }
+    setImgBusy(true);
+    try { setImage(await fileToDataUrl(file)); } catch { /* ignore */ } finally { setImgBusy(false); }
+  }
+
   async function send(text: string) {
-    if (!text.trim() || loading) return;
+    const img = image;
+    if ((!text.trim() && !img) || loading) return;
     setView("chat");
-    setMessages((m) => [...m, { role: "user", text }]);
+    setMessages((m) => [...m, { role: "user", text, image: img ?? undefined }]);
     setInput("");
+    setImage(null);
     setLoading(true);
     try {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: text, markets, sessionId }),
+        body: JSON.stringify({ query: text, markets, sessionId, image: img }),
       });
       const data = await r.json();
       setMessages((m) => [...m, { role: "assistant", text: data.answer, sources: data.sources }]);
@@ -184,7 +231,13 @@ export default function ChatWidget() {
                 {messages.map((m, i) => (
                   <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
                     {m.role === "user" ? (
-                      <div className="rounded-2xl bg-plum-600 text-white px-3.5 py-2 max-w-[85%] text-sm">{m.text}</div>
+                      <div className="max-w-[85%] space-y-1.5">
+                        {m.image && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={m.image} alt="Attached" className="ml-auto block max-h-52 rounded-2xl border border-line object-cover" />
+                        )}
+                        {m.text && <div className="ml-auto w-fit rounded-2xl bg-plum-600 text-white px-3.5 py-2 text-sm">{m.text}</div>}
+                      </div>
                     ) : (
                       <div className="rounded-2xl bg-surface border border-line px-3.5 py-2.5 max-w-[92%] text-sm">
                         <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
@@ -220,14 +273,45 @@ export default function ChatWidget() {
                   </button>
                 ))}
               </div>
+              {(image || imgBusy) && (
+                <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-canvas px-2 py-1.5">
+                  {imgBusy ? (
+                    <span className="text-[11px] text-muted animate-pulse">Preparing image…</span>
+                  ) : (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={image!} alt="Attachment preview" className="h-9 w-9 shrink-0 rounded-lg border border-line object-cover" />
+                      <span className="min-w-0 flex-1 truncate text-[11px] text-muted">Image attached — add a question or send as-is.</span>
+                      <button onClick={() => setImage(null)} aria-label="Remove image" className="shrink-0 rounded-md px-1.5 py-0.5 text-xs text-muted hover:bg-line/50 hover:text-ink">✕</button>
+                    </>
+                  )}
+                </div>
+              )}
               <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={loading || imgBusy}
+                  title="Attach a photo (label, document, product)"
+                  aria-label="Attach a photo"
+                  className="shrink-0 rounded-xl border border-line px-2.5 py-2 text-muted hover:border-plum-400 hover:text-plum-700 disabled:opacity-50"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+                </button>
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask a question…"
+                  placeholder={image ? "Add a question (optional)…" : "Ask a question…"}
                   className="flex-1 rounded-xl border border-line bg-canvas px-3 py-2 text-sm outline-none focus:border-plum-400"
                 />
-                <button type="submit" disabled={loading} className="btn-primary px-3 py-2 text-sm" aria-label="Send">↑</button>
+                <button type="submit" disabled={loading || imgBusy} className="btn-primary px-3 py-2 text-sm" aria-label="Send">↑</button>
               </form>
               <p className="mt-1.5 text-center text-[10px] text-muted">
                 Answers only from verified sources · not medical advice
