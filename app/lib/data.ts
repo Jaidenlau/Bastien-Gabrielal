@@ -626,6 +626,71 @@ export async function getRejectedCandidates(): Promise<RejectedCandidate[]> {
   }
 }
 
+// --- Community voice (forums & social, evidence-checked) --------------------
+// A separate layer from claims: paraphrased community themes, each graded
+// against the verified base. Never presented as fact. `linked_claim_id` is a
+// soft link (no FK) resolved here to show the verified entry behind a verdict.
+export interface CommunitySignal {
+  id: string;
+  belief: string;
+  summary: string | null;
+  market: Market | null;
+  topic_domain: string | null;
+  life_stage: string | null;
+  platforms: string[];
+  prevalence: string | null;
+  sentiment: string | null;
+  verdict: string; // supported | mixed | contradicted | unverified
+  evidence_note: string | null;
+  example_paraphrase: string | null;
+  linked_claim_id: string | null;
+  linked_claim_title: string | null;
+  linked_claim_statement: string | null;
+}
+
+// Passing a market returns that market's themes PLUS cross-market ones (market
+// is null), because a belief like "eating for two" isn't market-specific.
+export async function getCommunitySignals(market: Market | null): Promise<CommunitySignal[]> {
+  try {
+    return await q<CommunitySignal>(
+      `select cs.id, cs.belief, cs.summary, cs.market::text, cs.topic_domain::text,
+              cs.life_stage::text, cs.platforms, cs.prevalence, cs.sentiment,
+              cs.verdict, cs.evidence_note, cs.example_paraphrase, cs.linked_claim_id,
+              c.title as linked_claim_title, c.statement as linked_claim_statement
+       from community_signals cs
+       left join claims c on c.id = cs.linked_claim_id and c.status = 'published'
+       where ($1::market is null or cs.market = $1::market or cs.market is null)
+       order by array_position(
+         array['contradicted','mixed','supported','unverified']::text[], cs.verdict),
+         cs.sort, cs.created_at`,
+      [market]
+    );
+  } catch {
+    return [];
+  }
+}
+
+export interface CommunityStats { total: number; checked: number; flagged: number; platforms: number }
+export async function getCommunityStats(): Promise<CommunityStats> {
+  try {
+    const [row] = await q<{ total: string; checked: string; flagged: string; platforms: string }>(
+      `select count(*) as total,
+              count(*) filter (where verdict <> 'unverified') as checked,
+              count(*) filter (where verdict = 'unverified') as flagged,
+              (select count(distinct p) from community_signals, unnest(platforms) as p) as platforms
+       from community_signals`
+    );
+    return {
+      total: Number(row?.total || 0),
+      checked: Number(row?.checked || 0),
+      flagged: Number(row?.flagged || 0),
+      platforms: Number(row?.platforms || 0),
+    };
+  } catch {
+    return { total: 0, checked: 0, flagged: 0, platforms: 0 };
+  }
+}
+
 // Full provenance for one claim: the claim, all its sources with quotes, and
 // related claims (conflicting, or peers on the same topic/stage in other markets).
 export interface ClaimDetail {

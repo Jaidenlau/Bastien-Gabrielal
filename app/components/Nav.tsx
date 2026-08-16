@@ -13,6 +13,7 @@ const MORE_GROUPS = [
   {
     label: "Market intelligence",
     items: [
+      { href: "/community", label: "Community voice", desc: "What people say, evidence-checked" },
       { href: "/compare", label: "Compare markets", desc: "Coverage & where markets diverge" },
       { href: "/opportunities", label: "Opportunities", desc: "Unmet needs & market gaps" },
       { href: "/competitors", label: "Competitors", desc: "The landscape, fact-checked" },

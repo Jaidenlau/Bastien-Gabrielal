@@ -81,6 +81,18 @@ export default function MethodologyPage() {
           </section>
 
           <section>
+            <h2 className="text-lg font-semibold tracking-tight mb-1">Community voice, kept separate</h2>
+            <p className="text-[15px] leading-relaxed text-ink/90">
+              Alongside the verified base we track what people actually say on forums and social platforms — a
+              deliberately separate layer. Those themes are paraphrased and de-identified (never a real person&apos;s
+              post), and each is graded against our verified sources: <strong>supported</strong>, <strong>mixed</strong>,{" "}
+              <strong>contradicted</strong>, or <strong>not yet verified</strong>. Nothing from a forum is ever treated
+              as fact — the verdict only ever comes from the evidence. The &ldquo;not yet verified&rdquo; pile is the
+              queue that decides what we verify next. See <Link href="/community" className="text-plum-700 underline underline-offset-2">Community voice</Link>.
+            </p>
+          </section>
+
+          <section>
             <h2 className="text-lg font-semibold tracking-tight mb-1">One claim per market</h2>
             <p className="text-[15px] leading-relaxed text-ink/90">
               Guidance differs by country, so a fact that varies becomes a separate claim for each market rather

@@ -58,13 +58,36 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* COMMUNITY VOICE — the headline new layer */}
+        <section className="mb-10">
+          <Link href="/community" className="group block overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-plum-50 via-[#EEF2FB] to-canvas p-6 md:p-8 hover:border-plum-400 transition-colors">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="pill bg-plum-100 text-plum-700 text-[11px]">New</span>
+              <span className="text-[11px] uppercase tracking-widest text-muted">Community voice</span>
+            </div>
+            <h2 className="font-serif text-xl md:text-2xl font-semibold tracking-tight">What parents actually say — checked against the evidence</h2>
+            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+              We gather the beliefs and questions spreading on Reddit, Instagram, Facebook, TikTok and local
+              forums across four markets, then grade each one against our verified sources.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+              <span className="pill bg-strong-bg text-strong-fg"><span className="h-1.5 w-1.5 rounded-full bg-strong-dot" /> Supported</span>
+              <span className="pill bg-trad-bg text-trad-fg"><span className="h-1.5 w-1.5 rounded-full bg-trad-dot" /> Mixed</span>
+              <span className="pill bg-anec-bg text-anec-fg"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Contradicted</span>
+              <span className="pill bg-surface border border-line text-muted"><span className="h-1.5 w-1.5 rounded-full bg-line" /> Not yet verified</span>
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-plum-700">Explore community voice <span className="transition-transform group-hover:translate-x-0.5">→</span></span>
+          </Link>
+        </section>
+
         {/* TWO DOORS — the two audiences, labelled */}
         <section className="mb-10">
           <div className="mb-3 flex items-center gap-2">
             <span className="h-4 w-1 rounded-full bg-plum-500" />
             <h2 className="text-base font-semibold tracking-tight">Market intelligence</h2>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <DoorCard href="/community" title="Community voice" desc="What forums & social say, graded against the evidence." />
             <DoorCard href="/compare" title="Compare markets" desc="Coverage heatmap and where guidance diverges across markets." />
             <DoorCard href="/opportunities" title="Opportunities" desc="Unmet needs and open whitespace in the market." />
             <DoorCard href="/competitors" title="Competitors" desc="20 companies, their claims fact-checked against the evidence." />
