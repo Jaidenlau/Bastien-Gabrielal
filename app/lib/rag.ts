@@ -281,3 +281,101 @@ export async function answer(query: string, markets: Market[], image?: InputImag
       .join("\n");
   return { answer: extractive, disclaimer: DISCLAIMER, sources: retrieved, grounded: true };
 }
+
+// --- Community-voice mode ("what parents say", evidence-checked) -------------
+// A separate answering path over the community_signals layer. It reports what
+// people say on forums/social, but every theme is paired with its evidence
+// check so belief is never mistaken for verified fact.
+export interface CommunityHit {
+  id: string;
+  kind: "community";
+  belief: string;
+  summary: string | null;
+  market: string | null;
+  topic_domain: string | null;
+  life_stage: string | null;
+  platforms: string[];
+  prevalence: string | null;
+  verdict: string;
+  evidence_note: string | null;
+  linked_claim_id: string | null;
+}
+
+// The table is small and curated, so we fetch the market-scoped set and rank in
+// JS: keyword overlap on belief/summary/evidence + topic-domain match. Handles
+// English and CJK query words. Falls back to the most prevalent themes.
+export async function retrieveCommunity(query: string, markets: Market[], k = 8): Promise<CommunityHit[]> {
+  const marketFilter = markets.length ? markets : null;
+  let rows: CommunityHit[] = [];
+  try {
+    rows = await q<CommunityHit>(
+      `select id, 'community'::text as kind, belief, summary, market::text, topic_domain::text,
+              life_stage::text, platforms, prevalence, verdict, evidence_note, linked_claim_id, sort
+       from community_signals
+       where ($1::market[] is null or market = any($1::market[]) or market is null)`,
+      [marketFilter]
+    );
+  } catch {
+    return [];
+  }
+  if (!rows.length) return [];
+
+  const words = (query.toLowerCase().match(/[a-z一-鿿]{3,}/g) || []);
+  const topics = new Set(expandTopics(query));
+  const prevRank: Record<string, number> = { dominant: 0, common: 1, emerging: 2 };
+
+  const scored = rows.map((r) => {
+    const hay = `${r.belief || ""} ${r.summary || ""} ${r.evidence_note || ""}`.toLowerCase();
+    let s = 0;
+    for (const w of words) if (hay.includes(w)) s += 2;
+    if (r.topic_domain && topics.has(r.topic_domain)) s += 3;
+    return { r, s };
+  });
+  const hits = scored.filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, k).map((x) => x.r);
+  if (hits.length) return hits;
+
+  // Nothing matched — return what's most talked about so the mode still answers.
+  return rows
+    .slice()
+    .sort((a, b) => (prevRank[a.prevalence ?? "common"] ?? 1) - (prevRank[b.prevalence ?? "common"] ?? 1))
+    .slice(0, k);
+}
+
+export async function answerCommunity(query: string, markets: Market[]): Promise<ChatResult> {
+  const hits = await retrieveCommunity(query, markets);
+  if (!hits.length) {
+    return {
+      answer:
+        "I don't have community themes on that yet. This “what parents say” layer is still small and hand-curated — as it grows I'll be able to tell you what people are discussing on more topics.",
+      disclaimer: DISCLAIMER,
+      sources: [],
+      grounded: false,
+    };
+  }
+  const context = hits
+    .map(
+      (h, i) =>
+        `[${i + 1}] (market: ${h.market ?? "all"}; seen on: ${h.platforms.join(", ")}; how common: ${h.prevalence ?? "—"}) ` +
+        `People say: "${h.belief}". Evidence check — ${h.verdict}: ${h.evidence_note ?? "no verified entry yet"}`
+    )
+    .join("\n");
+
+  const system =
+    "You report WHAT PEOPLE SAY on parenting forums and social media, using ONLY the provided community themes. " +
+    "These are NOT verified facts — they are beliefs, questions and experiences people share. For every theme " +
+    "you mention you MUST also give its evidence check (supported / mixed / contradicted / not yet verified), so the " +
+    "reader never mistakes belief for fact. Never state a community belief as if it were true on its own; lead with " +
+    "“parents often say…” and follow with what the evidence shows. Cite themes as [n]. Be warm, concise, " +
+    "and clear. This is not medical advice.";
+  const user = `Question: ${query}\n\nCommunity themes:\n${context}`;
+  const generated = await generateAnswer(system, user);
+  if (generated) {
+    return { answer: generated, disclaimer: DISCLAIMER, sources: hits as any, grounded: true };
+  }
+  const extractive =
+    "What parents are saying (each with its evidence check):\n\n" +
+    hits
+      .map((h) => `• "${h.belief}" — seen on ${h.platforms.join(", ")}. Evidence check (${h.verdict}): ${h.evidence_note ?? "no verified entry yet"}`)
+      .join("\n");
+  return { answer: extractive, disclaimer: DISCLAIMER, sources: hits as any, grounded: true };
+}

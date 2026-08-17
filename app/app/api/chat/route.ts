@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { answer, parseDataUrl } from "@/lib/rag";
+import { answer, answerCommunity, parseDataUrl } from "@/lib/rag";
 import { readSession, SESSION_COOKIE } from "@/lib/auth";
 import { saveChatTurn } from "@/lib/data";
 
@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
     markets?: Market[];
     sessionId?: string | null;
     image?: string | null;
+    mode?: string;
   };
 
   const img = typeof image === "string" && image.length <= MAX_IMAGE_CHARS ? parseDataUrl(image) : null;
@@ -24,7 +25,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing query" }, { status: 400 });
   }
   const q = hasQuery ? (query as string) : "";
-  const result = await answer(q, Array.isArray(markets) ? markets : [], img);
+  const mkts = Array.isArray(markets) ? markets : [];
+  // "community" mode answers from the forums-&-social layer (still evidence-checked);
+  // it has no image path, so an image implies the verified path regardless.
+  const result =
+    (body as any).mode === "community" && !img
+      ? await answerCommunity(q, mkts)
+      : await answer(q, mkts, img);
 
   // Persist the turn for logged-in users so their history survives.
   let savedSessionId: string | null = null;
