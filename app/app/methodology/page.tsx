@@ -88,7 +88,10 @@ export default function MethodologyPage() {
               post), and each is graded against our verified sources: <strong>supported</strong>, <strong>mixed</strong>,{" "}
               <strong>contradicted</strong>, or <strong>not yet verified</strong>. Nothing from a forum is ever treated
               as fact — the verdict only ever comes from the evidence. The &ldquo;not yet verified&rdquo; pile is the
-              queue that decides what we verify next. See <Link href="/community" className="text-plum-700 underline underline-offset-2">Community voice</Link>.
+              queue that decides what we verify next. A pipeline clusters raw posts into themes, paraphrases and
+              de-identifies them, tags them, and runs the evidence check automatically; results are held for review
+              before they go public. See <Link href="/community" className="text-plum-700 underline underline-offset-2">Community voice</Link> and
+              the <Link href="/intelligence" className="text-plum-700 underline underline-offset-2">intelligence dashboard</Link>.
             </p>
           </section>
 

@@ -78,6 +78,9 @@ export default async function HomePage() {
             </div>
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-plum-700">Explore community voice <span className="transition-transform group-hover:translate-x-0.5">→</span></span>
           </Link>
+          <div className="mt-2 pl-1">
+            <Link href="/intelligence" className="text-sm font-medium text-muted hover:text-plum-700">Or open the intelligence dashboard — trends, gaps &amp; what to verify next →</Link>
+          </div>
         </section>
 
         {/* TWO DOORS — the two audiences, labelled */}

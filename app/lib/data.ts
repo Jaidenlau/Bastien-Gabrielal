@@ -659,10 +659,11 @@ export async function getCommunitySignals(market: Market | null): Promise<Commun
               c.title as linked_claim_title, c.statement as linked_claim_statement
        from community_signals cs
        left join claims c on c.id = cs.linked_claim_id and c.status = 'published'
-       where ($1::market is null or cs.market = $1::market or cs.market is null)
+       where cs.review_status = 'published'
+         and ($1::market is null or cs.market = $1::market or cs.market is null)
        order by array_position(
          array['contradicted','mixed','supported','unverified']::text[], cs.verdict),
-         cs.sort, cs.created_at`,
+         cs.observed_count desc nulls last, cs.sort, cs.created_at`,
       [market]
     );
   } catch {
@@ -677,8 +678,8 @@ export async function getCommunityStats(): Promise<CommunityStats> {
       `select count(*) as total,
               count(*) filter (where verdict <> 'unverified') as checked,
               count(*) filter (where verdict = 'unverified') as flagged,
-              (select count(distinct p) from community_signals, unnest(platforms) as p) as platforms
-       from community_signals`
+              (select count(distinct p) from community_signals, unnest(platforms) as p where review_status='published') as platforms
+       from community_signals where review_status = 'published'`
     );
     return {
       total: Number(row?.total || 0),
@@ -688,6 +689,97 @@ export async function getCommunityStats(): Promise<CommunityStats> {
     };
   } catch {
     return { total: 0, checked: 0, flagged: 0, platforms: 0 };
+  }
+}
+
+// --- Community intelligence dashboard ---------------------------------------
+// Aggregates the community_signals layer into the numbers the trends dashboard
+// shows. Reads published themes for the public picture, plus governance counts
+// (pending review, origin split) and the last pipeline run.
+export interface IntelSignal {
+  id: string; belief: string; market: string | null; topic_domain: string | null;
+  verdict: string; observed_count: number | null; prevalence: string | null;
+  platforms: string[]; origin: string; linked_claim_id: string | null;
+}
+export interface CommunityIntelligence {
+  totals: { total: number; checked: number; flagged: number; pending: number; ingested: number; curated: number; platforms: number; posts: number };
+  verdicts: { supported: number; mixed: number; contradicted: number; unverified: number };
+  byMarket: { market: string; total: number; loud: number }[];
+  byTopic: { topic: string; total: number }[];
+  matrix: Record<string, Record<string, number>>; // market -> topic -> count
+  loudest: IntelSignal[];
+  gaps: IntelSignal[];      // unverified, ranked by loudness = the verify-next queue
+  platforms: { name: string; count: number }[];
+  lastRun: { source_kind: string | null; source_note: string | null; raw_count: number; theme_count: number; finished_at: string | null } | null;
+}
+
+const EMPTY_INTEL: CommunityIntelligence = {
+  totals: { total: 0, checked: 0, flagged: 0, pending: 0, ingested: 0, curated: 0, platforms: 0, posts: 0 },
+  verdicts: { supported: 0, mixed: 0, contradicted: 0, unverified: 0 },
+  byMarket: [], byTopic: [], matrix: {}, loudest: [], gaps: [], platforms: [], lastRun: null,
+};
+
+export async function getCommunityIntelligence(): Promise<CommunityIntelligence> {
+  try {
+    const pub = "review_status = 'published'";
+    const [
+      totals, verdicts, byMarket, byTopic, matrix, loudest, gaps, platforms, lastRun,
+    ] = await Promise.all([
+      q<any>(`select
+          count(*) filter (where ${pub}) as total,
+          count(*) filter (where ${pub} and verdict <> 'unverified') as checked,
+          count(*) filter (where ${pub} and verdict = 'unverified') as flagged,
+          count(*) filter (where review_status = 'pending') as pending,
+          count(*) filter (where origin = 'ingested' and ${pub}) as ingested,
+          count(*) filter (where origin = 'curated' and ${pub}) as curated,
+          (select count(distinct p) from community_signals, unnest(platforms) as p where ${pub}) as platforms,
+          coalesce(sum(observed_count) filter (where ${pub}), 0) as posts
+        from community_signals`),
+      q<any>(`select verdict, count(*) as n from community_signals where ${pub} group by verdict`),
+      q<any>(`select coalesce(market::text,'ALL') as market, count(*) as total,
+                     count(*) filter (where coalesce(observed_count,0) >= 500) as loud
+              from community_signals where ${pub} group by 1 order by 2 desc`),
+      q<any>(`select topic_domain::text as topic, count(*) as total from community_signals
+              where ${pub} and topic_domain is not null group by 1 order by 2 desc`),
+      q<any>(`select coalesce(market::text,'ALL') as market, topic_domain::text as topic, count(*) as n
+              from community_signals where ${pub} and topic_domain is not null group by 1,2`),
+      q<IntelSignal>(`select id, belief, market::text, topic_domain::text, verdict, observed_count,
+                             prevalence, platforms, origin, linked_claim_id
+                      from community_signals where ${pub}
+                      order by observed_count desc nulls last limit 8`),
+      q<IntelSignal>(`select id, belief, market::text, topic_domain::text, verdict, observed_count,
+                             prevalence, platforms, origin, linked_claim_id
+                      from community_signals where ${pub} and verdict = 'unverified'
+                      order by observed_count desc nulls last limit 10`),
+      q<any>(`select p as name, count(*) as count from community_signals, unnest(platforms) as p
+              where ${pub} group by 1 order by 2 desc limit 12`),
+      q<any>(`select source_kind, source_note, raw_count, theme_count, finished_at
+              from community_ingest_runs where finished_at is not null order by started_at desc limit 1`),
+    ]);
+
+    const t = totals[0] || {};
+    const vmap: Record<string, number> = { supported: 0, mixed: 0, contradicted: 0, unverified: 0 };
+    for (const r of verdicts) vmap[r.verdict] = Number(r.n);
+    const mtx: Record<string, Record<string, number>> = {};
+    for (const r of matrix) { (mtx[r.market] ||= {})[r.topic] = Number(r.n); }
+
+    return {
+      totals: {
+        total: Number(t.total || 0), checked: Number(t.checked || 0), flagged: Number(t.flagged || 0),
+        pending: Number(t.pending || 0), ingested: Number(t.ingested || 0), curated: Number(t.curated || 0),
+        platforms: Number(t.platforms || 0), posts: Number(t.posts || 0),
+      },
+      verdicts: { supported: vmap.supported, mixed: vmap.mixed, contradicted: vmap.contradicted, unverified: vmap.unverified },
+      byMarket: byMarket.map((r: any) => ({ market: r.market, total: Number(r.total), loud: Number(r.loud) })),
+      byTopic: byTopic.map((r: any) => ({ topic: r.topic, total: Number(r.total) })),
+      matrix: mtx,
+      loudest: loudest.map((r) => ({ ...r, observed_count: r.observed_count == null ? null : Number(r.observed_count) })),
+      gaps: gaps.map((r) => ({ ...r, observed_count: r.observed_count == null ? null : Number(r.observed_count) })),
+      platforms: platforms.map((r: any) => ({ name: r.name, count: Number(r.count) })),
+      lastRun: lastRun[0] || null,
+    };
+  } catch {
+    return EMPTY_INTEL;
   }
 }
 

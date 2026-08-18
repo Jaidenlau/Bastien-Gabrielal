@@ -1,0 +1,58 @@
+{
+  "_comment": "SAMPLE INPUT for the community ingestion pipeline. These are synthetic, de-identified, forum-style posts written to demonstrate clustering + evidence-checking. They are NOT real posts and NOT verified content. Run: npm run ingest:community -- --sample",
+  "posts": [
+    { "platform": "Reddit", "market": "US", "text": "Just got diagnosed with gestational diabetes and I'm terrified I did something wrong. Did eating too much sugar cause this?" },
+    { "platform": "Reddit", "market": "US", "text": "GD diagnosis at 28 weeks. My numbers are fine when I follow the diet but I feel so guilty, like I failed my baby already." },
+    { "platform": "What to Expect", "market": "US", "text": "Anyone else with gestational diabetes? The diet is overwhelming, I don't know what I can even eat anymore." },
+
+    { "platform": "Reddit", "market": "US", "text": "I got an epidural and now my mom keeps saying I took the 'easy way out'. Why is there so much judgment about pain relief in labour?" },
+    { "platform": "Facebook", "market": "AU", "text": "People made me feel bad for wanting an epidural. In the end I got one and have zero regrets, birth was still hard." },
+    { "platform": "Reddit", "market": "US", "text": "Natural birth moms vs epidural moms — why is this even a fight? Everyone acts like you're less of a mother if you get pain relief." },
+
+    { "platform": "Reddit", "market": "US", "text": "Is swaddling safe? I keep reading conflicting things about swaddling and SIDS and hip problems." },
+    { "platform": "What to Expect", "market": "US", "text": "My baby only sleeps swaddled but I'm scared she'll roll and it's dangerous. When do you stop swaddling?" },
+
+    { "platform": "Mumsnet", "market": "EU", "text": "Tested positive for group B strep. Terrified about the antibiotics in labour and what it means for the baby." },
+    { "platform": "Reddit", "market": "EU", "text": "GBS positive — is it really that big a deal? Everyone in my antenatal group seems really worried about it." },
+
+    { "platform": "Instagram", "market": "US", "text": "How much coffee is actually safe in pregnancy? I've heard one cup, I've heard none, I've heard it doesn't matter." },
+    { "platform": "Mumsnet", "market": "EU", "text": "Confused about caffeine limits. My midwife said 200mg but the internet makes it sound like one sip will harm the baby." },
+
+    { "platform": "Mumsnet", "market": "EU", "text": "Booked in for a membrane sweep at 40+3. Does it actually work to bring on labour or is it just uncomfortable for nothing?" },
+    { "platform": "Reddit", "market": "EU", "text": "Had two sweeps and nothing happened. Are these things actually effective or do they just hurt?" },
+
+    { "platform": "What to Expect", "market": "AU", "text": "Everyone says to do perineal massage from 34 weeks to avoid tearing. Does it really help or is it a myth?" },
+    { "platform": "Reddit", "market": "AU", "text": "Perineal massage — does it actually reduce tearing or am I doing this every night for nothing?" },
+
+    { "platform": "Instagram", "market": "US", "text": "Baby-led weaning vs purees — everyone online is so intense about this. Will purees really 'ruin' my baby's eating?" },
+    { "platform": "Reddit", "market": "AU", "text": "Started BLW and my mum is horrified, says the baby will choke. Purees vs BLW, what's actually safer?" },
+
+    { "platform": "Reddit", "market": "US", "text": "The 5-7pm witching hour is destroying me. Is gripe water safe? Does anything actually help colic?" },
+    { "platform": "Facebook", "market": "AU", "text": "Colic is breaking us. People keep pushing gripe water and gas drops. Do these actually do anything?" },
+
+    { "platform": "Reddit", "market": "US", "text": "Breastfeeding is agony, someone said it might be a tongue tie. Is tongue tie release worth it or is that overdiagnosed now?" },
+
+    { "platform": "Reddit", "market": "US", "text": "Going back to work and terrified my supply will tank while pumping. How do people keep supply up pumping at work?" },
+    { "platform": "What to Expect", "market": "US", "text": "Pumping in a bathroom at work and barely getting anything. Is it normal to get less from the pump than the baby?" },
+
+    { "platform": "Reddit", "market": "US", "text": "Waking up drenched in sweat at 3 weeks postpartum. Is this normal or should I be worried? No one warned me about night sweats." },
+    { "platform": "Instagram", "market": "EU", "text": "Postpartum night sweats are wild, I soak the sheets. Apparently it's hormones settling but it freaked me out." },
+
+    { "platform": "Reddit", "market": "US", "text": "Padsicles and mesh underwear saved my life after birth. Why does no one tell you to prep these before?" },
+    { "platform": "What to Expect", "market": "US", "text": "Make the padsicles. Witch hazel, the mesh undies, the peri bottle — postpartum recovery hacks nobody mentions." },
+
+    { "platform": "Reddit", "market": "AU", "text": "Trying to decide between a VBAC and a repeat c-section. My OB seems cautious about VBAC. How risky is it really?" },
+    { "platform": "Facebook", "market": "US", "text": "Anyone had a successful VBAC? I feel pressured into a repeat c-section and I don't know what's actually safest." },
+
+    { "platform": "Mumsnet", "market": "EU", "text": "Do breastfed babies really need vitamin D drops? Health visitor said yes but my mum says it's unnecessary." },
+    { "platform": "Reddit", "market": "AU", "text": "Vitamin D drops for baby — is this actually recommended or a supplement company thing?" },
+
+    { "platform": "小红书 (RED)", "market": "CN", "text": "月嫂真的有必要吗？一个月一万多，到底值不值？姐妹们怎么选的？" },
+    { "platform": "宝宝树 (Babytree)", "market": "CN", "text": "婆婆非要请月嫂，可是价格太贵了。大家都请了吗，月嫂到底做些什么？" },
+
+    { "platform": "小红书 (RED)", "market": "CN", "text": "月子里真的一个月不能出门吗？憋得快抑郁了，这个说法有科学依据吗？" },
+
+    { "platform": "Instagram", "market": "US", "text": "Got shamed for formula feeding at a baby group. Fed is best, right? Why do people act like formula is poison?" },
+    { "platform": "Reddit", "market": "AU", "text": "Combo feeding and the mum guilt is real. Is formula really that much worse or is it all pressure online?" }
+  ]
+}
