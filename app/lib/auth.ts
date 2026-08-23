@@ -45,3 +45,12 @@ export function readSession(token: string | undefined): string | null {
     return null;
   }
 }
+
+// Who may use the team tools (ingest console). If ADMIN_EMAILS is set, restrict
+// to that allowlist; otherwise any logged-in account qualifies (fine for the
+// current small team). Kept here so pages can gate without importing routes.
+export function consoleAllowed(email: string | null): boolean {
+  if (!email) return false;
+  const list = (process.env.ADMIN_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return list.length ? list.includes(email.toLowerCase()) : true;
+}

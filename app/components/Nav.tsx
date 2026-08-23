@@ -136,7 +136,7 @@ export default function Nav() {
               <>
                 <button aria-hidden tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-10 cursor-default" />
                 <div className="absolute right-0 mt-2 z-20 w-60 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-                  {[...TABS, ...MORE, ...(authed ? [{ href: "/library", label: "My Library" }] : [])].map((m) => {
+                  {[...TABS, ...MORE, ...(authed ? [{ href: "/console", label: "Ingest console" }, { href: "/library", label: "My Library" }] : [])].map((m) => {
                     const active = m.href === "/" ? path === "/" : path.startsWith(m.href);
                     return (
                       <Link key={m.href} href={m.href} className={`block px-4 py-2.5 text-sm font-medium transition-colors ${active ? "bg-plum-50 text-plum-700" : "text-ink hover:bg-line/40"}`}>
@@ -153,6 +153,15 @@ export default function Nav() {
           <LanguageSwitcher />
           {authed ? (
             <>
+              <Link
+                href="/console"
+                className={`hidden sm:inline-flex px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                  path.startsWith("/console") ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
+                }`}
+                title="Ingest console — add verified knowledge"
+              >
+                Console
+              </Link>
               <Link
                 href="/library"
                 className={`hidden sm:inline-flex px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${

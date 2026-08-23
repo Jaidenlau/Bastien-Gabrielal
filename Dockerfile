@@ -15,8 +15,10 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 # Static assets (PWA manifest icons, service worker) served from /public.
 COPY --from=builder /app/public ./public
-# Scripts + SQL needed for the on-boot database migration (prestart hook).
+# Scripts + their lib helpers + SQL, needed for the on-boot migration (prestart)
+# and for the maintenance commands (npm run embed / ingest / ingest:community).
 COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/lib ./lib
 COPY db ./db
 
 EXPOSE 3000
