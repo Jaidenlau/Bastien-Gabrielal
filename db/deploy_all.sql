@@ -2127,3 +2127,8 @@ insert into sources (id, title, publisher, url, source_type, markets, credibilit
 on conflict (id) do nothing;
 
 commit;
+
+-- ===== 0020 addendum: 36th source (makes a fresh deploy an even 100) =====
+insert into sources (id, title, publisher, url, source_type, markets, credibility_tier, enabled, notes) values
+('f1000000-0000-0000-0000-000000000024','Medicines in pregnancy (bumps)','UK Teratology Information Service','https://www.medicinesinpregnancy.org','professional_org','{EU}',2,true,'Trusted registry.')
+on conflict (id) do nothing;

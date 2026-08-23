@@ -49,7 +49,8 @@ insert into sources (id, title, publisher, url, source_type, markets, credibilit
 ('f1000000-0000-0000-0000-000000000021','妇产科 (Obstetrics)','Peking Union Medical College Hospital','https://www.pumch.cn','professional_org','{CN}',2,true,'Trusted registry.'),
 ('f1000000-0000-0000-0000-000000000022','孕产知识 (Pregnancy knowledge)','DXY (丁香园)','https://dxy.com','news','{CN}',3,true,'Trusted registry (medical info platform).'),
 -- International
-('f1000000-0000-0000-0000-000000000023','Maternal & newborn health','UNICEF','https://www.unicef.org','public_health_body','{US,EU,CN,AU}',1,true,'Trusted registry.')
+('f1000000-0000-0000-0000-000000000023','Maternal & newborn health','UNICEF','https://www.unicef.org','public_health_body','{US,EU,CN,AU}',1,true,'Trusted registry.'),
+('f1000000-0000-0000-0000-000000000024','Medicines in pregnancy (bumps)','UK Teratology Information Service','https://www.medicinesinpregnancy.org','professional_org','{EU}',2,true,'Trusted registry.')
 on conflict (id) do nothing;
 
 commit;
