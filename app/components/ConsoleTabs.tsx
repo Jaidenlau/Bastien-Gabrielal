@@ -7,6 +7,7 @@ const TABS = [
   { href: "/console", label: "Ingest" },
   { href: "/console/registry", label: "Sources" },
   { href: "/console/review", label: "Review queue", badge: true },
+  { href: "/console/export", label: "Export" },
 ];
 
 // Shared sub-nav for the team tools, with a live "pending review" count so the
