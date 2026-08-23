@@ -783,6 +783,33 @@ export async function getCommunityIntelligence(): Promise<CommunityIntelligence>
   }
 }
 
+// --- Printable report (branded "Verified Guidance" document) ----------------
+export interface ReportClaim {
+  statement: string;
+  market: string;
+  life_stage: string;
+  topic: string;
+  evidence_level: string;
+  publisher: string | null;
+}
+export async function getReportClaims(market: string | null): Promise<ReportClaim[]> {
+  const mf = market && ["US", "EU", "CN", "AU"].includes(market) ? market : null;
+  try {
+    return await q<ReportClaim>(
+      `select c.statement, c.market::text as market, c.life_stage::text as life_stage,
+              c.topic_domain::text as topic, c.evidence_level::text as evidence_level,
+              (select s.publisher from claim_sources cs join sources s on s.id = cs.source_id where cs.claim_id = c.id limit 1) as publisher
+       from claims c
+       where c.status = 'published' and not coalesce(c.needs_review, false)
+         and ($1::text is null or c.market::text = $1)
+       order by c.market, c.life_stage`,
+      [mf]
+    );
+  } catch {
+    return [];
+  }
+}
+
 // --- Source registry (editorial policy: which publishers we trust) ----------
 export interface RegistrySource {
   id: string;

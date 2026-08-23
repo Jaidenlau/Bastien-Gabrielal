@@ -130,3 +130,12 @@ body {
     @apply border-plum-600 bg-plum-50 text-plum-700;
   }
 }
+
+/* Print: strip the app chrome so a page (esp. the report) prints as a clean doc. */
+@media print {
+  aside, header, .skip-link, [data-no-print] { display: none !important; }
+  .lg\:pl-56 { padding-left: 0 !important; }
+  body { background: #fff !important; }
+  main { padding-top: 0 !important; }
+  .report-page { max-width: 100% !important; }
+}

@@ -8,6 +8,7 @@ const TABS = [
   { href: "/console/registry", label: "Sources" },
   { href: "/console/review", label: "Review queue", badge: true },
   { href: "/console/export", label: "Export" },
+  { href: "/console/report", label: "Report" },
   { href: "/console/api", label: "API & embed" },
 ];
 
