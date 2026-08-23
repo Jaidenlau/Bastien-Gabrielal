@@ -4,51 +4,48 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LanguageSwitcher from "./LanguageSwitcher";
 
-// The database is the primary destination; the rest lives under "More",
-// grouped by audience (market intelligence vs. parent guidance).
-const TABS = [
+// Everything is visible in a left rail — nothing hidden behind a dropdown —
+// grouped by audience. On small screens the rail collapses into a drawer.
+const PRIMARY = [
+  { href: "/", label: "Home" },
   { href: "/database", label: "Database" },
 ];
-const MORE_GROUPS = [
+const GROUPS = [
   {
     label: "Market intelligence",
     items: [
-      { href: "/community", label: "Community voice", desc: "What people say, evidence-checked" },
-      { href: "/intelligence", label: "Intelligence dashboard", desc: "Trends, gaps & what to verify next" },
-      { href: "/compare", label: "Compare markets", desc: "Coverage & where markets diverge" },
-      { href: "/opportunities", label: "Opportunities", desc: "Unmet needs & market gaps" },
-      { href: "/competitors", label: "Competitors", desc: "The landscape, fact-checked" },
+      { href: "/community", label: "Community voice" },
+      { href: "/intelligence", label: "Intelligence" },
+      { href: "/compare", label: "Compare markets" },
+      { href: "/opportunities", label: "Opportunities" },
+      { href: "/competitors", label: "Competitors" },
     ],
   },
   {
     label: "Guidance",
     items: [
-      { href: "/journey", label: "Journey map", desc: "The whole journey, interactive" },
-      { href: "/week", label: "Week by week", desc: "Guidance for your current stage" },
-      { href: "/warning-signs", label: "Warning signs", desc: "Verified red-flags by stage" },
+      { href: "/journey", label: "Journey map" },
+      { href: "/week", label: "Week by week" },
+      { href: "/warning-signs", label: "Warning signs" },
+      { href: "/glossary", label: "Glossary" },
     ],
   },
 ];
-const MORE = MORE_GROUPS.flatMap((g) => g.items);
 
 export default function Nav() {
   const path = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false); // mobile
+  const [menuOpen, setMenuOpen] = useState(false); // mobile drawer
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [pending, setPending] = useState(0); // review-queue count (team tool)
+  const [pending, setPending] = useState(0);
 
-  // Close menus whenever the route changes.
-  useEffect(() => { setMoreOpen(false); setMenuOpen(false); }, [path]);
+  useEffect(() => { setMenuOpen(false); }, [path]);
 
-  // The site is public; this only picks Log in vs Sign out.
   useEffect(() => {
     let live = true;
     fetch("/api/auth/me").then((r) => r.json()).then((d) => { if (live) setAuthed(!!d.authed); }).catch(() => {});
     return () => { live = false; };
   }, [path]);
 
-  // Pending-review count for signed-in team members (drives the Console badge).
   useEffect(() => {
     if (!authed) { setPending(0); return; }
     let live = true;
@@ -56,9 +53,7 @@ export default function Nav() {
     return () => { live = false; };
   }, [authed, path]);
 
-  const moreActive = MORE.some((m) => path.startsWith(m.href));
-
-  function tabActive(href: string) {
+  function active(href: string) {
     if (href === "/") return path === "/";
     return path.startsWith(href) || (href === "/database" && path.startsWith("/review"));
   }
@@ -68,140 +63,84 @@ export default function Nav() {
     window.location.href = "/";
   }
 
-  return (
-    <header className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-        <Link href="/" className="flex items-center gap-2.5 min-w-0">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-plum-600 text-white font-serif text-lg">V</span>
-          <div className="hidden sm:block leading-tight min-w-0">
-            <div className="text-sm font-semibold tracking-tight truncate">Verified Knowledge Base</div>
-            <div className="text-[11px] text-muted -mt-0.5 truncate">Pregnancy &amp; Postpartum · 4 markets</div>
-          </div>
-        </Link>
+  const linkCls = (href: string) =>
+    `block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      active(href) ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
+    }`;
 
-        <nav className="flex items-center gap-0.5 sm:gap-1">
-          {/* Desktop: inline tabs + More dropdown */}
-          <div className="hidden sm:flex items-center gap-1">
-            {TABS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  tabActive(l.href) ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
-                }`}
-              >
-                {l.label}
-              </Link>
-            ))}
-            <div className="relative">
-              <button
-                onClick={() => setMoreOpen((v) => !v)}
-                aria-expanded={moreOpen}
-                className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  moreActive || moreOpen ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
-                }`}
-              >
-                More
-                <span className={`text-[10px] transition-transform ${moreOpen ? "rotate-180" : ""}`}>▾</span>
-              </button>
-              {moreOpen && (
-                <>
-                  <button aria-hidden tabIndex={-1} onClick={() => setMoreOpen(false)} className="fixed inset-0 z-10 cursor-default" />
-                  <div className="absolute right-0 mt-2 z-20 w-72 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-                    {MORE_GROUPS.map((g) => (
-                      <div key={g.label} className="border-b border-line last:border-0">
-                        <div className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted">{g.label}</div>
-                        {g.items.map((m) => {
-                          const active = path.startsWith(m.href);
-                          return (
-                            <Link key={m.href} href={m.href} className={`block px-4 py-2.5 transition-colors ${active ? "bg-plum-50" : "hover:bg-line/40"}`}>
-                              <span className="leading-tight">
-                                <span className={`block text-sm font-medium ${active ? "text-plum-700" : "text-ink"}`}>{m.label}</span>
-                                <span className="block text-[11px] text-muted">{m.desc}</span>
-                              </span>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+  // The rail contents, reused by the fixed desktop sidebar and the mobile drawer.
+  const RailBody = (
+    <>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        <div className="space-y-0.5">
+          {PRIMARY.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.label}</Link>)}
+        </div>
+        {GROUPS.map((g) => (
+          <div key={g.label} className="space-y-0.5">
+            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{g.label}</div>
+            {g.items.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.label}</Link>)}
           </div>
-
-          {/* Mobile: a single Menu button with everything */}
-          <div className="sm:hidden relative">
-            <button
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              aria-label="Menu"
-              className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-sm font-medium text-ink hover:bg-line/50 transition-colors"
-            >
-              Menu
-              <span className={`text-[10px] transition-transform ${menuOpen ? "rotate-180" : ""}`}>▾</span>
-            </button>
-            {menuOpen && (
-              <>
-                <button aria-hidden tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-10 cursor-default" />
-                <div className="absolute right-0 mt-2 z-20 w-60 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-                  {[...TABS, ...MORE, ...(authed ? [{ href: "/console", label: "Ingest console" }, { href: "/library", label: "My Library" }] : [])].map((m) => {
-                    const active = m.href === "/" ? path === "/" : path.startsWith(m.href);
-                    return (
-                      <Link key={m.href} href={m.href} className={`block px-4 py-2.5 text-sm font-medium transition-colors ${active ? "bg-plum-50 text-plum-700" : "text-ink hover:bg-line/40"}`}>
-                        {m.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-
-          <span className="mx-0.5 sm:mx-1 h-5 w-px bg-line" />
-          <LanguageSwitcher />
-          {authed ? (
-            <>
-              <Link
-                href="/console"
-                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
-                  path.startsWith("/console") ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
-                }`}
-                title="Ingest console — add verified knowledge"
-              >
-                Console
-                {pending > 0 && (
-                  <span className="grid min-w-[16px] place-items-center rounded-full bg-plum-600 px-1 text-[10px] font-semibold leading-4 text-white">{pending}</span>
-                )}
-              </Link>
-              <Link
-                href="/library"
-                className={`hidden sm:inline-flex px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
-                  path.startsWith("/library") ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
-                }`}
-                title="My library"
-              >
-                Library
-              </Link>
-              <button
-                onClick={logout}
-                className="px-2 py-2 rounded-lg text-xs font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors"
-                title="Sign out"
-              >
-                Sign out
-              </button>
-            </>
-          ) : (
-            <Link
-              href="/login"
-              className="shrink-0 rounded-lg bg-plum-600 px-3 py-2 text-xs font-medium text-white hover:bg-plum-700 transition-colors"
-            >
-              <span className="hidden sm:inline">Log in / Sign up</span>
-              <span className="sm:hidden">Log in</span>
+        ))}
+        {authed && (
+          <div className="space-y-0.5">
+            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">Team</div>
+            <Link href="/console" className={`${linkCls("/console")} flex items-center justify-between`}>
+              <span>Console</span>
+              {pending > 0 && <span className="grid min-w-[18px] place-items-center rounded-full bg-plum-600 px-1 text-[10px] font-semibold leading-4 text-white">{pending}</span>}
             </Link>
-          )}
-        </nav>
+            <Link href="/library" className={linkCls("/library")}>My Library</Link>
+          </div>
+        )}
+      </nav>
+
+      <div className="border-t border-line px-3 py-3 space-y-2">
+        <LanguageSwitcher />
+        {authed ? (
+          <button onClick={logout} className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-muted hover:text-ink hover:bg-line/50 transition-colors">Sign out</button>
+        ) : (
+          <Link href="/login" className="block rounded-lg bg-plum-600 px-3 py-2 text-center text-sm font-medium text-white hover:bg-plum-700 transition-colors">Log in / Sign up</Link>
+        )}
       </div>
-    </header>
+    </>
+  );
+
+  const Brand = (
+    <Link href="/" className="flex items-center gap-2.5">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-plum-600 text-white font-serif text-lg">V</span>
+      <div className="leading-tight">
+        <div className="text-sm font-semibold tracking-tight">Verified Knowledge Base</div>
+        <div className="text-[11px] text-muted -mt-0.5">Pregnancy &amp; Postpartum</div>
+      </div>
+    </Link>
+  );
+
+  return (
+    <>
+      {/* Desktop: fixed left rail */}
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-56 flex-col border-r border-line bg-canvas/95 backdrop-blur">
+        <div className="border-b border-line px-4 py-4">{Brand}</div>
+        {RailBody}
+      </aside>
+
+      {/* Mobile: sticky top bar + drawer */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur">
+        {Brand}
+        <button onClick={() => setMenuOpen(true)} aria-label="Menu" className="rounded-lg p-2 text-ink hover:bg-line/50">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </header>
+      {menuOpen && (
+        <div className="lg:hidden fixed inset-0 z-40">
+          <button aria-hidden onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-ink/40 backdrop-blur-sm" />
+          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-canvas shadow-card">
+            <div className="flex items-center justify-between border-b border-line px-4 py-4">
+              {Brand}
+              <button onClick={() => setMenuOpen(false)} aria-label="Close" className="rounded-lg p-1.5 text-muted hover:bg-line/50">✕</button>
+            </div>
+            {RailBody}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

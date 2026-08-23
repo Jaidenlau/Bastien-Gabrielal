@@ -31,8 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <a href="#main-content" className="skip-link">Skip to content</a>
-        <div id="main-content">{children}</div>
-        <SiteFooter />
+        {/* Room for the fixed left rail on large screens (Nav renders it). */}
+        <div className="lg:pl-56">
+          <div id="main-content">{children}</div>
+          <SiteFooter />
+        </div>
         <ChatWidget />
         <PWARegister />
         <Welcome />
