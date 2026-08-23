@@ -710,20 +710,22 @@ export interface CommunityIntelligence {
   loudest: IntelSignal[];
   gaps: IntelSignal[];      // unverified, ranked by loudness = the verify-next queue
   platforms: { name: string; count: number }[];
+  sentiments: { name: string; count: number }[];
+  recentRuns: { source_kind: string | null; source_note: string | null; raw_count: number; theme_count: number; finished_at: string | null }[];
   lastRun: { source_kind: string | null; source_note: string | null; raw_count: number; theme_count: number; finished_at: string | null } | null;
 }
 
 const EMPTY_INTEL: CommunityIntelligence = {
   totals: { total: 0, checked: 0, flagged: 0, pending: 0, ingested: 0, curated: 0, platforms: 0, posts: 0 },
   verdicts: { supported: 0, mixed: 0, contradicted: 0, unverified: 0 },
-  byMarket: [], byTopic: [], matrix: {}, loudest: [], gaps: [], platforms: [], lastRun: null,
+  byMarket: [], byTopic: [], matrix: {}, loudest: [], gaps: [], platforms: [], sentiments: [], recentRuns: [], lastRun: null,
 };
 
 export async function getCommunityIntelligence(): Promise<CommunityIntelligence> {
   try {
     const pub = "review_status = 'published'";
     const [
-      totals, verdicts, byMarket, byTopic, matrix, loudest, gaps, platforms, lastRun,
+      totals, verdicts, byMarket, byTopic, matrix, loudest, gaps, platforms, lastRun, sentiments, recentRuns,
     ] = await Promise.all([
       q<any>(`select
           count(*) filter (where ${pub}) as total,
@@ -755,6 +757,10 @@ export async function getCommunityIntelligence(): Promise<CommunityIntelligence>
               where ${pub} group by 1 order by 2 desc limit 12`),
       q<any>(`select source_kind, source_note, raw_count, theme_count, finished_at
               from community_ingest_runs where finished_at is not null order by started_at desc limit 1`),
+      q<any>(`select sentiment as name, count(*) as count from community_signals
+              where ${pub} and sentiment is not null and sentiment <> '' group by 1 order by 2 desc limit 8`),
+      q<any>(`select source_kind, source_note, raw_count, theme_count, finished_at::text as finished_at
+              from community_ingest_runs where finished_at is not null order by started_at desc limit 5`),
     ]);
 
     const t = totals[0] || {};
@@ -776,6 +782,8 @@ export async function getCommunityIntelligence(): Promise<CommunityIntelligence>
       loudest: loudest.map((r) => ({ ...r, observed_count: r.observed_count == null ? null : Number(r.observed_count) })),
       gaps: gaps.map((r) => ({ ...r, observed_count: r.observed_count == null ? null : Number(r.observed_count) })),
       platforms: platforms.map((r: any) => ({ name: r.name, count: Number(r.count) })),
+      sentiments: sentiments.map((r: any) => ({ name: r.name, count: Number(r.count) })),
+      recentRuns: recentRuns.map((r: any) => ({ source_kind: r.source_kind, source_note: r.source_note, raw_count: Number(r.raw_count), theme_count: Number(r.theme_count), finished_at: r.finished_at })),
       lastRun: lastRun[0] || null,
     };
   } catch {

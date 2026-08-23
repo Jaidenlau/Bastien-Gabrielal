@@ -1,5 +1,6 @@
 import { q } from "./db";
 import type { Claim, Market } from "./types";
+import { stageLabel } from "./types";
 
 const DISCLAIMER =
   "This is evidence-strength curation, not medical advice. Always verify with a qualified clinician.";
@@ -226,11 +227,13 @@ export interface ChatResult {
   grounded: boolean;
 }
 
-export async function answer(query: string, markets: Market[], image?: InputImage | null): Promise<ChatResult> {
+export async function answer(query: string, markets: Market[], image?: InputImage | null, opts?: { stage?: string }): Promise<ChatResult> {
   // When only an image is sent, retrieval has no words to work with, so fall back
   // to the strongest-evidence entries; the model reads the image and connects it
-  // to whatever verified material is relevant.
-  const retrievalQuery = query.trim() || "pregnancy postpartum nutrition recovery";
+  // to whatever verified material is relevant. A stated stage biases retrieval
+  // toward stage-relevant claims.
+  const stageWords = opts?.stage ? " " + stageLabel(opts.stage) : "";
+  const retrievalQuery = (query.trim() || "pregnancy postpartum nutrition recovery") + stageWords;
   const retrieved = await retrieve(retrievalQuery, markets);
 
   if (!retrieved.length) {
@@ -259,6 +262,9 @@ export async function answer(query: string, markets: Market[], image?: InputImag
     "Cite passages as [n]. When markets differ, present each market's guidance separately and " +
     "state the evidence level (strong evidence / traditional practice / anecdotal). Never give " +
     "medical advice — describe what the evidence says. Be concise.";
+  if (opts?.stage) {
+    system += ` The person says they are currently at this stage: ${stageLabel(opts.stage)}. When guidance differs by stage, prioritise what is relevant to that stage, but still answer the question asked.`;
+  }
   if (image) {
     system +=
       " The user has attached an image for context — typically a product label, ingredient list, " +

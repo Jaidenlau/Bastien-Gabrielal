@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
     sessionId?: string | null;
     image?: string | null;
     mode?: string;
+    stage?: string | null;
   };
 
   const img = typeof image === "string" && image.length <= MAX_IMAGE_CHARS ? parseDataUrl(image) : null;
@@ -28,10 +29,15 @@ export async function POST(req: NextRequest) {
   const mkts = Array.isArray(markets) ? markets : [];
   // "community" mode answers from the forums-&-social layer (still evidence-checked);
   // it has no image path, so an image implies the verified path regardless.
+  const VALID_STAGES = new Set([
+    "preconception", "pregnancy_t1", "pregnancy_t2", "pregnancy_t3",
+    "postpartum_early", "postpartum_months_1_3", "postpartum_months_4_12",
+  ]);
+  const stage = typeof (body as any).stage === "string" && VALID_STAGES.has((body as any).stage) ? (body as any).stage : undefined;
   const result =
     (body as any).mode === "community" && !img
       ? await answerCommunity(q, mkts)
-      : await answer(q, mkts, img);
+      : await answer(q, mkts, img, { stage });
 
   // Persist the turn for logged-in users so their history survives.
   let savedSessionId: string | null = null;

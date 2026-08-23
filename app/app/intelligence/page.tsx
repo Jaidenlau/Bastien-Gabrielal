@@ -195,6 +195,37 @@ export default async function IntelligencePage() {
           </section>
         )}
 
+        {/* Mood + recent ingests */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          {d.sentiments.length > 0 && (
+            <section className="card p-5">
+              <h2 className="text-base font-semibold tracking-tight mb-3">The mood of the conversation</h2>
+              <div className="flex flex-wrap gap-2">
+                {d.sentiments.map((s) => (
+                  <span key={s.name} className="inline-flex items-center gap-1.5 rounded-full bg-plum-50 px-2.5 py-1 text-[12px] text-plum-700">
+                    {s.name} <span className="text-plum-700/60 tabular-nums">{s.count}</span>
+                  </span>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] text-muted">How people feel about each theme — useful for tone and messaging.</p>
+            </section>
+          )}
+          {d.recentRuns.length > 0 && (
+            <section className="card p-5">
+              <h2 className="text-base font-semibold tracking-tight mb-3">Recent ingests</h2>
+              <ul className="space-y-2">
+                {d.recentRuns.map((r, i) => (
+                  <li key={i} className="flex items-center justify-between gap-3 text-[12.5px]">
+                    <span className="text-ink"><strong>{r.source_kind}</strong> <span className="text-muted">{r.source_note}</span></span>
+                    <span className="shrink-0 text-muted tabular-nums">{r.raw_count} → {r.theme_count} · {fmtDate(r.finished_at)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[11px] text-muted">Each run: posts read → themes produced. The pipeline&apos;s activity log.</p>
+            </section>
+          )}
+        </div>
+
         <p className="mt-8 border-t border-line pt-4 text-[12px] leading-relaxed text-muted">
           Built from the community-voice layer. Themes are paraphrased and de-identified; volumes are estimated from
           how many posts cluster into each theme. See <Link href="/community" className="text-plum-700 hover:underline">Community voice</Link> for

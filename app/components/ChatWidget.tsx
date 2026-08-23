@@ -25,6 +25,19 @@ function fmtDate(s: string) {
   try { return new Date(s).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch { return ""; }
 }
 
+// Optional personalization: the person's current stage, remembered on the device
+// and sent with each question so answers prioritise what's relevant to them.
+const STAGES: { code: string; label: string }[] = [
+  { code: "", label: "My stage (optional)" },
+  { code: "preconception", label: "Trying to conceive" },
+  { code: "pregnancy_t1", label: "First trimester" },
+  { code: "pregnancy_t2", label: "Second trimester" },
+  { code: "pregnancy_t3", label: "Third trimester" },
+  { code: "postpartum_early", label: "Just had my baby (0–6 wks)" },
+  { code: "postpartum_months_1_3", label: "Postpartum, months 1–3" },
+  { code: "postpartum_months_4_12", label: "Postpartum, months 4–12" },
+];
+
 // Colour a community source chip by its evidence verdict (same language as /community).
 function verdictClass(v: string): string {
   switch (v) {
@@ -81,6 +94,11 @@ export default function ChatWidget() {
   const [image, setImage] = useState<string | null>(null); // data URL of a pending attachment
   const [imgBusy, setImgBusy] = useState(false);
   const [mode, setMode] = useState<Mode>("verified"); // verified KB vs "what parents say"
+  const [stage, setStage] = useState(""); // personalization: the user's current stage
+
+  // Remember the chosen stage on the device.
+  useEffect(() => { try { setStage(localStorage.getItem("whkb_stage") || ""); } catch {} }, []);
+  function pickStage(s: string) { setStage(s); try { s ? localStorage.setItem("whkb_stage", s) : localStorage.removeItem("whkb_stage"); } catch {} }
   const fileRef = useRef<HTMLInputElement | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
   const sendRef = useRef<(t: string) => void>(() => {});
@@ -140,7 +158,7 @@ export default function ChatWidget() {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: text, markets, sessionId, image: img, mode: turnMode }),
+        body: JSON.stringify({ query: text, markets, sessionId, image: img, mode: turnMode, stage: turnMode === "verified" ? stage : undefined }),
       });
       const data = await r.json();
       setMessages((m) => [...m, { role: "assistant", text: data.answer, sources: data.sources, mode: turnMode }]);
@@ -323,6 +341,16 @@ export default function ChatWidget() {
                     {m.flag} {m.code}
                   </button>
                 ))}
+                {mode === "verified" && (
+                  <select
+                    value={stage}
+                    onChange={(e) => pickStage(e.target.value)}
+                    title="Personalise answers to your stage"
+                    className={`ml-auto rounded-full border px-2 py-0.5 text-[11px] outline-none ${stage ? "border-plum-400 bg-plum-50 text-plum-700" : "border-line bg-canvas text-muted"}`}
+                  >
+                    {STAGES.map((s) => <option key={s.code} value={s.code}>{s.label}</option>)}
+                  </select>
+                )}
               </div>
               {(image || imgBusy) && (
                 <div className="mb-2 flex items-center gap-2 rounded-xl border border-line bg-canvas px-2 py-1.5">
