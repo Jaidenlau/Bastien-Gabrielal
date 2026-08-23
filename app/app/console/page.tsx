@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
 import ConsoleClient from "@/components/ConsoleClient";
+import ConsoleTabs from "@/components/ConsoleTabs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ingest console" };
@@ -27,7 +28,10 @@ export default function ConsolePage() {
         </p>
 
         {allowed ? (
-          <div className="mt-6"><ConsoleClient /></div>
+          <>
+            <ConsoleTabs />
+            <div className="mt-6"><ConsoleClient /></div>
+          </>
         ) : (
           <div className="mt-6 card p-8 max-w-md">
             <h2 className="text-base font-semibold">Log in to continue</h2>

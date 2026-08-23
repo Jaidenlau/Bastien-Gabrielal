@@ -783,6 +783,106 @@ export async function getCommunityIntelligence(): Promise<CommunityIntelligence>
   }
 }
 
+// --- Source registry (editorial policy: which publishers we trust) ----------
+export interface RegistrySource {
+  id: string;
+  publisher: string;
+  title: string | null;
+  url: string | null;
+  source_type: string;
+  markets: string[];
+  credibility_tier: number | null;
+  enabled: boolean;
+  retrieved_date: string | null;
+  claim_count: number;
+}
+export async function getSourceRegistry(): Promise<RegistrySource[]> {
+  try {
+    return await q<RegistrySource>(
+      `select s.id, s.publisher, s.title, s.url, s.source_type::text as source_type, s.markets::text[] as markets,
+              s.credibility_tier, s.enabled, s.retrieved_date::text as retrieved_date,
+              count(cs.claim_id)::int as claim_count
+       from sources s
+       left join claim_sources cs on cs.source_id = s.id
+       group by s.id
+       order by s.enabled desc,
+                coalesce(s.credibility_tier, 5),
+                count(cs.claim_id) desc,
+                s.publisher`
+    );
+  } catch {
+    return [];
+  }
+}
+export interface RegistryStats { total: number; enabled: number; tier1: number; markets: number; claims: number }
+export async function getRegistryStats(): Promise<RegistryStats> {
+  try {
+    const [r] = await q<any>(
+      `select count(*) as total,
+              count(*) filter (where enabled) as enabled,
+              count(*) filter (where credibility_tier = 1) as tier1,
+              (select count(distinct m) from sources, unnest(markets) as m) as markets,
+              (select count(*) from claim_sources) as claims
+       from sources`
+    );
+    return { total: Number(r?.total || 0), enabled: Number(r?.enabled || 0), tier1: Number(r?.tier1 || 0), markets: Number(r?.markets || 0), claims: Number(r?.claims || 0) };
+  } catch {
+    return { total: 0, enabled: 0, tier1: 0, markets: 0, claims: 0 };
+  }
+}
+
+// --- Review queue (things needing a human eye) ------------------------------
+export interface ReviewItem {
+  kind: "community" | "claim";
+  id: string;
+  title: string;        // the belief, or the claim statement
+  detail: string | null; // summary / evidence note, or the source quote
+  market: string | null;
+  topic: string | null;
+  extra: string | null;  // verdict + platforms, or source publisher
+}
+export async function getReviewQueue(): Promise<ReviewItem[]> {
+  const items: ReviewItem[] = [];
+  try {
+    const comm = await q<any>(
+      `select id, belief, coalesce(evidence_note, summary) as detail, market::text as market,
+              topic_domain::text as topic, verdict, platforms, observed_count
+       from community_signals where review_status = 'pending'
+       order by observed_count desc nulls last, created_at desc limit 100`
+    );
+    for (const r of comm) items.push({
+      kind: "community", id: r.id, title: r.belief, detail: r.detail, market: r.market, topic: r.topic,
+      extra: `${r.verdict}${r.platforms?.length ? " · " + r.platforms.slice(0, 3).join(", ") : ""}`,
+    });
+  } catch { /* table may predate the layer */ }
+  try {
+    const drafts = await q<any>(
+      `select c.id, c.statement, c.market::text as market, c.topic_domain::text as topic,
+              c.evidence_level::text as evidence_level,
+              (select s.publisher from claim_sources cs join sources s on s.id = cs.source_id where cs.claim_id = c.id limit 1) as publisher,
+              (select cs.excerpt from claim_sources cs where cs.claim_id = c.id limit 1) as excerpt
+       from claims c where c.status in ('draft','in_review')
+       order by c.created_at desc limit 100`
+    );
+    for (const r of drafts) items.push({
+      kind: "claim", id: r.id, title: r.statement, detail: r.excerpt, market: r.market, topic: r.topic,
+      extra: `${r.evidence_level || "unrated"}${r.publisher ? " · " + r.publisher : ""}`,
+    });
+  } catch { /* ignore */ }
+  return items;
+}
+export async function getPendingCount(): Promise<number> {
+  try {
+    const [r] = await q<{ n: string }>(
+      `select (select count(*) from community_signals where review_status='pending')
+            + (select count(*) from claims where status in ('draft','in_review')) as n`
+    );
+    return Number(r?.n || 0);
+  } catch {
+    return 0;
+  }
+}
+
 // Full provenance for one claim: the claim, all its sources with quotes, and
 // related claims (conflicting, or peers on the same topic/stage in other markets).
 export interface ClaimDetail {

@@ -36,6 +36,7 @@ export default function Nav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false); // mobile
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [pending, setPending] = useState(0); // review-queue count (team tool)
 
   // Close menus whenever the route changes.
   useEffect(() => { setMoreOpen(false); setMenuOpen(false); }, [path]);
@@ -46,6 +47,14 @@ export default function Nav() {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => { if (live) setAuthed(!!d.authed); }).catch(() => {});
     return () => { live = false; };
   }, [path]);
+
+  // Pending-review count for signed-in team members (drives the Console badge).
+  useEffect(() => {
+    if (!authed) { setPending(0); return; }
+    let live = true;
+    fetch("/api/console/review").then((r) => r.json()).then((d) => { if (live) setPending(Number(d.count) || 0); }).catch(() => {});
+    return () => { live = false; };
+  }, [authed, path]);
 
   const moreActive = MORE.some((m) => path.startsWith(m.href));
 
@@ -155,12 +164,15 @@ export default function Nav() {
             <>
               <Link
                 href="/console"
-                className={`hidden sm:inline-flex px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
                   path.startsWith("/console") ? "bg-plum-50 text-plum-700" : "text-muted hover:text-ink hover:bg-line/50"
                 }`}
                 title="Ingest console — add verified knowledge"
               >
                 Console
+                {pending > 0 && (
+                  <span className="grid min-w-[16px] place-items-center rounded-full bg-plum-600 px-1 text-[10px] font-semibold leading-4 text-white">{pending}</span>
+                )}
               </Link>
               <Link
                 href="/library"
