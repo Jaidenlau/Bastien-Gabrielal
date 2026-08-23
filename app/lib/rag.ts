@@ -66,7 +66,7 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
                 1 - (e.embedding <=> $1::vector) as score
          from embeddings e
          join claims c on c.id = e.entity_id
-         where e.entity_type = 'claim' and c.status = 'published'
+         where e.entity_type = 'claim' and c.status = 'published' and not coalesce(c.needs_review, false)
            and ($2::market[] is null or c.market = any($2::market[]))
          order by e.embedding <=> $1::vector
          limit $3`,
@@ -92,7 +92,7 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
               ts_rank(c.search_tsv, tq.query) as score,
               (c.search_tsv @@ tq.query) as text_hit
        from claims c, tq
-       where c.status = 'published'
+       where c.status = 'published' and not coalesce(c.needs_review, false)
          and ($2::market[] is null or c.market = any($2::market[]))
          and (
            c.search_tsv @@ tq.query
@@ -116,7 +116,7 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
       `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
               c.evidence_level, c.confidence_note, c.status
        from claims c
-       where c.status = 'published'
+       where c.status = 'published' and not coalesce(c.needs_review, false)
          and ($1::market[] is null or c.market = any($1::market[]))
        order by array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text)
        limit $2`,

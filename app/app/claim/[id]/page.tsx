@@ -5,7 +5,7 @@ import MarketTag from "@/components/MarketTag";
 import EvidenceBadge from "@/components/EvidenceBadge";
 import SaveButton from "@/components/SaveButton";
 import ClaimNote from "@/components/ClaimNote";
-import { getClaimDetail, isSaved, getNote } from "@/lib/data";
+import { getClaimDetail, isSaved, getNote, getClaimVersions } from "@/lib/data";
 import { readSession, SESSION_COOKIE } from "@/lib/auth";
 import { stageLabel, topicLabel, marketLabel, EvidenceLevel } from "@/lib/types";
 import { notFound } from "next/navigation";
@@ -27,6 +27,7 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
   const { claim, related } = detail;
   const conf = typeof claim.entailment_confidence === "number" ? Math.round(claim.entailment_confidence * 100) : null;
   const supporting = (claim.sources || []).filter((s) => s.relation === "supports" || !s.relation);
+  const versions = await getClaimVersions(params.id);
 
   const email = readSession(cookies().get(SESSION_COOKIE)?.value);
   const [saved, note] = email
@@ -129,6 +130,36 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
                     </Link>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* History — the audit trail */}
+            {versions.length > 0 && (
+              <div className="mt-8">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted mb-3">
+                  History ({versions.length})
+                </h2>
+                <ol className="relative space-y-3 border-l border-line pl-4">
+                  {versions.map((v) => (
+                    <li key={v.version} className="relative">
+                      <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-plum-500" />
+                      <div className="rounded-xl border border-line bg-surface p-3">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+                          <span className="font-semibold">v{v.version}</span>
+                          <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${v.change_kind === "created" ? "bg-strong-bg text-strong-fg" : "bg-trad-bg text-trad-fg"}`}>{v.change_kind}</span>
+                          <span className="text-muted">{fmt(v.changed_at)}</span>
+                          {v.reviewer && <span className="text-muted">· {v.reviewer}</span>}
+                          {typeof v.entailment_confidence === "number" && <span className="text-muted">· entailment {Math.round(v.entailment_confidence * 100)}%</span>}
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
+                          {v.status && <span>status: {v.status}</span>}
+                          {v.evidence_level && <span>· {v.evidence_level.replace(/_/g, " ")}</span>}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-2 text-[11px] text-muted">Every change to this claim is recorded — for clinicians, diligence, and a defensible audit trail.</p>
               </div>
             )}
           </div>

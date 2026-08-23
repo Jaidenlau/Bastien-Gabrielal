@@ -49,8 +49,10 @@ export default function ReviewClient({ initial }: { initial: ReviewItem[] }) {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${it.kind === "community" ? "bg-plum-50 text-plum-700" : "bg-trad-bg text-trad-fg"}`}>
-                  {it.kind === "community" ? "COMMUNITY THEME" : "DRAFT CLAIM"}
+                <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                  it.kind === "community" ? "bg-plum-50 text-plum-700" : it.kind === "flagged" ? "bg-anec-bg text-anec-fg" : "bg-trad-bg text-trad-fg"
+                }`}>
+                  {it.kind === "community" ? "COMMUNITY THEME" : it.kind === "flagged" ? "NEEDS RE-CHECK" : "DRAFT CLAIM"}
                 </span>
                 {it.market && <span className="text-[11px] text-muted">{it.market}</span>}
                 {it.topic && <span className="text-[11px] text-muted">· {it.topic.replace(/_/g, " ")}</span>}
@@ -62,11 +64,11 @@ export default function ReviewClient({ initial }: { initial: ReviewItem[] }) {
             <div className="flex shrink-0 flex-col gap-1.5">
               <button onClick={() => act(it, "approve")} disabled={busy === it.id}
                 className="rounded-lg bg-strong-bg px-3 py-1.5 text-[12px] font-semibold text-strong-fg hover:brightness-95 disabled:opacity-50">
-                {busy === it.id ? "…" : "Approve"}
+                {busy === it.id ? "…" : it.kind === "flagged" ? "Re-confirm" : "Approve"}
               </button>
               <button onClick={() => act(it, "reject")} disabled={busy === it.id}
                 className="rounded-lg border border-line px-3 py-1.5 text-[12px] font-medium text-muted hover:text-anec-fg hover:border-anec-dot/50 disabled:opacity-50">
-                Reject
+                {it.kind === "flagged" ? "Unpublish" : "Reject"}
               </button>
             </div>
           </div>

@@ -2,7 +2,7 @@ import Nav from "@/components/Nav";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
-import { getReviewQueue } from "@/lib/data";
+import { getReviewQueue, getContentHealth } from "@/lib/data";
 import ReviewClient from "@/components/ReviewClient";
 import ConsoleTabs from "@/components/ConsoleTabs";
 
@@ -25,7 +25,7 @@ export default async function ReviewPage() {
       </>
     );
   }
-  const items = await getReviewQueue();
+  const [items, health] = await Promise.all([getReviewQueue(), getContentHealth()]);
 
   return (
     <>
@@ -43,8 +43,25 @@ export default async function ReviewPage() {
 
         <ConsoleTabs />
 
+        {/* content health — the freshness picture */}
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          <HealthStat n={health.fresh} label="Fresh (checked < 12 mo)" tone="good" />
+          <HealthStat n={health.aging} label="Aging (due a re-check)" />
+          <HealthStat n={health.flagged} label="Flagged — held from chatbot" tone="warn" />
+        </div>
+
         <div className="mt-6"><ReviewClient initial={items} /></div>
       </main>
     </>
+  );
+}
+
+function HealthStat({ n, label, tone }: { n: number; label: string; tone?: "good" | "warn" }) {
+  const c = tone === "good" ? "text-strong-fg" : tone === "warn" ? "text-anec-fg" : "text-plum-700";
+  return (
+    <div className="rounded-xl border border-line bg-surface p-3.5">
+      <div className={`text-xl font-semibold tabular-nums ${c}`}>{n}</div>
+      <div className="mt-0.5 text-[11.5px] leading-snug text-muted">{label}</div>
+    </div>
   );
 }

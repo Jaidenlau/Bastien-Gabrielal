@@ -28,6 +28,17 @@ export async function POST(req: NextRequest) {
       await p.query(`update community_signals set review_status = $2 where id = $1`, [id, status]);
       return NextResponse.json({ ok: true });
     }
+    if (kind === "flagged") {
+      // A published claim flagged for re-verification by the freshness job.
+      if (action === "approve") {
+        // Re-confirmed — clear the flag and stamp the check.
+        await p.query(`update claims set needs_review=false, stale_reason=null, review_date=current_date, reviewer=$2, last_freshness_check=now() where id=$1`, [id, `Re-confirmed — ${email}`]);
+      } else {
+        // Pull it from the public base until it can be fixed.
+        await p.query(`update claims set status='in_review' where id=$1`, [id]);
+      }
+      return NextResponse.json({ ok: true });
+    }
     if (kind === "claim") {
       if (action === "approve") {
         try {

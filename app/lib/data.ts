@@ -833,7 +833,7 @@ export async function getRegistryStats(): Promise<RegistryStats> {
 
 // --- Review queue (things needing a human eye) ------------------------------
 export interface ReviewItem {
-  kind: "community" | "claim";
+  kind: "community" | "claim" | "flagged";
   id: string;
   title: string;        // the belief, or the claim statement
   detail: string | null; // summary / evidence note, or the source quote
@@ -869,17 +869,71 @@ export async function getReviewQueue(): Promise<ReviewItem[]> {
       extra: `${r.evidence_level || "unrated"}${r.publisher ? " · " + r.publisher : ""}`,
     });
   } catch { /* ignore */ }
+  try {
+    const flagged = await q<any>(
+      `select c.id, c.statement, c.market::text as market, c.topic_domain::text as topic, c.stale_reason,
+              (select cs.excerpt from claim_sources cs where cs.claim_id = c.id limit 1) as excerpt
+       from claims c where c.status='published' and c.needs_review = true
+       order by c.last_freshness_check nulls first limit 100`
+    );
+    for (const r of flagged) items.push({
+      kind: "flagged", id: r.id, title: r.statement, detail: r.excerpt, market: r.market, topic: r.topic,
+      extra: `needs re-verification${r.stale_reason ? " · " + r.stale_reason : ""}`,
+    });
+  } catch { /* pre-freshness DB */ }
   return items;
 }
 export async function getPendingCount(): Promise<number> {
   try {
     const [r] = await q<{ n: string }>(
       `select (select count(*) from community_signals where review_status='pending')
-            + (select count(*) from claims where status in ('draft','in_review')) as n`
+            + (select count(*) from claims where status in ('draft','in_review'))
+            + (select count(*) from claims where status='published' and needs_review=true) as n`
     );
     return Number(r?.n || 0);
   } catch {
     return 0;
+  }
+}
+export interface ContentHealth { total: number; fresh: number; aging: number; flagged: number }
+export async function getContentHealth(): Promise<ContentHealth> {
+  try {
+    const [r] = await q<any>(
+      `select count(*) filter (where status='published') as total,
+              count(*) filter (where status='published' and not needs_review
+                     and coalesce(verified_at, review_date::timestamptz, created_at) >= now() - interval '12 months') as fresh,
+              count(*) filter (where status='published' and not needs_review
+                     and coalesce(verified_at, review_date::timestamptz, created_at) < now() - interval '12 months') as aging,
+              count(*) filter (where status='published' and needs_review) as flagged
+       from claims`
+    );
+    return { total: Number(r?.total || 0), fresh: Number(r?.fresh || 0), aging: Number(r?.aging || 0), flagged: Number(r?.flagged || 0) };
+  } catch {
+    return { total: 0, fresh: 0, aging: 0, flagged: 0 };
+  }
+}
+
+// --- Per-claim version history (audit trail) --------------------------------
+export interface ClaimVersion {
+  version: number;
+  statement: string | null;
+  evidence_level: string | null;
+  status: string | null;
+  reviewer: string | null;
+  entailment_confidence: number | null;
+  change_kind: string | null;
+  changed_at: string;
+}
+export async function getClaimVersions(claimId: string): Promise<ClaimVersion[]> {
+  try {
+    return await q<ClaimVersion>(
+      `select version, statement, evidence_level, status, reviewer, entailment_confidence,
+              change_kind, changed_at::text as changed_at
+       from claim_versions where claim_id = $1 order by version desc`,
+      [claimId]
+    );
+  } catch {
+    return [];
   }
 }
 

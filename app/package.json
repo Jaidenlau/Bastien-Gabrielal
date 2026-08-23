@@ -11,7 +11,8 @@
     "embed": "node scripts/embed.mjs",
     "verify": "node scripts/verify.mjs",
     "ingest": "node scripts/ingest.mjs",
-    "ingest:community": "node scripts/ingest_community.mjs"
+    "ingest:community": "node scripts/ingest_community.mjs",
+    "freshness": "node scripts/freshness.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.27.3",
