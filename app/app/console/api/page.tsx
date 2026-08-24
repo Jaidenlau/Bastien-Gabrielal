@@ -5,6 +5,7 @@ import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
 import { listApiKeys } from "@/lib/apikeys";
 import ApiKeysClient from "@/components/ApiKeysClient";
 import ConsoleTabs from "@/components/ConsoleTabs";
+import EmbedBackfill from "@/components/EmbedBackfill";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "API & embed" };
@@ -42,6 +43,7 @@ export default async function ApiPage() {
 
         <ConsoleTabs />
 
+        <div className="mt-6"><EmbedBackfill /></div>
         <div className="mt-6"><ApiKeysClient initial={keys} /></div>
       </main>
     </>
