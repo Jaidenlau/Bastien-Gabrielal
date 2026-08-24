@@ -32,10 +32,14 @@ export default function ReviewClient({ initial }: { initial: ReviewItem[] }) {
   if (items.length === 0) {
     return (
       <div className="card p-10 text-center">
-        <p className="text-base font-semibold">Inbox zero 🎉</p>
-        <p className="mt-1 text-[13.5px] text-muted">
-          Nothing waiting for review.
-          {(done.approved || done.rejected) ? ` You just cleared ${done.approved + done.rejected} (${done.approved} approved, ${done.rejected} rejected).` : " New auto-ingested themes and drafts will appear here."}
+        <p className="text-base font-semibold">All clear 🎉</p>
+        <p className="mx-auto mt-1 max-w-md text-[13.5px] leading-relaxed text-muted">
+          {(done.approved || done.rejected)
+            ? `You just cleared ${done.approved + done.rejected} (${done.approved} approved, ${done.rejected} rejected). `
+            : ""}
+          Nothing is waiting — which means everything live has already had a human&apos;s OK. This page fills up
+          on its own when you ingest sources or forum themes at volume; the borderline ones land here for your
+          yes or no before they ever reach the public site.
         </p>
       </div>
     );

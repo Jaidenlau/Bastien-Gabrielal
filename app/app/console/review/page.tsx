@@ -32,13 +32,14 @@ export default async function ReviewPage() {
       <Nav />
       <main className="mx-auto max-w-4xl px-6 py-8">
         <div className="flex items-center gap-2 mb-1">
-          <span className="pill bg-plum-100 text-plum-700 text-[11px]">Team tool</span>
-          <span className="text-xs uppercase tracking-wide text-muted">Review queue</span>
+          <span className="pill bg-plum-100 text-plum-700 text-[11px]">Build</span>
+          <span className="text-xs uppercase tracking-wide text-muted">Approvals</span>
         </div>
-        <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">What needs your eyes</h1>
+        <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Your safety gate</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          One inbox for everything waiting on a human: auto-ingested community themes and draft claims.
-          Approve to publish, reject to hide.
+          Anything the pipeline wasn&apos;t fully sure about — auto-ingested forum themes, draft claims, or entries
+          that have gone stale — waits here for a human. Approve to publish, reject to hide. An empty page is a
+          good sign: it means everything live has your team&apos;s OK.
         </p>
 
         <ConsoleTabs />

@@ -32,7 +32,7 @@ export default async function ApiPage() {
       <Nav />
       <main className="mx-auto max-w-5xl px-6 py-8">
         <div className="flex items-center gap-2 mb-1">
-          <span className="pill bg-plum-100 text-plum-700 text-[11px]">Team tool</span>
+          <span className="pill bg-plum-100 text-plum-700 text-[11px]">Developer</span>
           <span className="text-xs uppercase tracking-wide text-muted">API &amp; embed</span>
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Let other software use the knowledge base</h1>
