@@ -3,9 +3,11 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { MARKETS, Market } from "@/lib/types";
+import AnswerText from "./AnswerText";
 
-type Mode = "verified" | "community";
-interface Msg { role: "user" | "assistant"; text: string; sources?: any[]; image?: string; mode?: Mode }
+type Mode = "verified" | "both" | "community";
+interface CommunityBlock { text: string; sources?: any[] }
+interface Msg { role: "user" | "assistant"; text: string; sources?: any[]; image?: string; mode?: Mode; community?: CommunityBlock }
 interface SessionRow { id: string; title: string | null; updated_at: string }
 
 const SUGGESTIONS: Record<Mode, string[]> = {
@@ -13,6 +15,11 @@ const SUGGESTIONS: Record<Mode, string[]> = {
     "How does postpartum recovery differ between the US and China?",
     "What are the warning signs after birth?",
     "When is folic acid recommended?",
+  ],
+  both: [
+    "Is it safe to sleep on my back in the third trimester?",
+    "What helps with morning sickness?",
+    "Do I really need to avoid all caffeine?",
   ],
   community: [
     "What do parents say about inducing labour naturally?",
@@ -46,6 +53,50 @@ function verdictClass(v: string): string {
     case "contradicted": return "bg-anec-bg text-anec-fg";
     default: return "bg-canvas border border-line text-muted";
   }
+}
+
+// [n] citation → link resolvers, so the little chips in the prose jump to the source.
+const claimCite = (sources?: any[]) => (n: number) => {
+  const s = sources?.[n - 1];
+  return s?.id ? `/claim/${s.id}` : null;
+};
+const communityCite = (sources?: any[]) => (n: number) => {
+  const s = sources?.[n - 1];
+  if (!s) return null;
+  return s.linked_claim_id ? `/claim/${s.linked_claim_id}` : "/community";
+};
+
+// The numbered source list under a verified answer.
+function ClaimSources({ sources }: { sources?: any[] }) {
+  if (!sources?.length) return null;
+  return (
+    <div className="mt-2 border-t border-line pt-2 text-[11px] text-muted space-y-1">
+      {sources.map((s: any, j: number) => (
+        <a key={j} href={`/claim/${s.id}`} className="flex gap-1.5 hover:text-plum-700">
+          <span className="shrink-0 font-semibold text-plum-400">{j + 1}</span>
+          <span><span className="text-ink">{s.market}</span> · {s.evidence_level?.replace("_", " ")} · {s.sources?.map((x: any) => x.publisher).join(", ")}</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+// The numbered source list under a community answer, each with its evidence verdict.
+function CommunitySources({ sources }: { sources?: any[] }) {
+  if (!sources?.length) return null;
+  return (
+    <div className="mt-2 border-t border-line pt-2 text-[11px] text-muted space-y-1">
+      {sources.map((s: any, j: number) => (
+        <a key={j} href={s.linked_claim_id ? `/claim/${s.linked_claim_id}` : "/community"} className="flex gap-1.5 hover:text-plum-700">
+          <span className="shrink-0 font-semibold text-plum-400">{j + 1}</span>
+          <span>
+            <span className={`mr-1 rounded px-1 py-px text-[9px] font-medium ${verdictClass(s.verdict)}`}>{s.verdict}</span>
+            <span className="text-ink">{s.market || "All"}</span> · {(s.platforms || []).slice(0, 3).join(", ")}
+          </span>
+        </a>
+      ))}
+    </div>
+  );
 }
 
 // Downscale an attached image to Anthropic's optimal max dimension and re-encode
@@ -161,7 +212,10 @@ export default function ChatWidget() {
         body: JSON.stringify({ query: text, markets, sessionId, image: img, mode: turnMode, stage: turnMode === "verified" ? stage : undefined }),
       });
       const data = await r.json();
-      setMessages((m) => [...m, { role: "assistant", text: data.answer, sources: data.sources, mode: turnMode }]);
+      const community: CommunityBlock | undefined = data.community
+        ? { text: data.community.answer, sources: data.community.sources }
+        : undefined;
+      setMessages((m) => [...m, { role: "assistant", text: data.answer, sources: data.sources, mode: turnMode, community }]);
       if (data.sessionId) { setSessionId(data.sessionId); refreshHistory(); }
     } catch {
       setMessages((m) => [...m, { role: "assistant", text: "Something went wrong reaching the knowledge base." }]);
@@ -202,8 +256,8 @@ export default function ChatWidget() {
             <div className="flex items-center gap-2 min-w-0">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/20 font-serif">V</span>
               <div className="leading-tight min-w-0">
-                <div className="text-sm font-semibold truncate">{mode === "community" ? "What parents say" : "Ask the knowledge base"}</div>
-                <div className="text-[10px] text-white/80 truncate">{mode === "community" ? "Forum & social themes, evidence-checked" : "Answers only from verified sources"}</div>
+                <div className="text-sm font-semibold truncate">{mode === "community" ? "What parents say" : mode === "both" ? "Evidence + the conversation" : "Ask the knowledge base"}</div>
+                <div className="text-[10px] text-white/80 truncate">{mode === "community" ? "Forum & social themes, evidence-checked" : mode === "both" ? "Verified answer and what parents say, together" : "Answers only from verified sources"}</div>
               </div>
             </div>
             <div className="flex items-center gap-0.5">
@@ -256,6 +310,8 @@ export default function ChatWidget() {
                   <p className="text-sm text-muted mb-2">
                     {mode === "community"
                       ? "Ask what parents are saying — I'll show the talk and the evidence check."
+                      : mode === "both"
+                      ? "Ask anything — you'll get the verified answer and what parents say, side by side."
                       : "Ask about any stage, market or claim."}
                   </p>
                   <div className="flex flex-col gap-1.5">
@@ -283,33 +339,38 @@ export default function ChatWidget() {
                       </div>
                     ) : (
                       <div className="rounded-2xl bg-surface border border-line px-3.5 py-2.5 max-w-[92%] text-sm">
-                        {m.mode === "community" && (
-                          <div className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-plum-50 px-1.5 py-0.5 text-[10px] font-medium text-plum-700">
-                            Community voice · evidence-checked
+                        {m.mode === "both" ? (
+                          <div className="space-y-3">
+                            <section>
+                              <div className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-strong-bg px-1.5 py-0.5 text-[10px] font-semibold text-strong-fg">✓ Verified</div>
+                              <AnswerText text={m.text} cite={claimCite(m.sources)} />
+                              <ClaimSources sources={m.sources} />
+                            </section>
+                            {m.community && (
+                              <section className="border-t border-line pt-3">
+                                <div className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-plum-50 px-1.5 py-0.5 text-[10px] font-semibold text-plum-700">💬 What parents say · evidence-checked</div>
+                                <AnswerText text={m.community.text} cite={communityCite(m.community.sources)} />
+                                <CommunitySources sources={m.community.sources} />
+                              </section>
+                            )}
                           </div>
-                        )}
-                        <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
-                        {m.sources && m.sources.length > 0 && (
-                          <div className="mt-2 border-t border-line pt-2 text-[11px] text-muted space-y-1">
-                            {m.mode === "community"
-                              ? m.sources.map((s: any, j: number) => (
-                                  <a key={j} href={s.linked_claim_id ? `/claim/${s.linked_claim_id}` : "/community"} className="block hover:text-plum-700">
-                                    <span className={`mr-1 rounded px-1 py-px text-[9px] font-medium ${verdictClass(s.verdict)}`}>{s.verdict}</span>
-                                    <span className="text-ink">{s.market || "All"}</span> · {(s.platforms || []).slice(0, 3).join(", ")}
-                                  </a>
-                                ))
-                              : m.sources.map((s: any, j: number) => (
-                                  <a key={j} href={`/claim/${s.id}`} className="block hover:text-plum-700">
-                                    <span className="text-ink">{s.market}</span> · {s.evidence_level?.replace("_", " ")} · {s.sources?.map((x: any) => x.publisher).join(", ")}
-                                  </a>
-                                ))}
-                          </div>
+                        ) : m.mode === "community" ? (
+                          <>
+                            <div className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-plum-50 px-1.5 py-0.5 text-[10px] font-medium text-plum-700">Community voice · evidence-checked</div>
+                            <AnswerText text={m.text} cite={communityCite(m.sources)} />
+                            <CommunitySources sources={m.sources} />
+                          </>
+                        ) : (
+                          <>
+                            <AnswerText text={m.text} cite={claimCite(m.sources)} />
+                            <ClaimSources sources={m.sources} />
+                          </>
                         )}
                       </div>
                     )}
                   </div>
                 ))}
-                {loading && <div className="text-xs text-muted animate-pulse">{mode === "community" ? "Reading what parents say…" : "Searching the knowledge base…"}</div>}
+                {loading && <div className="text-xs text-muted animate-pulse">{mode === "community" ? "Reading what parents say…" : mode === "both" ? "Checking the evidence and the conversation…" : "Searching the knowledge base…"}</div>}
               </div>
             </div>
           )}
@@ -319,11 +380,12 @@ export default function ChatWidget() {
             <div className="border-t border-line px-3 py-2.5 bg-surface">
               {/* mode: verified KB vs "what parents say" */}
               <div className="mb-2 flex items-center gap-1 rounded-lg bg-canvas p-0.5">
-                {([["verified", "Verified answer"], ["community", "What parents say"]] as const).map(([val, label]) => (
+                {([["verified", "Verified"], ["both", "Both"], ["community", "Parents"]] as const).map(([val, label]) => (
                   <button
                     key={val}
                     onClick={() => setMode(val)}
-                    className={`flex-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                    title={val === "verified" ? "Verified answer only" : val === "both" ? "Verified answer + what parents say" : "What parents say (evidence-checked)"}
+                    className={`flex-1 rounded-md px-2 py-1 text-[11px] font-medium transition-all duration-200 ${
                       mode === val ? "bg-plum-600 text-white shadow-sm" : "text-muted hover:text-ink"
                     }`}
                   >
@@ -341,7 +403,7 @@ export default function ChatWidget() {
                     {m.flag} {m.code}
                   </button>
                 ))}
-                {mode === "verified" && (
+                {mode !== "community" && (
                   <select
                     value={stage}
                     onChange={(e) => pickStage(e.target.value)}
@@ -397,6 +459,8 @@ export default function ChatWidget() {
               <p className="mt-1.5 text-center text-[10px] text-muted">
                 {mode === "community"
                   ? "What people say on forums & social — checked against the evidence · not medical advice"
+                  : mode === "both"
+                  ? "Verified evidence and community talk, kept separate · not medical advice"
                   : "Answers only from verified sources · not medical advice"}
               </p>
             </div>

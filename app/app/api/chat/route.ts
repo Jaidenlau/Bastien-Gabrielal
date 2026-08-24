@@ -34,10 +34,19 @@ export async function POST(req: NextRequest) {
     "postpartum_early", "postpartum_months_1_3", "postpartum_months_4_12",
   ]);
   const stage = typeof (body as any).stage === "string" && VALID_STAGES.has((body as any).stage) ? (body as any).stage : undefined;
-  const result =
-    (body as any).mode === "community" && !img
-      ? await answerCommunity(q, mkts)
-      : await answer(q, mkts, img, { stage });
+  const mode = (body as any).mode;
+  // "both" answers the same question two ways at once — the verified evidence and
+  // the (separately evidence-checked) community conversation — so the user never
+  // has to switch modes. Kept as two clearly-labelled blocks, never blended.
+  let result: any;
+  if (mode === "both" && !img) {
+    const [v, c] = await Promise.all([answer(q, mkts, null, { stage }), answerCommunity(q, mkts)]);
+    result = { ...v, community: { answer: c.answer, sources: c.sources } };
+  } else if (mode === "community" && !img) {
+    result = await answerCommunity(q, mkts);
+  } else {
+    result = await answer(q, mkts, img, { stage });
+  }
 
   // Persist the turn for logged-in users so their history survives.
   let savedSessionId: string | null = null;

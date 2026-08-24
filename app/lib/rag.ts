@@ -16,11 +16,17 @@ export interface Retrieved extends Claim {
 async function embed(text: string): Promise<number[] | null> {
   const provider = (process.env.EMBEDDING_PROVIDER || "none").toLowerCase();
   if (provider !== "openai" || !process.env.OPENAI_API_KEY) return null;
-  const { default: OpenAI } = await import("openai");
-  const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-  const model = process.env.EMBEDDING_MODEL || "text-embedding-3-small";
-  const r = await client.embeddings.create({ model, input: text });
-  return r.data[0].embedding as number[];
+  // Never let an embeddings hiccup take down chat: if OpenAI errors or is
+  // unreachable, return null so retrieval falls back to keyword search.
+  try {
+    const { default: OpenAI } = await import("openai");
+    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const model = process.env.EMBEDDING_MODEL || "text-embedding-3-small";
+    const r = await client.embeddings.create({ model, input: text });
+    return r.data[0].embedding as number[];
+  } catch {
+    return null;
+  }
 }
 
 function toVectorLiteral(v: number[]): string {

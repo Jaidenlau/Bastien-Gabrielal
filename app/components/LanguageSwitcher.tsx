@@ -161,7 +161,7 @@ export default function LanguageSwitcher() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-1.5 w-56 rounded-xl border border-line bg-surface shadow-card overflow-hidden z-50">
+        <div className="absolute left-0 bottom-full mb-1.5 w-56 rounded-xl border border-line bg-surface shadow-card overflow-hidden z-[60]">
           <div className="p-2 border-b border-line">
             <input
               autoFocus
