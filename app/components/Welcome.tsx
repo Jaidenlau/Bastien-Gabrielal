@@ -65,8 +65,8 @@ export default function Welcome() {
             ))}
           </ol>
           <div className="mt-5 flex items-center gap-2">
-            <button onClick={start} className="btn-primary px-4 py-2 text-sm">Start browsing</button>
-            <button onClick={dismiss} className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:text-ink">Look around first</button>
+            <button onClick={dismiss} className="btn-primary px-4 py-2 text-sm">Start browsing</button>
+            <button onClick={start} className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:text-ink">Search database</button>
           </div>
           <p className="mt-3 text-[11px] text-muted">Evidence-strength curation, not medical advice.</p>
         </div>
