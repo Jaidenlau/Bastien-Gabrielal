@@ -38,7 +38,7 @@ export default function ClaimNote({
       setBody(d.body ?? "");
       setMsg(d.body ? "Saved" : "Cleared");
     } catch {
-      setMsg("Couldn't save — try again.");
+      setMsg("Couldn't save. Try again.");
     } finally {
       setBusy(false);
     }
@@ -52,7 +52,7 @@ export default function ClaimNote({
         onChange={(e) => setBody(e.target.value)}
         rows={3}
         maxLength={2000}
-        placeholder="Private note — only you can see this."
+        placeholder="Private note, only you can see this."
         className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-plum-400 resize-y"
       />
       <div className="mt-2 flex items-center gap-3">

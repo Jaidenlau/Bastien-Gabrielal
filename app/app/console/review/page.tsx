@@ -37,8 +37,8 @@ export default async function ReviewPage() {
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Your safety gate</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          Anything the pipeline wasn&apos;t fully sure about — auto-ingested forum themes, draft claims, or entries
-          that have gone stale — waits here for a human. Approve to publish, reject to hide. An empty page is a
+          Anything the pipeline wasn&apos;t fully sure about (auto-ingested forum themes, draft claims, or entries
+          that have gone stale) waits here for a human. Approve to publish, reject to hide. An empty page is a
           good sign: it means everything live has your team&apos;s OK.
         </p>
 
@@ -48,7 +48,7 @@ export default async function ReviewPage() {
         <div className="mt-5 grid grid-cols-3 gap-3">
           <HealthStat n={health.fresh} label="Fresh (checked < 12 mo)" tone="good" />
           <HealthStat n={health.aging} label="Aging (due a re-check)" />
-          <HealthStat n={health.flagged} label="Flagged — held from chatbot" tone="warn" />
+          <HealthStat n={health.flagged} label="Flagged: held from chatbot" tone="warn" />
         </div>
 
         <div className="mt-6"><ReviewClient initial={items} /></div>

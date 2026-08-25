@@ -43,7 +43,7 @@ export default async function IntelligencePage() {
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">What the market is saying</h1>
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-muted">
           The community-voice layer, read as market intelligence: what parents are talking about, how loud it is,
-          how it splits across the four markets, and — the money question — <strong>what we should verify next</strong>.
+          how it splits across the four markets, and (the money question) <strong>what we should verify next</strong>.
         </p>
 
         {/* provenance / last run */}
@@ -85,7 +85,7 @@ export default async function IntelligencePage() {
               })}
             </div>
             <p className="mt-4 text-[12px] text-muted border-t border-line pt-3">
-              A big “not yet verified” slice isn’t a gap in the site — it’s the pipeline surfacing demand faster than
+              A big “not yet verified” slice isn’t a gap in the site. It’s the pipeline surfacing demand faster than
               we’ve verified it. That slice is the roadmap.
             </p>
           </section>
@@ -93,12 +93,20 @@ export default async function IntelligencePage() {
           {/* Loudest */}
           <section className="card p-5">
             <h2 className="text-base font-semibold tracking-tight">Loudest right now</h2>
-            <p className="text-[13px] text-muted mt-0.5 mb-4">Themes ranked by how much they’re discussed.</p>
+            <p className="text-[13px] text-muted mt-0.5 mb-3">Themes ranked by how much they&rsquo;re discussed. Click any to open it on Community voice, with its evidence check.</p>
+            {/* what the coloured dot means */}
+            <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 border-y border-line py-2">
+              {(["supported", "mixed", "contradicted", "unverified"] as const).map((v) => (
+                <span key={v} className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+                  <span className={`h-1.5 w-1.5 rounded-full ${VERDICT[v].dot}`} />{VERDICT[v].label}
+                </span>
+              ))}
+            </div>
             <div className="space-y-2.5">
               {d.loudest.map((s) => (
-                <Link key={s.id} href={s.linked_claim_id ? `/claim/${s.linked_claim_id}` : "/community"} className="block group">
+                <Link key={s.id} href={`/community#theme-${s.id}`} title={`${VERDICT[s.verdict]?.label ?? ""}: open on Community voice`} className="block group">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className={`h-1.5 w-1.5 rounded-full ${VERDICT[s.verdict]?.dot ?? "bg-line"}`} />
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${VERDICT[s.verdict]?.dot ?? "bg-line"}`} />
                     <span className="flex-1 truncate text-[13px] group-hover:text-plum-700">{s.belief}</span>
                     <span className="shrink-0 text-[11px] tabular-nums text-muted">{fmt(s.observed_count || 0)}</span>
                   </div>
@@ -114,7 +122,7 @@ export default async function IntelligencePage() {
 
         {/* Heatmap */}
         <section className="card p-5 mt-6 overflow-x-auto">
-          <h2 className="text-base font-semibold tracking-tight">Where the conversation sits — market × topic</h2>
+          <h2 className="text-base font-semibold tracking-tight">Where the conversation sits: market × topic</h2>
           <p className="text-[13px] text-muted mt-0.5 mb-4">Darker = more themes. Shows where each market’s talk concentrates.</p>
           <table className="w-full border-collapse text-[12px]">
             <thead>
@@ -156,7 +164,7 @@ export default async function IntelligencePage() {
             <h2 className="text-lg font-semibold tracking-tight">The verify-next queue</h2>
           </div>
           <p className="text-[13px] text-muted mb-3 max-w-3xl">
-            The most-talked-about beliefs we haven’t verified yet — ranked by volume. This is the demand-driven
+            The most-talked-about beliefs we haven’t verified yet, ranked by volume. This is the demand-driven
             content roadmap: verify from the top and the knowledge base grows toward what people actually ask.
           </p>
           <div className="grid gap-2">
@@ -177,7 +185,7 @@ export default async function IntelligencePage() {
                 </span>
               </div>
             ))}
-            {d.gaps.length === 0 && <p className="text-muted text-sm">Nothing outstanding — everything tracked is evidence-checked.</p>}
+            {d.gaps.length === 0 && <p className="text-muted text-sm">Nothing outstanding. Everything tracked is evidence-checked.</p>}
           </div>
         </section>
 
@@ -207,7 +215,7 @@ export default async function IntelligencePage() {
                   </span>
                 ))}
               </div>
-              <p className="mt-3 text-[11px] text-muted">How people feel about each theme — useful for tone and messaging.</p>
+              <p className="mt-3 text-[11px] text-muted">How people feel about each theme: useful for tone and messaging.</p>
             </section>
           )}
           {d.recentRuns.length > 0 && (

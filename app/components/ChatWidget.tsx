@@ -188,7 +188,7 @@ export default function ChatWidget() {
     if (!file) return;
     if (!file.type.startsWith("image/")) return;
     if (file.size > 12 * 1024 * 1024) { // 12MB raw cap; downscale shrinks it further
-      setMessages((m) => [...m, { role: "assistant", text: "That image is too large — please attach one under 12 MB." }]);
+      setMessages((m) => [...m, { role: "assistant", text: "That image is too large. Please attach one under 12 MB." }]);
       return;
     }
     setImgBusy(true);
@@ -309,9 +309,9 @@ export default function ChatWidget() {
                 <div className="mt-2">
                   <p className="text-sm text-muted mb-2">
                     {mode === "community"
-                      ? "Ask what parents are saying — I'll show the talk and the evidence check."
+                      ? "Ask what parents are saying. I'll show the talk and the evidence check."
                       : mode === "both"
-                      ? "Ask anything — you'll get the verified answer and what parents say, side by side."
+                      ? "Ask anything. You'll get the verified answer and what parents say, side by side."
                       : "Ask about any stage, market or claim."}
                   </p>
                   <div className="flex flex-col gap-1.5">
@@ -422,7 +422,7 @@ export default function ChatWidget() {
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={image!} alt="Attachment preview" className="h-9 w-9 shrink-0 rounded-lg border border-line object-cover" />
-                      <span className="min-w-0 flex-1 truncate text-[11px] text-muted">Image attached — add a question or send as-is.</span>
+                      <span className="min-w-0 flex-1 truncate text-[11px] text-muted">Image attached. Add a question or send as-is.</span>
                       <button onClick={() => setImage(null)} aria-label="Remove image" className="shrink-0 rounded-md px-1.5 py-0.5 text-xs text-muted hover:bg-line/50 hover:text-ink">✕</button>
                     </>
                   )}
@@ -458,7 +458,7 @@ export default function ChatWidget() {
               </form>
               <p className="mt-1.5 text-center text-[10px] text-muted">
                 {mode === "community"
-                  ? "What people say on forums & social — checked against the evidence · not medical advice"
+                  ? "What people say on forums & social, checked against the evidence · not medical advice"
                   : mode === "both"
                   ? "Verified evidence and community talk, kept separate · not medical advice"
                   : "Answers only from verified sources · not medical advice"}

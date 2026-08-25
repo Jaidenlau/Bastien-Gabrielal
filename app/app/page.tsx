@@ -27,7 +27,7 @@ export default async function HomePage() {
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
             A source-checked, evidence-rated reference for pregnancy and postpartum across the US, China, the EU and
-            Australia — for market intelligence, and for guidance you can actually trust.
+            Australia: for market intelligence, and for guidance you can actually trust.
           </p>
 
           <div className="mx-auto mt-8 max-w-xl">

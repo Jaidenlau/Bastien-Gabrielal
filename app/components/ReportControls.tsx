@@ -30,7 +30,7 @@ export default function ReportControls() {
         </select>
       </label>
       <button onClick={() => window.print()} className="btn-primary px-4 py-2 text-sm">Save as PDF</button>
-      <span className="text-[12px] text-muted">Opens your browser&apos;s print dialog — choose &ldquo;Save as PDF&rdquo;.</span>
+      <span className="text-[12px] text-muted">Opens your browser&apos;s print dialog. Choose &ldquo;Save as PDF&rdquo;.</span>
     </div>
   );
 }

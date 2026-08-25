@@ -30,7 +30,7 @@ export default async function CompetitorsPage({
           <div className="relative">
             <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">The competitor landscape</p>
             <h1 className="font-serif text-3xl md:text-[2.3rem] font-semibold tracking-tight leading-[1.08] max-w-2xl">
-              Who&apos;s out there — and do their <span className="text-plum-700">claims hold up?</span>
+              Who&apos;s out there, and do their <span className="text-plum-700">claims hold up?</span>
             </h1>
             <p className="mt-3 text-muted max-w-2xl">
               {stats.total} companies across pregnancy, postpartum and adjacent categories. We check the claims

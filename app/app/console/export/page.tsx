@@ -34,7 +34,7 @@ export default function ExportPage() {
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Take the asset with you</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          Download the verified knowledge base — or a market slice — as CSV or JSON. The intangible thing, made
+          Download the verified knowledge base (or a market slice) as CSV or JSON. The intangible thing, made
           tangible.
         </p>
 

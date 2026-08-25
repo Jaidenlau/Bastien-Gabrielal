@@ -27,7 +27,7 @@ export default async function WarningSignsPage() {
           <p className="mt-3 text-[15px] leading-relaxed text-ink/85">
             For <strong>heavy bleeding</strong>, <strong>severe or sudden pain</strong>, a <strong>high fever</strong>,
             your <strong>baby moving less</strong> than usual, signs of <strong>pre-eclampsia</strong> (bad headache,
-            vision changes, sudden swelling), or any <strong>thoughts of harming yourself or your baby</strong> —
+            vision changes, sudden swelling), or any <strong>thoughts of harming yourself or your baby</strong>,
             contact your doctor or midwife, or call your local emergency number, <strong>right away</strong>. It is
             always okay to seek care.
           </p>
@@ -35,7 +35,7 @@ export default async function WarningSignsPage() {
 
         <p className="text-sm text-muted mb-6">
           Below are verified warning-sign entries from the knowledge base, by stage. This is information, not a
-          diagnosis — when in doubt, seek care. Guidance can vary by country (see the flags).
+          diagnosis. When in doubt, seek care. Guidance can vary by country (see the flags).
         </p>
 
         {claims.length === 0 ? (

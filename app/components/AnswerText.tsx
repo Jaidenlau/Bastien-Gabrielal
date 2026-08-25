@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 
-// Renders assistant text as clean prose — no raw markdown symbols on screen.
+// Renders assistant text as clean prose, no raw markdown symbols on screen.
 // Handles **bold**, *italic*, bullet lists, paragraphs, small headings, and turns
 // [n] citation markers into little clickable source chips. No external library.
 

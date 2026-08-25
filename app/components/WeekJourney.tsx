@@ -173,7 +173,7 @@ export default function WeekJourney({ claimsByStage }: { claimsByStage: Record<s
 
       <p className="mt-8 rounded-xl border border-line bg-surface px-4 py-3 text-[13px] text-muted">
         This maps your stage to the verified guidance in the knowledge base. It is not personal medical advice.
-        For anything urgent, contact your care provider. Guidance also varies by country — use the market flags and the{" "}
+        For anything urgent, contact your care provider. Guidance also varies by country. Use the market flags and the{" "}
         <Link href="/compare" className="text-plum-700 underline underline-offset-2">Compare</Link> view.
       </p>
     </div>

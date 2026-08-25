@@ -144,7 +144,7 @@ export default function ConsoleClient() {
                   <Stat n={t?.embedded ?? 0} label="Embedded" />
                 </div>
                 {(t?.published ?? 0) > 0 && (t?.embedded ?? 0) === 0 && (
-                  <p className="mt-3 text-[11px] text-muted">Published claims aren&apos;t embedded yet — set the OpenAI key in the environment and semantic search fills in automatically.</p>
+                  <p className="mt-3 text-[11px] text-muted">Published claims aren&apos;t embedded yet. Set the OpenAI key in the environment and semantic search fills in automatically.</p>
                 )}
               </div>
 

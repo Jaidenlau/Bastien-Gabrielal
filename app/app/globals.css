@@ -139,3 +139,11 @@ body {
   main { padding-top: 0 !important; }
   .report-page { max-width: 100% !important; }
 }
+
+/* When a Community theme is opened via a deep link (e.g. from Intelligence →
+   "Loudest right now"), briefly ring it so the eye lands on the right card. */
+[id^="theme-"]:target {
+  outline: 2px solid rgb(124 63 98 / 0.55);
+  outline-offset: 3px;
+  border-radius: 16px;
+}

@@ -19,7 +19,7 @@ export default function EmbedBackfill() {
     try {
       const d = await (await fetch("/api/console/embed", { method: "POST" })).json();
       if (!d.ok) setMsg(d.error || "Could not run.");
-      else setMsg(`Embedded ${d.embedded}${d.failed ? `, ${d.failed} failed` : ""}. ${d.remaining ? d.remaining + " left — click again to continue." : "All done — semantic search is on."}`);
+      else setMsg(`Embedded ${d.embedded}${d.failed ? `, ${d.failed} failed` : ""}. ${d.remaining ? d.remaining + " left. Click again to continue." : "All done. Semantic search is on."}`);
       await refresh();
     } catch { setMsg("Something went wrong."); } finally { setBusy(false); }
   }

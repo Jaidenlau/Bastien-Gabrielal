@@ -159,7 +159,7 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
                     </li>
                   ))}
                 </ol>
-                <p className="mt-2 text-[11px] text-muted">Every change to this claim is recorded — for clinicians, diligence, and a defensible audit trail.</p>
+                <p className="mt-2 text-[11px] text-muted">Every change to this claim is recorded: for clinicians, diligence, and a defensible audit trail.</p>
               </div>
             )}
           </div>
@@ -168,7 +168,7 @@ export default async function ClaimPage({ params }: { params: { id: string } }) 
           <aside className="card p-5 lg:sticky lg:top-24">
             <div className="text-xs font-semibold uppercase tracking-widest text-plum-600 mb-3">Verification verdict</div>
             <dl className="space-y-3 text-sm">
-              <Row label="Grounded" value={claim.grounded ? "Yes — verbatim" : "No"} good={!!claim.grounded} />
+              <Row label="Grounded" value={claim.grounded ? "Yes, verbatim" : "No"} good={!!claim.grounded} />
               <Row label="Entailment" value={conf !== null ? `${conf}%` : "—"} good={conf !== null && conf >= 70} />
               <Row label="Corroboration" value={`${claim.corroboration_count ?? 0} source${(claim.corroboration_count ?? 0) === 1 ? "" : "s"}`} />
               <Row label="Evidence level" value={claim.evidence_level?.replace(/_/g, " ") || "—"} />

@@ -52,7 +52,7 @@ export default async function StagePage({ params }: { params: { id: string } }) 
 
         {needs.length > 0 && (
           <>
-            <h2 className="mt-10 mb-1 text-lg font-semibold tracking-tight">What this stage needs — and who addresses it</h2>
+            <h2 className="mt-10 mb-1 text-lg font-semibold tracking-tight">What this stage needs, and who addresses it</h2>
             <p className="text-sm text-muted mb-3">Cross-linked from the needs map to the competitor landscape.</p>
             <div className="space-y-3">
               {needs.map((n) => (

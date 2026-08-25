@@ -28,7 +28,7 @@ export default async function ConsoleHub() {
         <main className="mx-auto max-w-6xl px-6 py-8">
           <div className="card p-8 max-w-md">
             <h2 className="text-base font-semibold">Log in to continue</h2>
-            <p className="mt-1.5 text-[13.5px] text-muted">The console is a team tool — it publishes to the live knowledge base, so it needs an account.</p>
+            <p className="mt-1.5 text-[13.5px] text-muted">The console is a team tool. It publishes to the live knowledge base, so it needs an account.</p>
             <Link href="/login" className="btn-primary mt-4 inline-block px-4 py-2 text-sm">Log in</Link>
           </div>
         </main>
@@ -42,7 +42,7 @@ export default async function ConsoleHub() {
     {
       href: "/console/ingest",
       title: "Ingest",
-      blurb: "Paste a source — the pipeline drafts claims, checks every quote, and publishes only what passes.",
+      blurb: "Paste a source, and the pipeline drafts claims, checks every quote, and publishes only what passes.",
       hint: "Add new knowledge",
       icon: svg("M12 5v14|M5 12h14"),
     },
@@ -57,7 +57,7 @@ export default async function ConsoleHub() {
       href: "/console/review",
       title: "Approvals",
       blurb: "Anything the pipeline wasn't fully sure about waits here for your yes or no before it goes public.",
-      hint: pending > 0 ? `${pending} waiting for you` : "All clear — nothing waiting",
+      hint: pending > 0 ? `${pending} waiting for you` : "All clear, nothing waiting",
       icon: svg("M9 11l3 3L22 4|M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"),
     },
   ];
@@ -65,14 +65,14 @@ export default async function ConsoleHub() {
     {
       href: "/console/report",
       title: "Report",
-      blurb: "A clean, printable guidance document — open it, hit print, save as PDF. Ready to hand to anyone.",
+      blurb: "A clean, printable guidance document: open it, hit print, save as PDF. Ready to hand to anyone.",
       hint: "Print / PDF",
       icon: svg("M6 9V2h12v7|M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2|M6 14h12v8H6z"),
     },
     {
       href: "/console/export",
       title: "Export",
-      blurb: "Download the whole knowledge base as a spreadsheet (CSV) or data file (JSON) — claims, sources, or community.",
+      blurb: "Download the whole knowledge base as a spreadsheet (CSV) or data file (JSON): claims, sources, or community.",
       hint: "CSV / JSON",
       icon: svg("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M7 10l5 5 5-5|M12 15V3"),
     },
@@ -125,7 +125,7 @@ export default async function ConsoleHub() {
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Your control room</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          Everything the team uses to build, check, and share the knowledge base — grouped by what it&apos;s for.
+          Everything the team uses to build, check, and share the knowledge base, grouped by what it&apos;s for.
           Pick a tool below, or jump straight in.
         </p>
 

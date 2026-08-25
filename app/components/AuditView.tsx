@@ -8,7 +8,7 @@ import MarketTag from "./MarketTag";
 
 const REASON_META: Record<string, { label: string; blurb: string }> = {
   failed_entailment: { label: "Failed entailment", blurb: "Quote was grounded, but the adversarial verifier scored the claim below 0.70." },
-  ungrounded_quote: { label: "Ungrounded quote", blurb: "The drafted quote was not found verbatim in the source — likely paraphrased or invented." },
+  ungrounded_quote: { label: "Ungrounded quote", blurb: "The drafted quote was not found verbatim in the source, likely paraphrased or invented." },
   duplicate: { label: "Duplicate", blurb: "The same fact is already published in the base." },
   unretrievable_source: { label: "Unretrievable source", blurb: "The source page couldn't be fetched (paywall, 404, robots, timeout)." },
 };
@@ -49,7 +49,7 @@ export default function AuditView({ claims, rejected = [] }: { claims: Claim[]; 
           <p className="mt-2 text-muted max-w-2xl text-sm">
             Accuracy is enforced by an automated pipeline, not a person. A claim is published only when every
             supporting quote is verbatim-grounded in its source and an adversarial verifier confirms it. This is
-            the audit trail — inspect it, or re-run the pipeline.
+            the audit trail: inspect it, or re-run the pipeline.
           </p>
         </div>
       </section>
@@ -63,26 +63,26 @@ export default function AuditView({ claims, rejected = [] }: { claims: Claim[]; 
 
       {note && <div className="mb-4 rounded-lg border border-line bg-plum-50 px-4 py-2.5 text-sm text-plum-700">{note}</div>}
 
-      <Section title="Published — passed all gates" hint="Grounded + entailment ≥ 0.7. Visible to users.">
+      <Section title="Published: passed all gates" hint="Grounded + entailment ≥ 0.7. Visible to users.">
         {published.map((c) => <AuditRow key={c.id} claim={c} busy={busy} onReverify={reverify} />)}
         {published.length === 0 && <p className="text-sm text-muted">None.</p>}
       </Section>
 
-      <Section title="Held for review — failed a gate, hidden from users" hint="Not grounded, or below the entailment threshold. Re-verify to retry.">
+      <Section title="Held for review: failed a gate, hidden from users" hint="Not grounded, or below the entailment threshold. Re-verify to retry.">
         {drafts.map((c) => <AuditRow key={c.id} claim={c} busy={busy} onReverify={reverify} />)}
         {drafts.length === 0 && <p className="text-sm text-muted">None.</p>}
       </Section>
 
       {/* The trash bin — everything the pipeline denied, and why. */}
       <section className="mb-8">
-        <h2 className="text-base font-semibold tracking-tight">Rejected — the trash bin</h2>
+        <h2 className="text-base font-semibold tracking-tight">Rejected: the trash bin</h2>
         <p className="text-xs text-muted mb-3 max-w-2xl">
           Candidates the pipeline denied before they could ever reach the base. This is the discipline that keeps
-          the {published.length} published entries clean — for every claim that gets in, others are turned away.
+          the {published.length} published entries clean. For every claim that gets in, others are turned away.
           The count grows on each ingestion run.
         </p>
         {rejected.length === 0 ? (
-          <p className="text-sm text-muted">Nothing rejected yet — run the ingestion pipeline to populate this.</p>
+          <p className="text-sm text-muted">Nothing rejected yet. Run the ingestion pipeline to populate this.</p>
         ) : (
           <div className="space-y-6">
             {REASON_ORDER.filter((r) => rejected.some((x) => x.reason === r)).map((reason) => {
@@ -168,7 +168,7 @@ function AuditRow({ claim, busy, onReverify }: { claim: Claim; busy: string | nu
                 {s.grounded ? "✓" : "✕"}
               </span>
               {s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="text-plum-700 hover:underline">{s.publisher} ↗</a> : s.publisher}
-              {s.excerpt && <span className="text-muted italic"> — “{s.excerpt.slice(0, 90)}{s.excerpt.length > 90 ? "…" : ""}”</span>}
+              {s.excerpt && <span className="text-muted italic">: “{s.excerpt.slice(0, 90)}{s.excerpt.length > 90 ? "…" : ""}”</span>}
             </div>
           ))}
         </div>

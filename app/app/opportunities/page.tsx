@@ -89,7 +89,7 @@ export default async function OpportunitiesPage({
             </h1>
             <p className="mt-3 text-muted max-w-2xl">
               {lens === "opportunity"
-                ? "Every stage's unmet needs, how big the gap is, and the whitespace nobody is addressing well — the map of where to build."
+                ? "Every stage's unmet needs, how big the gap is, and the whitespace nobody is addressing well. The map of where to build."
                 : "For each stage and market: what women need, what products and support exist today, and where they fall short."}
             </p>
           </div>
@@ -112,31 +112,29 @@ export default async function OpportunitiesPage({
         {/* ===================== OPPORTUNITY LENS ===================== */}
         {lens === "opportunity" && needs.length > 0 && (
           <>
-            <div className="grid grid-cols-3 gap-3 mb-8">
-              <Stat label="Needs mapped" value={needs.length} accent="plum" />
-              <Stat label="High-severity gaps" value={highCount} accent="anec" />
-              <Stat label="Whitespace (no solution)" value={whitespace.length} accent="strong" />
+            <div className="card mb-8 flex flex-wrap divide-x divide-line p-0">
+              <StatInline label="Needs mapped" value={needs.length} accent="plum" />
+              <StatInline label="High-severity gaps" value={highCount} accent="anec" />
+              <StatInline label="Whitespace (no solution)" value={whitespace.length} accent="strong" />
             </div>
 
             {whitespace.length > 0 && (
               <section className="mb-10">
-                <div className="mb-1">
-                  <h2 className="text-lg font-semibold tracking-tight">Open whitespace — nobody&apos;s addressing these</h2>
-                </div>
+                <h2 className="text-lg font-semibold tracking-tight">Open whitespace</h2>
                 <p className="text-sm text-muted mb-4 max-w-2xl">
-                  Needs with no established solution in our competitor set. The clearest openings.
+                  Needs with no established solution in our competitor set. The clearest openings to build into.
                 </p>
-                <div className="grid md:grid-cols-3 gap-3">
+                <div className="card divide-y divide-line p-0">
                   {whitespace.map((n) => (
-                    <div key={n.id} className="card p-5 border-plum-200">
-                      <div className="flex items-center gap-2 mb-2">
+                    <div key={n.id} className="flex flex-col gap-1.5 p-4 sm:flex-row sm:items-start sm:gap-4">
+                      <div className="flex items-center gap-2 sm:w-44 sm:shrink-0">
                         <MarketTag code={n.market} />
                         <span className="text-[11px] uppercase tracking-wide text-muted">{STAGE_LABEL[n.life_stage]}</span>
                       </div>
-                      <p className="font-medium leading-snug">{n.need_description}</p>
-                      {n.opportunity_note && (
-                        <p className="mt-2 text-sm text-plum-700">{n.opportunity_note}</p>
-                      )}
+                      <div className="flex-1">
+                        <p className="font-medium leading-snug">{n.need_description}</p>
+                        {n.opportunity_note && <p className="mt-1 text-sm text-plum-700">{n.opportunity_note}</p>}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -161,15 +159,15 @@ export default async function OpportunitiesPage({
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: number; accent: string }) {
+function StatInline({ label, value, accent }: { label: string; value: number; accent: string }) {
   const dot: Record<string, string> = { plum: "bg-plum-600", anec: "bg-anec-dot", strong: "bg-strong-dot" };
   return (
-    <div className="card p-4">
-      <div className="flex items-center gap-1.5 mb-2">
+    <div className="min-w-[9rem] flex-1 px-5 py-4">
+      <div className="text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
+      <div className="mt-1 flex items-center gap-1.5">
         <span className={`h-2 w-2 rounded-full ${dot[accent]}`} />
         <span className="text-xs text-muted">{label}</span>
       </div>
-      <div className="text-2xl font-semibold tracking-tight">{value}</div>
     </div>
   );
 }

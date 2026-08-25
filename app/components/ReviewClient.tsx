@@ -37,7 +37,7 @@ export default function ReviewClient({ initial }: { initial: ReviewItem[] }) {
           {(done.approved || done.rejected)
             ? `You just cleared ${done.approved + done.rejected} (${done.approved} approved, ${done.rejected} rejected). `
             : ""}
-          Nothing is waiting — which means everything live has already had a human&apos;s OK. This page fills up
+          Nothing is waiting, which means everything live has already had a human&apos;s OK. This page fills up
           on its own when you ingest sources or forum themes at volume; the borderline ones land here for your
           yes or no before they ever reach the public site.
         </p>

@@ -66,7 +66,7 @@ export default function ApiKeysClient({ initial }: { initial: ApiKeyRow[] }) {
         </div>
         {fresh && (
           <div className="mt-3 rounded-xl border border-strong-dot/40 bg-strong-bg/40 p-3">
-            <p className="text-[12px] font-medium text-strong-fg">Copy this key now — it won&apos;t be shown again.</p>
+            <p className="text-[12px] font-medium text-strong-fg">Copy this key now. It won&apos;t be shown again.</p>
             <div className="mt-1.5 flex items-center gap-2">
               <code className="flex-1 overflow-x-auto rounded-lg bg-surface border border-line px-2.5 py-1.5 text-[12px]">{fresh}</code>
               <button onClick={() => navigator.clipboard?.writeText(fresh)} className="rounded-lg border border-line px-2.5 py-1.5 text-[12px] font-medium hover:border-plum-400">Copy</button>
@@ -130,7 +130,7 @@ curl -X POST -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: application/j
         <h3 className="text-sm font-semibold mb-1">Embed the Ask widget</h3>
         {embedKey ? (
           <>
-            <p className="text-[13px] text-muted mb-3">Paste this one line onto any site — it drops in a floating &ldquo;Ask&rdquo; box.</p>
+            <p className="text-[13px] text-muted mb-3">Paste this one line onto any site. It drops in a floating &ldquo;Ask&rdquo; box.</p>
             <pre className="overflow-x-auto rounded-xl bg-surface border border-line p-3 text-[12px]"><code>{`<script src="${base}/api/embed/widget.js" data-key="YOUR_EMBED_KEY" defer></script>`}</code></pre>
             <p className="mt-2 text-[11px] text-muted">Use your <strong>embed</strong> key (the one starting <code>vk_embed_</code>). Embed keys are safe to expose in a page.</p>
           </>

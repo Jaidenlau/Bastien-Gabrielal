@@ -20,7 +20,7 @@ export default function SiteFooter() {
             </div>
             <p className="text-[13px] leading-relaxed text-muted max-w-md">
               An evidence-rated, source-checked, market-aware reference for pregnancy and postpartum.
-              It curates what published guidance and research actually say — it is <strong className="text-ink font-medium">not medical
+              It curates what published guidance and research actually say. It is <strong className="text-ink font-medium">not medical
               advice</strong>, not a diagnosis, and not a substitute for care from a qualified clinician.
               Always confirm decisions with your own doctor or midwife.
             </p>

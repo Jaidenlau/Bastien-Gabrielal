@@ -123,7 +123,7 @@ export default async function JourneyPage() {
         <section className="mt-8 card p-5">
           <div className="text-xs font-medium uppercase tracking-wide text-muted mb-2">Built to grow</div>
           <p className="text-sm text-muted max-w-3xl">
-            This foundation extends up the full women&apos;s-health lifecycle. Coming stages —
+            This foundation extends up the full women&apos;s-health lifecycle. Coming stages:
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {["Fertility", "Menstrual health", "Perimenopause", "Menopause", "Long-term wellness"].map((t) => (

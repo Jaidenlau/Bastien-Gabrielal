@@ -54,7 +54,7 @@ export default function ChatUI() {
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-plum-600 text-white font-serif text-2xl mb-4">V</div>
               <h1 className="text-2xl font-semibold tracking-tight">Ask the verified knowledge base</h1>
               <p className="mt-2 text-muted max-w-md mx-auto">
-                Every answer is grounded in checked, sourced entries — with the market and evidence rating attached.
+                Every answer is grounded in checked, sourced entries, with the market and evidence rating attached.
               </p>
               <div className="mt-6 flex flex-col items-center gap-2">
                 {SUGGESTIONS.map((s) => (

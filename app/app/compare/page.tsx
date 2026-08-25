@@ -99,7 +99,7 @@ export default async function ComparePage() {
                 Compare the four markets side by side
               </h1>
               <p className="mt-2 text-muted max-w-2xl text-sm">
-                Where coverage is deep, where it&apos;s thin, and — most importantly — where the markets
+                Where coverage is deep, where it&apos;s thin, and most importantly where the markets
                 <strong className="text-ink"> disagree</strong>. {divergentTopics} topic{divergentTopics === 1 ? "" : "s"} diverge across markets.
               </p>
             </div>
@@ -115,161 +115,130 @@ export default async function ComparePage() {
           </div>
         </section>
 
-        {/* Coverage heatmap */}
+        {/* Coverage — plain numbers, one gentle bar on the totals. No colour to decode. */}
         <section className="card p-5 md:p-6 mb-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold tracking-tight">Coverage heatmap</h2>
-              <p className="text-xs text-muted mt-0.5">Verified entries by life stage and market. Deeper = denser. Tap a cell to open it.</p>
-            </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted">
-              <span>fewer</span>
-              <span className="h-3 w-4 rounded bg-plum-100" />
-              <span className="h-3 w-4 rounded bg-plum-300" />
-              <span className="h-3 w-4 rounded bg-plum-500" />
-              <span className="h-3 w-4 rounded bg-plum-600" />
-              <span>more</span>
-            </div>
-          </div>
+          <h2 className="text-sm font-semibold tracking-tight">How much we cover, by stage</h2>
+          <p className="text-xs text-muted mt-0.5 mb-4">Verified entries in each life stage, per market. Click any number to open those entries.</p>
           <div className="overflow-x-auto">
-            <table className="w-full border-separate border-spacing-1 text-sm">
+            <table className="w-full text-sm">
               <thead>
-                <tr>
-                  <th className="w-44 text-left text-xs font-medium uppercase tracking-wide text-muted"></th>
+                <tr className="border-b border-line">
+                  <th className="py-2 pr-3 text-left text-[11px] font-semibold uppercase tracking-wide text-faint">Life stage</th>
                   {MARKETS.map((m) => (
-                    <th key={m.code} className="px-1 pb-1 text-center text-xs font-medium text-muted">
+                    <th key={m.code} className="px-2 py-2 text-center text-xs font-medium text-muted">
                       <span className="mr-1">{m.flag}</span>{m.code}
                     </th>
                   ))}
-                  <th className="px-1 pb-1 text-center text-xs font-medium text-muted">All</th>
+                  <th className="w-40 py-2 pl-3 text-left text-[11px] font-semibold uppercase tracking-wide text-faint">All markets</th>
                 </tr>
               </thead>
               <tbody>
-                {LIFE_STAGES.map((s) => (
-                  <tr key={s.code}>
-                    <td className="pr-2 text-right text-xs text-muted whitespace-nowrap">{s.label}</td>
-                    {MARKETS.map((m) => {
-                      const n = cov.get(`${s.code}::${m.code}`) || 0;
-                      return (
-                        <td key={m.code} className="p-0">
-                          <Link
-                            href={`/database?market=${m.code}&stage=${s.code}`}
-                            className={`grid h-11 place-items-center rounded-lg font-semibold transition-transform hover:scale-[1.06] ${heatClass(n, cellMax)}`}
-                            title={`${n} verified · ${m.label} · ${s.label}`}
-                          >
-                            {n || "·"}
-                          </Link>
-                        </td>
-                      );
-                    })}
-                    <td className="p-0">
-                      <div className="grid h-11 place-items-center rounded-lg bg-canvas font-semibold text-ink">
-                        {stageTotals.get(s.code) || 0}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {LIFE_STAGES.map((s, i) => {
+                  const stotal = stageTotals.get(s.code) || 0;
+                  const stageMax = Math.max(1, ...LIFE_STAGES.map((x) => stageTotals.get(x.code) || 0));
+                  return (
+                    <tr key={s.code} className={i % 2 ? "bg-canvas/50" : ""}>
+                      <td className="py-2.5 pr-3 text-[13px] text-ink whitespace-nowrap">{s.label}</td>
+                      {MARKETS.map((m) => {
+                        const n = cov.get(`${s.code}::${m.code}`) || 0;
+                        return (
+                          <td key={m.code} className="px-2 py-2.5 text-center">
+                            {n ? (
+                              <Link href={`/database?market=${m.code}&stage=${s.code}`}
+                                className="inline-block min-w-[2ch] rounded-md px-1.5 py-0.5 font-semibold text-plum-700 tabular-nums hover:bg-plum-50"
+                                title={`${n} verified · ${m.label} · ${s.label}`}>{n}</Link>
+                            ) : (
+                              <span className="text-faint">·</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="py-2.5 pl-3">
+                        <div className="flex items-center gap-2">
+                          <span className="w-6 shrink-0 text-right text-[13px] font-semibold tabular-nums">{stotal}</span>
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/50">
+                            <span className="block h-full rounded-full bg-plum-400" style={{ width: `${(stotal / stageMax) * 100}%` }} />
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </section>
 
-        {/* Evidence distribution per market */}
+        {/* Evidence mix — one card, one thin bar per market (was four boxes). */}
         <section className="card p-5 md:p-6 mb-6">
-          <h2 className="text-sm font-semibold tracking-tight">Evidence mix by market</h2>
-          <p className="text-xs text-muted mt-0.5 mb-4">How each market&apos;s verified entries split across evidence strength.</p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <h2 className="text-sm font-semibold tracking-tight">What kind of evidence each market runs on</h2>
+          <p className="text-xs text-muted mt-0.5 mb-4">Every market&apos;s entries, split by how strong the evidence is.</p>
+          <div className="space-y-3">
             {MARKETS.map((m) => {
               const d = dist.get(m.code)!;
               const tot = d.strong_evidence + d.traditional_practice + d.anecdotal;
               const segs = (["strong_evidence", "traditional_practice", "anecdotal"] as const).filter((k) => d[k] > 0);
               return (
-                <div key={m.code} className="rounded-xl border border-line bg-surface p-4">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-sm font-medium">{m.flag} {m.label}</span>
-                    <span className="text-xs text-muted">{tot} entries</span>
-                  </div>
-                  <div className="flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full bg-line/50">
+                <div key={m.code} className="flex items-center gap-3">
+                  <span className="w-28 shrink-0 text-[13px] font-medium">{m.flag} {m.label}</span>
+                  <span className="flex h-3 flex-1 gap-[2px] overflow-hidden rounded-full bg-line/40">
                     {segs.map((k) => (
-                      <div key={k} className={EV_DOT[k]} style={{ width: `${(d[k] / Math.max(1, tot)) * 100}%` }} title={`${EV_LABEL[k]}: ${d[k]}`} />
+                      <span key={k} className={EV_DOT[k]} style={{ width: `${(d[k] / Math.max(1, tot)) * 100}%` }} title={`${EV_LABEL[k]}: ${d[k]}`} />
                     ))}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">
-                    <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-strong-dot" />{d.strong_evidence} strong</span>
-                    <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-trad-dot" />{d.traditional_practice} traditional</span>
-                    <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" />{d.anecdotal} anecdotal</span>
-                  </div>
+                  </span>
+                  <span className="w-16 shrink-0 text-right text-[11px] text-muted tabular-nums">{tot} entries</span>
                 </div>
               );
             })}
           </div>
-        </section>
-
-        {/* Topic × market matrix */}
-        <section className="card p-5 md:p-6">
-          <div className="mb-4">
-            <h2 className="text-sm font-semibold tracking-tight">Where the markets diverge</h2>
-            <p className="text-xs text-muted mt-0.5">
-              By topic, the dominant evidence level in each market. A <span className="pill bg-anec-bg text-anec-fg"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Diverges</span> flag means markets disagree — the most valuable rows for a market-aware product.
-            </p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full border-separate border-spacing-1 text-sm">
-              <thead>
-                <tr>
-                  <th className="w-52 text-left text-xs font-medium uppercase tracking-wide text-muted"></th>
-                  {MARKETS.map((m) => (
-                    <th key={m.code} className="px-1 pb-1 text-center text-xs font-medium text-muted">
-                      <span className="mr-1">{m.flag}</span>{m.code}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {topicRows.map((row) => (
-                  <tr key={row.topic}>
-                    <td className="pr-2 py-1 align-middle">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-ink leading-tight">{topicLabel(row.topic)}</span>
-                        {row.divergent && (
-                          <span className="pill bg-anec-bg text-anec-fg text-[10px]"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Diverges</span>
-                        )}
-                      </div>
-                    </td>
-                    {MARKETS.map((m) => {
-                      const cell = row.cells.get(m.code)!;
-                      if (!cell.count) {
-                        return (
-                          <td key={m.code} className="p-0">
-                            <div className="grid h-11 place-items-center rounded-lg bg-line/30 text-[11px] text-muted">—</div>
-                          </td>
-                        );
-                      }
-                      return (
-                        <td key={m.code} className="p-0">
-                          <Link
-                            href={`/database?market=${m.code}`}
-                            className="grid h-11 place-items-center rounded-lg border border-line bg-surface transition-colors hover:border-plum-400"
-                            title={`${cell.count} entries · dominant: ${EV_LABEL[cell.dominant!]}`}
-                          >
-                            <span className="flex items-center gap-1.5">
-                              <span className={`h-2 w-2 rounded-full ${EV_DOT[cell.dominant!] || "bg-ink/30"}`} />
-                              <span className="text-xs font-medium">{cell.count}</span>
-                            </span>
-                          </Link>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-[11px] text-muted">
             <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-strong-dot" />Strong evidence</span>
             <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-trad-dot" />Traditional practice</span>
             <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" />Anecdotal</span>
-            <span className="ml-auto">Dot = dominant evidence level in that market · number = entries</span>
+          </div>
+        </section>
+
+        {/* Where markets disagree — a readable list, not a grid of dots. */}
+        <section className="card p-5 md:p-6">
+          <h2 className="text-sm font-semibold tracking-tight">Where the markets disagree</h2>
+          <p className="text-xs text-muted mt-0.5 mb-4">
+            Read each row like a sentence: what kind of evidence each market has on that topic. Rows flagged
+            <span className="mx-1 pill bg-anec-bg text-anec-fg text-[10px]"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Diverges</span>
+            are where they don&apos;t line up. Those are the valuable ones for a market-aware product.
+          </p>
+          <div className="divide-y divide-line">
+            {topicRows.map((row) => (
+              <div key={row.topic} className="flex flex-col gap-2 py-3 md:flex-row md:items-start md:gap-4">
+                <div className="flex w-full items-center gap-2 md:w-48 md:shrink-0">
+                  <span className="text-[13px] font-medium text-ink">{topicLabel(row.topic)}</span>
+                  {row.divergent && (
+                    <span className="pill bg-anec-bg text-anec-fg text-[10px]"><span className="h-1.5 w-1.5 rounded-full bg-anec-dot" /> Diverges</span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-wrap gap-1.5">
+                  {MARKETS.map((m) => {
+                    const cell = row.cells.get(m.code)!;
+                    if (!cell.count) {
+                      return (
+                        <span key={m.code} className="inline-flex items-center gap-1 rounded-lg border border-dashed border-line px-2 py-1 text-[11.5px] text-faint">
+                          {m.flag} {m.code}: none yet
+                        </span>
+                      );
+                    }
+                    return (
+                      <Link key={m.code} href={`/database?market=${m.code}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1 text-[11.5px] transition-colors hover:border-plum-400"
+                        title={`${cell.count} entries in ${m.label}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${EV_DOT[cell.dominant!] || "bg-ink/30"}`} />
+                        <span className="font-medium text-ink">{m.code}</span>
+                        <span className="text-muted">{EV_LABEL[cell.dominant!]}</span>
+                        <span className="text-faint tabular-nums">({cell.count})</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </main>

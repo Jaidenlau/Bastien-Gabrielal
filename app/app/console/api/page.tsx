@@ -37,7 +37,7 @@ export default async function ApiPage() {
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Let other software use the knowledge base</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          Issue keys for the public API — verified claims, semantic search, and the market-aware Ask endpoint — and
+          Issue keys for the public API (verified claims, semantic search, and the market-aware Ask endpoint) and
           drop the Ask widget onto any site. The data and the pipeline are the moat; this makes them accessible.
         </p>
 

@@ -15,7 +15,7 @@ export default function AboutPage() {
           <div className="relative">
             <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">About this resource</p>
             <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight leading-tight">
-              What this is — and what it isn&apos;t
+              What this is, and what it isn&apos;t
             </h1>
             <p className="mt-2 text-muted text-sm max-w-2xl">
               An evidence-rated, source-checked, market-aware reference for pregnancy and postpartum across
@@ -30,7 +30,7 @@ export default function AboutPage() {
           <p className="text-[14px] leading-relaxed text-ink/85">
             This site is for information, not emergencies. For heavy bleeding, severe or sudden pain,
             a high fever, your baby moving less than usual, signs of pre-eclampsia (bad headache, vision
-            changes, sudden swelling), or any thoughts of harming yourself or your baby — contact your
+            changes, sudden swelling), or any thoughts of harming yourself or your baby. Contact your
             doctor or midwife, or call your local emergency number, immediately. Trust your instincts;
             it is always okay to seek care.
           </p>
@@ -41,7 +41,7 @@ export default function AboutPage() {
             <p>
               Everything here describes what published guidance and research say. It is <strong>not medical
               advice, not a diagnosis, and not a substitute</strong> for care from a qualified clinician who
-              knows your history. Pregnancy is individual — always confirm decisions with your own doctor or
+              knows your history. Pregnancy is individual. Always confirm decisions with your own doctor or
               midwife before acting on anything you read here.
             </p>
           </Block>
@@ -54,13 +54,13 @@ export default function AboutPage() {
             <ul className="space-y-2">
               {[
                 ["Retrievable source", "the statement traces to a real, fetchable source page."],
-                ["Grounded", "a supporting quote is found word-for-word in that source — no paraphrase."],
+                ["Grounded", "a supporting quote is found word-for-word in that source, no paraphrase."],
                 ["Entailed", "an adversarial check confirms the quote actually supports the claim."],
                 ["Rated", "it carries an evidence level, so you can see how strong the backing is."],
               ].map(([t, d]) => (
                 <li key={t} className="flex gap-3">
                   <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-strong-dot" />
-                  <span className="text-[14px] leading-relaxed"><strong className="font-medium">{t}</strong> — {d}</span>
+                  <span className="text-[14px] leading-relaxed"><strong className="font-medium">{t}</strong>: {d}</span>
                 </li>
               ))}
             </ul>
@@ -80,7 +80,7 @@ export default function AboutPage() {
 
           <Block title="Why four markets">
             <p>
-              Guidance genuinely differs by country — on screening, supplements, vaccines and postpartum
+              Guidance genuinely differs by country: on screening, supplements, vaccines and postpartum
               care. We keep US, China, EU and Australia side by side so you can see where they agree and
               where they diverge, rather than assuming one country&apos;s advice applies everywhere. Where
               markets disagree, we show it plainly on the{" "}
@@ -91,7 +91,7 @@ export default function AboutPage() {
           <Block title="Languages">
             <p>
               The site can display in around 100 languages. Those translations are machine-generated for
-              accessibility — <strong>English is the source of truth</strong>, so for anything clinical, check
+              accessibility. <strong>English is the source of truth</strong>, so for anything clinical, check
               the original English wording or confirm with your clinician.
             </p>
           </Block>
@@ -99,7 +99,7 @@ export default function AboutPage() {
           <Block title="Privacy">
             <p>
               You can browse the whole site without an account. If you create one, we store only your email
-              and a securely hashed password to keep you signed in — nothing about what you read.
+              and a securely hashed password to keep you signed in, nothing about what you read.
             </p>
           </Block>
         </div>

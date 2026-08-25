@@ -14,7 +14,7 @@ const VERDICT: Record<string, { label: string; pill: string; dot: string; blurb:
   supported: { label: "Supported by evidence", pill: "bg-strong-bg text-strong-fg", dot: "bg-strong-dot", blurb: "What people say lines up with our verified sources." },
   mixed: { label: "Mixed / partly true", pill: "bg-trad-bg text-trad-fg", dot: "bg-trad-dot", blurb: "Some of it holds up; some of it doesn't." },
   contradicted: { label: "Contradicted by evidence", pill: "bg-anec-bg text-anec-fg", dot: "bg-anec-dot", blurb: "A common belief our verified sources contradict." },
-  unverified: { label: "Not yet verified", pill: "bg-canvas border border-line text-muted", dot: "bg-line", blurb: "No verified entry yet — this is our queue of what to check next." },
+  unverified: { label: "Not yet verified", pill: "bg-canvas border border-line text-muted", dot: "bg-line", blurb: "No verified entry yet. This is our queue of what to check next." },
 };
 
 const PREVALENCE: Record<string, string> = { dominant: "Everywhere", common: "Common", emerging: "Emerging" };
@@ -35,8 +35,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: { 
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Community voice</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          What people are actually saying, asking and believing on forums and social platforms — Reddit,
-          Instagram, Facebook, TikTok and local communities across four markets — with every belief graded
+          What people are actually saying, asking and believing on forums and social platforms (Reddit,
+          Instagram, Facebook, TikTok and local communities across four markets), with every belief graded
           against our verified sources.
         </p>
 
@@ -48,13 +48,13 @@ export default async function CommunityPage({ searchParams }: { searchParams: { 
               <p className="text-[13.5px] leading-relaxed text-muted">
                 A separate layer from the verified database: the lived questions and beliefs of real communities,
                 paraphrased into themes and checked against the evidence. It shows where the conversation and the
-                science agree — and where they don&apos;t.
+                science agree, and where they don&apos;t.
               </p>
             </div>
             <div>
               <div className="text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">What this isn&apos;t</div>
               <p className="text-[13.5px] leading-relaxed text-muted">
-                Not verified fact, not medical advice, and never a real person&apos;s post — themes are de-identified.
+                Not verified fact, not medical advice, and never a real person&apos;s post. Themes are de-identified.
                 Nothing here is treated as true on its own; the verdict always comes from our verified sources.
               </p>
             </div>
@@ -96,7 +96,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: { 
         <p className="mt-8 border-t border-line pt-4 text-[12px] leading-relaxed text-muted">
           This first set is hand-curated and paraphrased. As the pipeline scales, themes are clustered from
           public forum and social conversations, de-identified, and each is graded against the verified base.
-          The &ldquo;not yet verified&rdquo; items are the demand signal that drives what we verify next — see the{" "}
+          The &ldquo;not yet verified&rdquo; items are the demand signal that drives what we verify next. See the{" "}
           <Link href="/methodology" className="text-plum-700 hover:underline">methodology</Link>.
         </p>
       </main>
@@ -116,7 +116,7 @@ function Stat({ n, label }: { n: number; label: string }) {
 function SignalCard({ s }: { s: CommunitySignal }) {
   const v = VERDICT[s.verdict] ?? VERDICT.unverified;
   return (
-    <div className="card p-5">
+    <div id={`theme-${s.id}`} className="card scroll-mt-24 p-5">
       {/* meta row */}
       <div className="flex flex-wrap items-center gap-2 mb-2.5">
         {s.market ? <MarketTag code={s.market} /> : <span className="pill bg-canvas border border-line text-muted">All markets</span>}
@@ -134,7 +134,7 @@ function SignalCard({ s }: { s: CommunitySignal }) {
       {s.example_paraphrase && (
         <p className="mt-3 border-l-2 border-line pl-3 text-[13px] italic text-muted">
           {s.example_paraphrase}
-          <span className="not-italic"> — paraphrased, de-identified</span>
+          <span className="not-italic"> (paraphrased, de-identified)</span>
         </p>
       )}
 
@@ -159,7 +159,7 @@ function SignalCard({ s }: { s: CommunitySignal }) {
           </Link>
         ) : (
           <Link href="/methodology" className="mt-2 inline-block text-[12px] text-muted hover:text-plum-700">
-            No verified entry yet — on the queue to check →
+            No verified entry yet, on the queue to check →
           </Link>
         )}
       </div>

@@ -47,7 +47,7 @@ export default function Welcome() {
           </div>
         </div>
         <div className="px-6 py-5">
-          <h2 className="font-serif text-xl font-semibold tracking-tight">Welcome — here&apos;s how to use it</h2>
+          <h2 className="font-serif text-xl font-semibold tracking-tight">Welcome, here&apos;s how to use it</h2>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
             A source-checked, evidence-rated knowledge base for pregnancy and postpartum across four markets.
             Nothing is published unless it&apos;s verified.
@@ -60,7 +60,7 @@ export default function Welcome() {
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-3">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-plum-100 text-xs font-semibold text-plum-700">{i + 1}</span>
-                <span className="text-[13.5px] leading-snug"><strong className="font-medium">{t}</strong> — <span className="text-muted">{d}</span></span>
+                <span className="text-[13.5px] leading-snug"><strong className="font-medium">{t}</strong>: <span className="text-muted">{d}</span></span>
               </li>
             ))}
           </ol>

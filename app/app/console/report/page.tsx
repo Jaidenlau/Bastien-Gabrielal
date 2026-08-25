@@ -66,7 +66,7 @@ export default async function ReportPage({ searchParams }: { searchParams: { mar
                       <li key={i} className="text-[13.5px] leading-snug">
                         <span className="mr-1.5 inline-block rounded bg-canvas border border-line px-1 py-0.5 text-[10px] font-medium text-muted align-middle">{c.market}</span>
                         {c.statement}
-                        {c.publisher && <span className="text-muted"> — {c.publisher}</span>}
+                        {c.publisher && <span className="text-muted">, {c.publisher}</span>}
                       </li>
                     ))}
                   </ul>
@@ -79,7 +79,7 @@ export default async function ReportPage({ searchParams }: { searchParams: { mar
 
           <footer className="mt-8 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
             Every claim is traceable to a named source and verified word-for-word against it. Evidence-strength
-            curation — not medical advice. In an emergency, contact your care provider or local emergency number.
+            curation, not medical advice. In an emergency, contact your care provider or local emergency number.
             © Verified Knowledge Base, {today.slice(0, 4)}.
           </footer>
         </article>

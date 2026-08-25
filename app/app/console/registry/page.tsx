@@ -37,7 +37,7 @@ export default async function RegistryPage() {
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Which sources we trust</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          This is the editorial policy of the whole knowledge base — the publishers we&apos;ll draw verified
+          This is the editorial policy of the whole knowledge base: the publishers we&apos;ll draw verified
           claims from, and how much we trust each. You own it.
         </p>
 
