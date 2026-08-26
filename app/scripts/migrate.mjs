@@ -53,7 +53,21 @@ const pool = new pg.Pool({
 (async () => {
   const start = Date.now();
   try {
+    // 1. Base schema + phases 1–3 (creates the `market` enum among everything else).
     await pool.query(sql);
+
+    // 2. Market expansion. A new enum value cannot be used in the same batch that
+    // adds it, so add the values here (each auto-committed, the type now exists),
+    // then run the market schema+seed that references them — from a separate file.
+    for (const code of ["CA", "BR", "ID", "PH", "SA"]) {
+      try { await pool.query(`alter type market add value if not exists '${code}'`); } catch { /* exists */ }
+    }
+    const marketsPath = [
+      path.join(process.cwd(), "db", "deploy_markets.sql"),
+      path.join(process.cwd(), "..", "db", "deploy_markets.sql"),
+    ].find((p) => { try { return fs.existsSync(p); } catch { return false; } });
+    if (marketsPath) await pool.query(fs.readFileSync(marketsPath, "utf8"));
+
     console.log(`[migrate] database is up to date (${Date.now() - start}ms).`);
   } catch (e) {
     // Don't take the site down for a migration hiccup — log and start anyway.

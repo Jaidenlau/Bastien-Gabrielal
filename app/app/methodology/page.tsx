@@ -99,7 +99,7 @@ export default function MethodologyPage() {
             <h2 className="text-lg font-semibold tracking-tight mb-1">One claim per market</h2>
             <p className="text-[15px] leading-relaxed text-ink/90">
               Guidance differs by country, so a fact that varies becomes a separate claim for each market rather
-              than one blurred average. Where the four markets disagree, we surface it on the{" "}
+              than one blurred average. Where the markets disagree, we surface it on the{" "}
               <Link href="/compare" className="text-plum-700 underline underline-offset-2">Compare</Link> view instead of hiding the disagreement.
             </p>
           </section>

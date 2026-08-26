@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     template: "%s · Verified Knowledge Base",
   },
   description:
-    "An evidence-rated, source-checked, market-aware reference for pregnancy and postpartum across the US, China, EU and Australia. Every claim is verified against its source, not medical advice.",
+    "An evidence-rated, source-checked, market-aware reference for pregnancy and postpartum across the US, EU, Australia, Canada, Brazil and more. Every claim is verified against its source, not medical advice.",
   applicationName: "Verified Knowledge Base",
   openGraph: {
     title: "Verified Knowledge Base · Pregnancy & Postpartum",
     description:
-      "Evidence-rated, source-checked, market-aware guidance across the US, China, EU and Australia.",
+      "Evidence-rated, source-checked, market-aware guidance across the US, EU, Australia, Canada, Brazil and more.",
     type: "website",
   },
 };

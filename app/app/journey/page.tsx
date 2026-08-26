@@ -39,7 +39,7 @@ export default async function JourneyPage() {
               </div>
             </div>
             <p className="mt-3 max-w-xl text-muted">
-              A living, source-checked map of the journey across four markets. Click any stage to see what the
+              A living, source-checked map of the journey across our markets. Click any stage to see what the
               evidence actually says.
             </p>
 

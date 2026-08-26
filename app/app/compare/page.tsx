@@ -96,7 +96,7 @@ export default async function ComparePage() {
             <div>
               <p className="text-xs font-medium uppercase tracking-widest text-plum-600 mb-2">Market intelligence</p>
               <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight max-w-2xl leading-tight">
-                Compare the four markets side by side
+                Compare markets side by side
               </h1>
               <p className="mt-2 text-muted max-w-2xl text-sm">
                 Where coverage is deep, where it&apos;s thin, and most importantly where the markets

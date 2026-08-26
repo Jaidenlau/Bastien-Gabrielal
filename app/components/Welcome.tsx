@@ -42,7 +42,7 @@ export default function Welcome() {
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/20 font-serif text-lg">V</span>
             <div className="leading-tight">
               <div className="text-sm font-semibold">Verified Knowledge Base</div>
-              <div className="text-[11px] text-white/80">Pregnancy &amp; Postpartum · 4 markets</div>
+              <div className="text-[11px] text-white/80">Pregnancy &amp; Postpartum · 8 markets</div>
             </div>
           </div>
         </div>

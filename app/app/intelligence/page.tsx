@@ -43,7 +43,7 @@ export default async function IntelligencePage() {
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">What the market is saying</h1>
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-muted">
           The community-voice layer, read as market intelligence: what parents are talking about, how loud it is,
-          how it splits across the four markets, and (the money question) <strong>what we should verify next</strong>.
+          how it splits across markets, and (the money question) <strong>what we should verify next</strong>.
         </p>
 
         {/* provenance / last run */}

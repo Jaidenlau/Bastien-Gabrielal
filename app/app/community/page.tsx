@@ -36,7 +36,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: { 
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Community voice</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
           What people are actually saying, asking and believing on forums and social platforms (Reddit,
-          Instagram, Facebook, TikTok and local communities across four markets), with every belief graded
+          Instagram, Facebook, TikTok and local communities across our markets), with every belief graded
           against our verified sources.
         </p>
 

@@ -78,10 +78,10 @@ export default function AboutPage() {
             </div>
           </Block>
 
-          <Block title="Why four markets">
+          <Block title="Why multiple markets">
             <p>
               Guidance genuinely differs by country: on screening, supplements, vaccines and postpartum
-              care. We keep US, China, EU and Australia side by side so you can see where they agree and
+              care. We keep our markets side by side so you can see where they agree and
               where they diverge, rather than assuming one country&apos;s advice applies everywhere. Where
               markets disagree, we show it plainly on the{" "}
               <Link href="/compare" className="text-plum-700 underline underline-offset-2">Compare</Link> view.

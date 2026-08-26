@@ -1,13 +1,29 @@
-export type Market = "US" | "EU" | "CN" | "AU";
+export type Market = "US" | "EU" | "AU" | "CA" | "BR" | "ID" | "PH" | "SA" | "CN";
 export type EvidenceLevel = "strong_evidence" | "traditional_practice" | "anecdotal";
 
 // Display order: US, China, EU, Australia (per product direction).
+// The live/launching markets shown in toggles and the compare view. China is a
+// valid code (existing data) but parked, so it's excluded from this set; see the
+// Markets page for the full status.
 export const MARKETS: { code: Market; label: string; flag: string }[] = [
   { code: "US", label: "United States", flag: "🇺🇸" },
-  { code: "CN", label: "China", flag: "🇨🇳" },
   { code: "EU", label: "Europe", flag: "🇪🇺" },
   { code: "AU", label: "Australia", flag: "🇦🇺" },
+  { code: "CA", label: "Canada", flag: "🇨🇦" },
+  { code: "BR", label: "Brazil", flag: "🇧🇷" },
+  { code: "ID", label: "Indonesia", flag: "🇮🇩" },
+  { code: "PH", label: "Philippines", flag: "🇵🇭" },
+  { code: "SA", label: "Saudi Arabia", flag: "🇸🇦" },
 ];
+
+// Labels & flags for every valid code, including parked China, for lookups.
+export const MARKET_LABELS: Record<string, string> = {
+  US: "United States", EU: "Europe", AU: "Australia", CA: "Canada",
+  BR: "Brazil", ID: "Indonesia", PH: "Philippines", SA: "Saudi Arabia", CN: "China",
+};
+export const MARKET_FLAGS: Record<string, string> = {
+  US: "🇺🇸", EU: "🇪🇺", AU: "🇦🇺", CA: "🇨🇦", BR: "🇧🇷", ID: "🇮🇩", PH: "🇵🇭", SA: "🇸🇦", CN: "🇨🇳",
+};
 
 // Language options for the in-app translator (≈100 most widely used languages).
 // English is the source of truth; others are machine-translated on demand.
@@ -127,11 +143,11 @@ export const EVIDENCE: Record<EvidenceLevel, { label: string; tone: "strong" | "
 export type MarketView = "combined" | Market;
 
 export function isMarket(v: string | undefined | null): v is Market {
-  return v === "US" || v === "EU" || v === "CN" || v === "AU";
+  return !!v && v in MARKET_LABELS;
 }
 
 export function marketLabel(code: Market): string {
-  return MARKETS.find((m) => m.code === code)?.label ?? code;
+  return MARKET_LABELS[code] ?? code;
 }
 
 // Human labels for the topic taxonomy (the axis the combined view synthesises along).

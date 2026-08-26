@@ -28,6 +28,7 @@ const GROUPS: { label: string; items: NavLink[]; more?: NavLink[] }[] = [
     label: "For the business",
     items: [
       { href: "/opportunity-map", label: "Opportunity map" },
+      { href: "/markets", label: "Markets" },
     ],
   },
   {

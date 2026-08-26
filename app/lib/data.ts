@@ -1217,3 +1217,23 @@ export async function getProduct(slug: string): Promise<ProductRow | null> {
     return p || null;
   } catch { return null; }
 }
+
+// =============================================================================
+// Phase 4 — markets (the 8 live/launching + parked China), with coverage
+// =============================================================================
+export interface MarketRow {
+  code: string; label: string; region: string | null; status: string | null;
+  regulator: string | null; languages: string | null; halal: boolean; currency: string | null;
+  flag: string | null; claims: number; sources: number;
+}
+export async function getMarkets(): Promise<MarketRow[]> {
+  try {
+    return await q<MarketRow>(
+      `select m.code::text as code, m.label, m.region, m.status, m.regulator, m.languages,
+              m.halal, m.currency, m.flag,
+              (select count(*) from claims c where c.market = m.code and c.status='published')::int as claims,
+              (select count(*) from sources s where m.code = any(s.markets))::int as sources
+       from market_meta m order by m.sort`
+    );
+  } catch { return []; }
+}
