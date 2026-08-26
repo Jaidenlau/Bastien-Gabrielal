@@ -1023,3 +1023,81 @@ async function attachSources(claims: Claim[]): Promise<Claim[]> {
   for (const s of srcs) (byClaim[s.claim_id] ||= []).push(s);
   return claims.map((c) => ({ ...c, sources: byClaim[c.id] || [] }));
 }
+
+// =============================================================================
+// Product foundation — ingredients & concerns (Phase 1)
+// =============================================================================
+export interface IngredientLite {
+  slug: string; name: string; category: string | null; what_it_does: string | null;
+  evidence_level: string | null; preg_safety: string | null; lactation_safety: string | null;
+  is_tcm: boolean; concern_count: number;
+}
+
+// The Ingredient Library list, optionally filtered to one concern.
+export async function getIngredients(concern?: string | null): Promise<IngredientLite[]> {
+  try {
+    return await q<IngredientLite>(
+      `select i.slug, i.name, i.category, i.what_it_does,
+              i.evidence_level::text as evidence_level, i.preg_safety::text as preg_safety,
+              i.lactation_safety::text as lactation_safety, i.is_tcm,
+              (select count(*) from concern_ingredients ci where ci.ingredient_id = i.id)::int as concern_count
+       from ingredients i
+       where ($1::text is null or exists (
+         select 1 from concern_ingredients ci join concerns c on c.id = ci.concern_id
+         where ci.ingredient_id = i.id and c.slug = $1))
+       order by i.sort, i.name`,
+      [concern || null]
+    );
+  } catch { return []; }
+}
+
+export interface IngredientDetail extends IngredientLite {
+  aliases: string[]; dose_low: number | null; dose_high: number | null; dose_unit: string | null;
+  food_sources: string | null; interactions: string | null; cost_tier: number | null; notes: string | null;
+  concerns: { slug: string; name: string; strength: number }[];
+  markets: { market: string; status: string | null; claim_rules: string | null }[];
+}
+
+export async function getIngredient(slug: string): Promise<IngredientDetail | null> {
+  try {
+    const [ing] = await q<any>(
+      `select id, slug, name, aliases, category, what_it_does,
+              evidence_level::text as evidence_level, preg_safety::text as preg_safety,
+              lactation_safety::text as lactation_safety, dose_low, dose_high, dose_unit,
+              food_sources, interactions, cost_tier, is_tcm, notes
+       from ingredients where slug = $1`,
+      [slug]
+    );
+    if (!ing) return null;
+    const concerns = await q<any>(
+      `select c.slug, c.name, ci.strength from concern_ingredients ci
+       join concerns c on c.id = ci.concern_id
+       where ci.ingredient_id = $1 order by ci.strength desc, c.sort`,
+      [ing.id]
+    );
+    const markets = await q<any>(
+      `select market::text as market, status, claim_rules from ingredient_markets where ingredient_id = $1 order by market`,
+      [ing.id]
+    );
+    return { ...ing, concern_count: concerns.length, concerns, markets };
+  } catch { return null; }
+}
+
+export interface ConcernLite {
+  slug: string; name: string; category: string | null; blurb: string | null;
+  score: number; top_ingredients: string[];
+}
+
+// Concerns with their first-pass Opportunity Score (product of the five factors)
+// and their strongest ingredients. Ranked by score.
+export async function getConcerns(): Promise<ConcernLite[]> {
+  try {
+    return await q<ConcernLite>(
+      `select c.slug, c.name, c.category, c.blurb,
+              (c.desire * c.willingness * c.repeatability * c.whitespace * c.provability)::int as score,
+              array(select i.name from concern_ingredients ci join ingredients i on i.id = ci.ingredient_id
+                    where ci.concern_id = c.id order by ci.strength desc, i.sort limit 4) as top_ingredients
+       from concerns c order by c.sort`
+    );
+  } catch { return []; }
+}

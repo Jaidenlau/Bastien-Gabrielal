@@ -22,6 +22,12 @@ const GROUPS = [
     ],
   },
   {
+    label: "Products",
+    items: [
+      { href: "/ingredients", label: "Ingredient Library" },
+    ],
+  },
+  {
     label: "Guidance",
     items: [
       { href: "/journey", label: "Journey map" },
