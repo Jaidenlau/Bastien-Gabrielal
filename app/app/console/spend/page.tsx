@@ -1,4 +1,8 @@
 import Nav from "@/components/Nav";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import ConsoleTabs from "@/components/ConsoleTabs";
 import { getSpendMap, SPEND_STAGES } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -12,14 +16,28 @@ function spendClass(n: number): string {
   if (n >= 2) return "bg-plum-200 text-plum-800";
   return "bg-plum-100 text-plum-700";
 }
-
 const REC: Record<string, { label: string; cls: string }> = {
   recurring: { label: "Recurring", cls: "bg-strong-bg text-strong-fg" },
   mixed: { label: "Mixed", cls: "bg-trad-bg text-trad-fg" },
   oneoff: { label: "One-off", cls: "bg-canvas border border-line text-muted" },
 };
 
-export default async function SpendPage() {
+export default async function ConsoleSpendPage() {
+  const email = readSession(cookies().get(SESSION_COOKIE)?.value);
+  if (!consoleAllowed(email)) {
+    return (
+      <>
+        <Nav />
+        <main className="mx-auto max-w-4xl px-6 py-8">
+          <div className="card p-8 max-w-md">
+            <h2 className="text-base font-semibold">Log in to continue</h2>
+            <p className="mt-1.5 text-[13.5px] text-muted">The spend map is an internal reference for the team.</p>
+            <Link href="/login" className="btn-primary mt-4 inline-block px-4 py-2 text-sm">Log in</Link>
+          </div>
+        </main>
+      </>
+    );
+  }
   const cats = await getSpendMap();
 
   return (
@@ -27,17 +45,18 @@ export default async function SpendPage() {
       <Nav />
       <main className="mx-auto max-w-6xl px-6 py-8">
         <div className="flex items-center gap-2 mb-1">
-          <span className="pill bg-plum-100 text-plum-700 text-[11px]">Business view</span>
+          <span className="pill bg-plum-100 text-plum-700 text-[11px]">Insights</span>
           <span className="text-xs uppercase tracking-wide text-muted">Spend map</span>
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">Where the money goes</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">
-          Relative spend across every stage, by category. Deeper means more spend. The categories tagged
+          An internal reference: relative spend by stage and category. The categories tagged
           <span className="mx-1 pill bg-strong-bg text-strong-fg text-[10px]">Recurring</span>
-          are where lifetime value lives, so the best openings are recurring, high-spend, and in our concern shortlist.
+          are where lifetime value lives. This feeds the advisor behind the scenes; it is not a customer-facing page.
         </p>
 
-        {/* legend */}
+        <ConsoleTabs />
+
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-muted">
           <span className="font-medium">Spend:</span>
           <span className="inline-flex items-center gap-1">less
@@ -45,7 +64,6 @@ export default async function SpendPage() {
             <span className="h-3 w-4 rounded bg-plum-500" /><span className="h-3 w-4 rounded bg-plum-600" />more</span>
         </div>
 
-        {/* matrix */}
         <div className="mt-4 overflow-x-auto rounded-2xl border border-line">
           <table className="w-full min-w-[760px] border-collapse text-sm bg-surface">
             <thead>
@@ -68,26 +86,18 @@ export default async function SpendPage() {
                       const n = c.cells[s.key] || 0;
                       return (
                         <td key={s.key} className="p-1">
-                          <div className={`grid h-9 place-items-center rounded-md text-[12px] font-semibold ${spendClass(n)}`} title={`${c.name} · ${s.label}: ${n}/5`}>
-                            {n || "·"}
-                          </div>
+                          <div className={`grid h-9 place-items-center rounded-md text-[12px] font-semibold ${spendClass(n)}`} title={`${c.name} · ${s.label}: ${n}/5`}>{n || "·"}</div>
                         </td>
                       );
                     })}
                   </tr>
                 );
               })}
-              {cats.length === 0 && (
-                <tr><td colSpan={10} className="px-4 py-10 text-center text-muted">No spend data yet.</td></tr>
-              )}
             </tbody>
           </table>
         </div>
 
-        <p className="mt-4 text-[12px] leading-relaxed text-muted">
-          A first-pass model from market research, refined against live data. Figures are relative (0 to 5), not
-          currency. Not investment advice.
-        </p>
+        <p className="mt-4 text-[12px] leading-relaxed text-muted">A first-pass model from market research. Figures are relative (0 to 5), not currency.</p>
       </main>
     </>
   );

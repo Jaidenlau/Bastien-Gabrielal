@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MARKETS, TOPIC_LABELS, stageLabel } from "@/lib/types";
-import type { LiteClaim } from "@/lib/data";
+import type { LiteClaim, ProductRow } from "@/lib/data";
+import Advisor from "./Advisor";
 
 const DUE_KEY = "whkb_due";
 
@@ -29,7 +30,7 @@ function trimesterLabel(week: number): string {
 }
 function flag(code: string) { return MARKETS.find((m) => m.code === code)?.flag ?? ""; }
 
-export default function WeekJourney({ claimsByStage }: { claimsByStage: Record<string, LiteClaim[]> }) {
+export default function WeekJourney({ claimsByStage, catalog = [], concerns = [] }: { claimsByStage: Record<string, LiteClaim[]>; catalog?: ProductRow[]; concerns?: { slug: string; name: string }[] }) {
   const [phase, setPhase] = useState<"pregnancy" | "postpartum">("pregnancy");
   const [week, setWeek] = useState(12);
   const [ppStage, setPpStage] = useState("postpartum_early");
@@ -133,9 +134,16 @@ export default function WeekJourney({ claimsByStage }: { claimsByStage: Record<s
         )}
       </div>
 
-      {/* Stage content */}
+      {/* Your plan — the advisor, matched to this stage */}
+      {catalog.length > 0 && (
+        <div className="mb-8">
+          <Advisor stageCode={stageCode} catalog={catalog} concerns={concerns} />
+        </div>
+      )}
+
+      {/* Stage content — the verified guidance for this stage */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-serif text-xl font-semibold tracking-tight">{stageLabel(stageCode)}</h2>
+        <h2 className="font-serif text-xl font-semibold tracking-tight">What to know at {stageLabel(stageCode)}</h2>
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted">{claims.length} verified {claims.length === 1 ? "entry" : "entries"}</span>
           <Link href={`/database?stage=${stageCode}`} className="text-plum-700 hover:underline">Open in database →</Link>

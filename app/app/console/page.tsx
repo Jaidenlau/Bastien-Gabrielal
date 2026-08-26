@@ -77,6 +77,15 @@ export default async function ConsoleHub() {
       icon: svg("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M7 10l5 5 5-5|M12 15V3"),
     },
   ];
+  const insights: Tool[] = [
+    {
+      href: "/console/spend",
+      title: "Spend map",
+      blurb: "Where money goes by stage and category, and what recurs. An internal reference that feeds the advisor.",
+      hint: "Business reference",
+      icon: svg("M3 3v18h18|M7 15l4-4 3 3 5-6"),
+    },
+  ];
   const dev: Tool[] = [
     {
       href: "/console/api",
@@ -147,6 +156,7 @@ export default async function ConsoleHub() {
 
         <Section label="Build the knowledge" sub="Grow the base and keep it trustworthy." tools={build} />
         <Section label="Share it" sub="Get the knowledge out to people and partners." tools={share} />
+        <Section label="Insights" sub="Internal business references, not customer-facing." tools={insights} />
         <Section label="For developers" sub="Plug the knowledge base into other software." tools={dev} />
       </main>
     </>

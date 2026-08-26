@@ -23,6 +23,10 @@ const GROUPS: { label: string; items: { href: string; label: string; badge?: boo
     ],
   },
   {
+    label: "Insights",
+    items: [{ href: "/console/spend", label: "Spend map" }],
+  },
+  {
     label: "Developer",
     items: [{ href: "/console/api", label: "API & embed" }],
   },

@@ -1172,3 +1172,48 @@ export async function getMoments(): Promise<MomentRow[]> {
   try { return await q<MomentRow>(`select name, stage, concern_slug, channel, note from moments order by sort`); }
   catch { return []; }
 }
+
+// =============================================================================
+// Phase 3 — products, the System, and the advisor
+// =============================================================================
+export interface ProductIngredient { name: string; preg: string | null; lact: string | null }
+export interface ProductRow {
+  slug: string; name: string; tagline: string | null; is_kit: boolean; format: string | null;
+  price: number | null; subscription: boolean; stages: string[]; concerns: string[]; hero: boolean;
+  ingredients: ProductIngredient[];
+}
+
+// Full (small) catalogue with each product's ingredients + safety, used by the
+// advisor and the catalogue pages.
+export async function getCatalog(): Promise<ProductRow[]> {
+  try {
+    return await q<ProductRow>(
+      `select p.slug, p.name, p.tagline, p.is_kit, p.format, p.price::float as price, p.subscription,
+              p.stages::text[] as stages, p.concerns, p.hero,
+              coalesce(json_agg(json_build_object('name', i.name, 'preg', i.preg_safety::text, 'lact', i.lactation_safety::text)
+                       order by i.sort) filter (where i.id is not null), '[]') as ingredients
+       from products p
+       left join product_ingredients pi on pi.product_id = p.id
+       left join ingredients i on i.id = pi.ingredient_id
+       group by p.id
+       order by p.is_kit desc, p.sort`
+    );
+  } catch { return []; }
+}
+
+export async function getProduct(slug: string): Promise<ProductRow | null> {
+  try {
+    const [p] = await q<ProductRow>(
+      `select p.slug, p.name, p.tagline, p.is_kit, p.format, p.price::float as price, p.subscription,
+              p.stages::text[] as stages, p.concerns, p.hero,
+              coalesce(json_agg(json_build_object('name', i.name, 'slug', i.slug, 'preg', i.preg_safety::text, 'lact', i.lactation_safety::text)
+                       order by i.sort) filter (where i.id is not null), '[]') as ingredients
+       from products p
+       left join product_ingredients pi on pi.product_id = p.id
+       left join ingredients i on i.id = pi.ingredient_id
+       where p.slug = $1 group by p.id`,
+      [slug]
+    );
+    return p || null;
+  } catch { return null; }
+}

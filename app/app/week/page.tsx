@@ -1,12 +1,14 @@
 import Nav from "@/components/Nav";
 import WeekJourney from "@/components/WeekJourney";
-import { getStageClaimsLite } from "@/lib/data";
+import { getStageClaimsLite, getCatalog, getConcerns } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Week by week" };
 
 export default async function WeekPage() {
-  const claimsByStage = await getStageClaimsLite();
+  const [claimsByStage, catalog, concerns] = await Promise.all([
+    getStageClaimsLite(), getCatalog(), getConcerns(),
+  ]);
   return (
     <>
       <Nav />
@@ -18,12 +20,12 @@ export default async function WeekPage() {
             <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight leading-tight">Where you are, and what to know</h1>
             <p className="mt-2 text-sm text-muted max-w-2xl">
               Enter your due date or slide to your week. We show the verified guidance for that stage, with warning
-              signs pulled to the top.
+              signs pulled to the top, and the plan matched to where you are.
             </p>
           </div>
         </section>
 
-        <WeekJourney claimsByStage={claimsByStage} />
+        <WeekJourney claimsByStage={claimsByStage} catalog={catalog} concerns={concerns} />
       </main>
     </>
   );

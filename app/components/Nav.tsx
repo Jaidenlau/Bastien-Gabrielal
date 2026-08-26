@@ -28,12 +28,12 @@ const GROUPS: { label: string; items: NavLink[]; more?: NavLink[] }[] = [
     label: "For the business",
     items: [
       { href: "/opportunity-map", label: "Opportunity map" },
-      { href: "/spend", label: "Spend map" },
     ],
   },
   {
     label: "Products",
     items: [
+      { href: "/products", label: "The range" },
       { href: "/ingredients", label: "Ingredient Library" },
     ],
   },
