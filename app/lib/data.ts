@@ -1101,3 +1101,74 @@ export async function getConcerns(): Promise<ConcernLite[]> {
     );
   } catch { return []; }
 }
+
+// =============================================================================
+// Phase 2 — the commercial engine (opportunity map, spend map, competitors)
+// =============================================================================
+export interface OppRow {
+  slug: string; name: string; category: string | null; blurb: string | null;
+  desire: number; willingness: number; repeatability: number; whitespace: number; provability: number;
+  score: number; ingredient_count: number; safe_count: number; top_ingredients: string[];
+}
+
+// Concerns ranked by Opportunity Score (product of the five factors), enriched
+// with how buildable each is: how many mapped ingredients are pregnancy-usable.
+export async function getOpportunityMap(): Promise<OppRow[]> {
+  try {
+    return await q<OppRow>(
+      `select c.slug, c.name, c.category, c.blurb,
+              c.desire, c.willingness, c.repeatability, c.whitespace, c.provability,
+              (c.desire*c.willingness*c.repeatability*c.whitespace*c.provability)::int as score,
+              (select count(*) from concern_ingredients ci where ci.concern_id=c.id)::int as ingredient_count,
+              (select count(*) from concern_ingredients ci join ingredients i on i.id=ci.ingredient_id
+                 where ci.concern_id=c.id and i.preg_safety in ('safe','caution'))::int as safe_count,
+              array(select i.name from concern_ingredients ci join ingredients i on i.id=ci.ingredient_id
+                    where ci.concern_id=c.id order by ci.strength desc, i.sort limit 5) as top_ingredients
+       from concerns c order by score desc, c.sort`
+    );
+  } catch { return []; }
+}
+
+export const SPEND_STAGES: { key: string; label: string }[] = [
+  { key: "t1", label: "Tri 1" }, { key: "t2", label: "Tri 2" }, { key: "t3", label: "Tri 3" },
+  { key: "pp_0_6w", label: "0–6 wk" }, { key: "pp_6w_3m", label: "6wk–3mo" }, { key: "pp_3_6m", label: "3–6 mo" },
+  { key: "pp_6_12m", label: "6–12 mo" }, { key: "pp_12_24m", label: "12–24 mo" },
+];
+export interface SpendCategoryRow { slug: string; name: string; recurrence: string | null; cells: Record<string, number> }
+export async function getSpendMap(): Promise<SpendCategoryRow[]> {
+  try {
+    const cats = await q<any>(`select slug, name, recurrence from spend_categories order by sort`);
+    const cells = await q<any>(`select stage, category_slug, spend_index from spend_map`);
+    const byCat: Record<string, Record<string, number>> = {};
+    for (const c of cells) (byCat[c.category_slug] ||= {})[c.stage] = Number(c.spend_index);
+    return cats.map((c) => ({ ...c, cells: byCat[c.slug] || {} }));
+  } catch { return []; }
+}
+
+export interface GridCompetitor {
+  company: string; markets: string[]; categories: string[]; positioning: string | null;
+  format: string | null; price_tier: number | null; subscription: boolean; review_score: number | null;
+  repeatability: string | null; hero_sku: string | null; hero_benefit: string | null; url: string | null;
+}
+export async function getCompetitorGrid(): Promise<GridCompetitor[]> {
+  try {
+    return await q<GridCompetitor>(
+      `select company, markets::text[] as markets, categories, positioning, format,
+              price_tier, subscription, review_score, repeatability, hero_sku, hero_benefit, url
+       from competitors where format is not null
+       order by price_tier desc nulls last, company`
+    );
+  } catch { return []; }
+}
+
+export interface ComplaintRow { gripe: string; design_principle: string | null; frequency: string | null }
+export async function getComplaints(): Promise<ComplaintRow[]> {
+  try { return await q<ComplaintRow>(`select gripe, design_principle, frequency from complaints order by sort`); }
+  catch { return []; }
+}
+
+export interface MomentRow { name: string; stage: string | null; concern_slug: string | null; channel: string | null; note: string | null }
+export async function getMoments(): Promise<MomentRow[]> {
+  try { return await q<MomentRow>(`select name, stage, concern_slug, channel, note from moments order by sort`); }
+  catch { return []; }
+}

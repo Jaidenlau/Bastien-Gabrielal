@@ -4,7 +4,7 @@ import { getCommunityIntelligence, IntelSignal } from "@/lib/data";
 import { MARKETS, topicLabel, marketLabel, TOPIC_LABELS, Market } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Community intelligence" };
+export const metadata = { title: "Trends" };
 
 const VERDICT: Record<string, { label: string; pill: string; dot: string; bar: string }> = {
   supported: { label: "Supported", pill: "bg-strong-bg text-strong-fg", dot: "bg-strong-dot", bar: "bg-strong-dot" },
@@ -38,7 +38,7 @@ export default async function IntelligencePage() {
         {/* Header */}
         <div className="flex items-center gap-2 mb-1">
           <span className="pill bg-plum-100 text-plum-700 text-[11px]">Business view</span>
-          <span className="text-xs uppercase tracking-wide text-muted">Community intelligence</span>
+          <span className="text-xs uppercase tracking-wide text-muted">Trends</span>
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight">What the market is saying</h1>
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-muted">

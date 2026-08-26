@@ -10,15 +10,25 @@ const PRIMARY = [
   { href: "/", label: "Home" },
   { href: "/database", label: "Database" },
 ];
-const GROUPS = [
+type NavLink = { href: string; label: string };
+const GROUPS: { label: string; items: NavLink[]; more?: NavLink[] }[] = [
   {
     label: "Market intelligence",
     items: [
       { href: "/community", label: "Community voice" },
-      { href: "/intelligence", label: "Intelligence" },
+      { href: "/intelligence", label: "Trends" },
+    ],
+    more: [
       { href: "/compare", label: "Compare markets" },
       { href: "/opportunities", label: "Opportunities" },
       { href: "/competitors", label: "Competitors" },
+    ],
+  },
+  {
+    label: "For the business",
+    items: [
+      { href: "/opportunity-map", label: "Opportunity map" },
+      { href: "/spend", label: "Spend map" },
     ],
   },
   {
@@ -43,6 +53,7 @@ export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false); // mobile drawer
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [pending, setPending] = useState(0);
+  const [moreOpen, setMoreOpen] = useState(false); // "More" sub-nav
 
   useEffect(() => { setMenuOpen(false); }, [path]);
 
@@ -81,12 +92,35 @@ export default function Nav() {
         <div className="space-y-0.5">
           {PRIMARY.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.label}</Link>)}
         </div>
-        {GROUPS.map((g) => (
-          <div key={g.label} className="space-y-0.5">
-            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{g.label}</div>
-            {g.items.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.label}</Link>)}
-          </div>
-        ))}
+        {GROUPS.map((g) => {
+          const moreActive = (g.more || []).some((l) => active(l.href));
+          const showMore = moreOpen || moreActive;
+          return (
+            <div key={g.label} className="space-y-0.5">
+              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{g.label}</div>
+              {g.items.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.label}</Link>)}
+              {g.more && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen((o) => !o)}
+                    aria-expanded={showMore}
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-line/50 hover:text-ink"
+                  >
+                    <span>More</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                      className={`transition-transform ${showMore ? "rotate-180" : ""}`} aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                  {showMore && (
+                    <div className="ml-3 space-y-0.5 border-l border-line pl-2">
+                      {g.more.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.label}</Link>)}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
         {authed && (
           <div className="space-y-0.5">
             <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">Team</div>
