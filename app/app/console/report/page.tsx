@@ -1,7 +1,8 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { getReportClaims, ReportClaim } from "@/lib/data";
 import { stageLabel, topicLabel, marketLabel, LIFE_STAGES, Market, isMarket } from "@/lib/types";
 import ReportControls from "@/components/ReportControls";
@@ -14,7 +15,7 @@ const STAGE_ORDER = LIFE_STAGES.map((s) => s.code);
 
 export default async function ReportPage({ searchParams }: { searchParams: { market?: string } }) {
   const email = readSession(cookies().get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) {
+  if (!(await isAdmin(email))) {
     return (
       <>
         <Nav />

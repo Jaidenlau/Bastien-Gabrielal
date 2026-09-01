@@ -1,16 +1,17 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import ExportClient from "@/components/ExportClient";
 import ConsoleTabs from "@/components/ConsoleTabs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Export" };
 
-export default function ExportPage() {
+export default async function ExportPage() {
   const email = readSession(cookies().get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) {
+  if (!(await isAdmin(email))) {
     return (
       <>
         <Nav />

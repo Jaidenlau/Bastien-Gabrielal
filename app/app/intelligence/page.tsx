@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
+import { adminGate } from "@/components/AdminGate";
 import { getCommunityIntelligence, IntelSignal } from "@/lib/data";
 import { MARKETS, topicLabel, marketLabel, TOPIC_LABELS, Market } from "@/lib/types";
 
@@ -24,6 +25,8 @@ function fmtDate(s: string | null) {
 }
 
 export default async function IntelligencePage() {
+  const gate = await adminGate();
+  if (gate) return gate;
   const d = await getCommunityIntelligence();
   const totalVerdicts = d.verdicts.supported + d.verdicts.mixed + d.verdicts.contradicted + d.verdicts.unverified || 1;
   const maxLoud = Math.max(1, ...d.loudest.map((s) => s.observed_count || 0));

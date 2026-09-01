@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
+import { adminGate } from "@/components/AdminGate";
 import { getOpportunityMap, getMoments, getComplaints, OppRow } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,8 @@ function tier(score: number): { label: string; cls: string } {
 }
 
 export default async function OpportunityMapPage() {
+  const gate = await adminGate();
+  if (gate) return gate;
   const [rows, moments, complaints] = await Promise.all([getOpportunityMap(), getMoments(), getComplaints()]);
   const maxScore = Math.max(1, ...rows.map((r) => r.score));
 

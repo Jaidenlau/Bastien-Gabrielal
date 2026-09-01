@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import { adminGate } from "@/components/AdminGate";
 import { getCompetitorGrid } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,8 @@ function formatFamily(f: string | null): string {
 }
 
 export default async function CompetitorsPage() {
+  const gate = await adminGate();
+  if (gate) return gate;
   const rows = await getCompetitorGrid();
 
   // Whitespace signal: how the market clusters by format family.

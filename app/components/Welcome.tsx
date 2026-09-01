@@ -49,13 +49,13 @@ export default function Welcome() {
         <div className="px-6 py-5">
           <h2 className="font-serif text-xl font-semibold tracking-tight">Welcome, here&apos;s how to use it</h2>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
-            A source-checked, evidence-rated knowledge base for pregnancy and postpartum across four markets.
+            A source-checked, evidence-rated knowledge base for pregnancy and postpartum across eight markets.
             Nothing is published unless it&apos;s verified.
           </p>
           <ol className="mt-4 space-y-2.5">
             {[
               ["Browse the database", "Every claim, sourced, dated and rated."],
-              ["Compare the four markets", "See where US, China, EU and Australia diverge."],
+              ["Explore the products", "Ingredients and formats, matched to each stage."],
               ["Ask the assistant", "Type a question, get a plain answer with citations."],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-3">

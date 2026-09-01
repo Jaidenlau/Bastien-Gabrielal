@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { pool } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -18,7 +19,7 @@ function guard(req: NextRequest): string | null {
 // Add a trusted source to the registry.
 export async function POST(req: NextRequest) {
   const email = guard(req);
-  if (!consoleAllowed(email)) return NextResponse.json({ ok: false, error: "Please log in." }, { status: 401 });
+  if (!(await isAdmin(email))) return NextResponse.json({ ok: false, error: "Please log in." }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const publisher = String(b.publisher || "").trim();
   const url = String(b.url || "").trim();
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
 // Update tier / enabled on an existing source.
 export async function PATCH(req: NextRequest) {
   const email = guard(req);
-  if (!consoleAllowed(email)) return NextResponse.json({ ok: false, error: "Please log in." }, { status: 401 });
+  if (!(await isAdmin(email))) return NextResponse.json({ ok: false, error: "Please log in." }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const id = String(b.id || "");
   if (!id) return NextResponse.json({ ok: false, error: "Missing id." }, { status: 400 });

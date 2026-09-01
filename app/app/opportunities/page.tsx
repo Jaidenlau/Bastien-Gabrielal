@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
+import { adminGate } from "@/components/AdminGate";
 import MarketToggle from "@/components/MarketToggle";
 import LensToggle from "@/components/LensToggle";
 import MarketTag from "@/components/MarketTag";
@@ -64,6 +65,8 @@ export default async function OpportunitiesPage({
 }: {
   searchParams: { market?: string; lens?: string };
 }) {
+  const gate = await adminGate();
+  if (gate) return gate;
   const view: Market | null = isMarket(searchParams.market) ? searchParams.market : null;
   const lens = searchParams.lens === "solutions" ? "solutions" : "opportunity";
   const needs = await getNeeds(view);

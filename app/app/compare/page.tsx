@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
+import { adminGate } from "@/components/AdminGate";
 import { getPublishedClaims, getConflictClaimIds } from "@/lib/data";
 import {
   Claim,
@@ -38,6 +39,8 @@ function heatClass(count: number, max: number): string {
 }
 
 export default async function ComparePage() {
+  const gate = await adminGate();
+  if (gate) return gate;
   const [claims, conflictIds] = await Promise.all([getPublishedClaims(null), getConflictClaimIds()]);
 
   // --- Coverage heatmap: stage × market -------------------------------------

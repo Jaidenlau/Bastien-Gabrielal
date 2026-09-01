@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
+import { adminGate } from "@/components/AdminGate";
 import { getMarkets } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,8 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 };
 
 export default async function MarketsPage() {
+  const gate = await adminGate();
+  if (gate) return gate;
   const markets = await getMarkets();
   const live = markets.filter((m) => m.status === "live").length;
   const launching = markets.filter((m) => m.status === "launching").length;

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { q } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -59,7 +60,7 @@ async function rowsFor(type: string, market: string | null): Promise<any[]> {
 
 export async function GET(req: NextRequest) {
   const email = readSession(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) return NextResponse.json({ error: "Please log in." }, { status: 401 });
+  if (!(await isAdmin(email))) return NextResponse.json({ error: "Please log in." }, { status: 401 });
 
   const sp = req.nextUrl.searchParams;
   const type = ["claims", "community", "sources"].includes(sp.get("type") || "") ? sp.get("type")! : "claims";

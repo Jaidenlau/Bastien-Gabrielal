@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { pool } from "@/lib/db";
 import { getPendingCount } from "@/lib/data";
 
@@ -9,14 +10,14 @@ export const dynamic = "force-dynamic";
 // GET → the pending count (drives the nav badge and the tabs).
 export async function GET(req: NextRequest) {
   const email = readSession(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) return NextResponse.json({ count: 0 });
+  if (!(await isAdmin(email))) return NextResponse.json({ count: 0 });
   return NextResponse.json({ count: await getPendingCount() });
 }
 
 // POST { kind, id, action } → approve or reject one item.
 export async function POST(req: NextRequest) {
   const email = readSession(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) return NextResponse.json({ ok: false, error: "Please log in." }, { status: 401 });
+  if (!(await isAdmin(email))) return NextResponse.json({ ok: false, error: "Please log in." }, { status: 401 });
   const { kind, id, action } = (await req.json().catch(() => ({}))) as { kind?: string; id?: string; action?: string };
   if (!id || (action !== "approve" && action !== "reject")) {
     return NextResponse.json({ ok: false, error: "Bad request." }, { status: 400 });

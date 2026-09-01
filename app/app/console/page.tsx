@@ -1,7 +1,8 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { getContentHealth, getRegistryStats, getPendingCount } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ function svg(d: string) {
 
 export default async function ConsoleHub() {
   const email = readSession(cookies().get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) {
+  if (!(await isAdmin(email))) {
     return (
       <>
         <Nav />

@@ -1,16 +1,17 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import ConsoleClient from "@/components/ConsoleClient";
 import ConsoleTabs from "@/components/ConsoleTabs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ingest" };
 
-export default function IngestPage() {
+export default async function IngestPage() {
   const email = readSession(cookies().get(SESSION_COOKIE)?.value);
-  const allowed = consoleAllowed(email);
+  const allowed = await isAdmin(email);
 
   return (
     <>

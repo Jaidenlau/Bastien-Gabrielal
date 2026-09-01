@@ -2,8 +2,8 @@
 // - Navigations: network-first, fall back to cache, then an offline page.
 // - Static assets: stale-while-revalidate.
 // - API calls are never cached (always live).
-const CACHE = "whkb-v4";
-const CORE = ["/", "/database", "/week", "/warning-signs", "/glossary", "/offline"];
+const CACHE = "whkb-v5";
+const CORE = ["/", "/database", "/week", "/warning-signs", "/offline"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

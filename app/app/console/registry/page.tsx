@@ -1,7 +1,8 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { getSourceRegistry, getRegistryStats } from "@/lib/data";
 import RegistryClient from "@/components/RegistryClient";
 import ConsoleTabs from "@/components/ConsoleTabs";
@@ -11,7 +12,7 @@ export const metadata = { title: "Source registry" };
 
 export default async function RegistryPage() {
   const email = readSession(cookies().get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) {
+  if (!(await isAdmin(email))) {
     return (
       <>
         <Nav />

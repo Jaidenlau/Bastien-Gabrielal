@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { ingestSource } from "@/lib/console_ingest";
 
 export const runtime = "nodejs";
@@ -8,7 +9,7 @@ export const maxDuration = 300; // the pipeline makes several LLM calls per sour
 
 export async function POST(req: NextRequest) {
   const email = readSession(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) {
+  if (!(await isAdmin(email))) {
     return NextResponse.json({ ok: false, error: "Please log in to use the ingest console." }, { status: 401 });
   }
   const body = await req.json().catch(() => ({}));

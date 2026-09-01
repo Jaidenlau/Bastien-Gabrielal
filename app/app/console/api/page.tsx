@@ -1,7 +1,8 @@
 import Nav from "@/components/Nav";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { listApiKeys } from "@/lib/apikeys";
 import ApiKeysClient from "@/components/ApiKeysClient";
 import ConsoleTabs from "@/components/ConsoleTabs";
@@ -12,7 +13,7 @@ export const metadata = { title: "API & embed" };
 
 export default async function ApiPage() {
   const email = readSession(cookies().get(SESSION_COOKIE)?.value);
-  if (!consoleAllowed(email)) {
+  if (!(await isAdmin(email))) {
     return (
       <>
         <Nav />

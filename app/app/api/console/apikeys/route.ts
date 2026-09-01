@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readSession, SESSION_COOKIE, consoleAllowed } from "@/lib/auth";
+import { readSession, SESSION_COOKIE } from "@/lib/auth";
+import { isAdmin } from "@/lib/roles";
 import { createApiKey, listApiKeys, revokeApiKey } from "@/lib/apikeys";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function guard(req: NextRequest): string | null {
+async function guard(req: NextRequest): Promise<string | null> {
   const email = readSession(req.cookies.get(SESSION_COOKIE)?.value);
-  return consoleAllowed(email) ? email : null;
+  return (await isAdmin(email)) ? email : null;
 }
 
 export async function GET(req: NextRequest) {
-  if (!guard(req)) return NextResponse.json({ error: "Please log in." }, { status: 401 });
+  if (!(await guard(req))) return NextResponse.json({ error: "Please log in." }, { status: 401 });
   return NextResponse.json({ keys: await listApiKeys() });
 }
 
 export async function POST(req: NextRequest) {
-  const email = guard(req);
+  const email = await guard(req);
   if (!email) return NextResponse.json({ error: "Please log in." }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const label = String(b.label || "").trim() || "Untitled key";
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!guard(req)) return NextResponse.json({ error: "Please log in." }, { status: 401 });
+  if (!(await guard(req))) return NextResponse.json({ error: "Please log in." }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   if (!b.id) return NextResponse.json({ ok: false, error: "Missing id." }, { status: 400 });
   try {
