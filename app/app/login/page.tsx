@@ -4,9 +4,7 @@ import { useState } from "react";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [identifier, setIdentifier] = useState(""); // username or email (sign in)
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -16,13 +14,10 @@ export default function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      const payload = mode === "signup"
-        ? { email, username, password }
-        : { identifier, password };
       const res = await fetch(`/api/auth/${mode === "signup" ? "signup" : "login"}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -58,35 +53,15 @@ export default function LoginPage() {
           </p>
 
           <form onSubmit={submit} className="space-y-3">
-            {mode === "signin" ? (
-              <input
-                type="text"
-                required
-                autoComplete="username"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Username or email"
-                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-plum-400"
-              />
-            ) : (
-              <>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email"
-                  className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-plum-400"
-                />
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username (optional)"
-                  className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-plum-400"
-                />
-              </>
-            )}
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-[15px] outline-none focus:border-plum-400"
+            />
             <input
               type="password"
               required
