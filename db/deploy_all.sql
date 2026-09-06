@@ -2607,3 +2607,162 @@ insert into users (id, email, username, pass_hash, role) values
   ('f0000000-0000-0000-0000-000000000002','gabriella@bg.com',null,'64a7915abfb3a7fdd51bcc0a99258382:06c3d50d0268db8da58fcd1cdf336c0df099ad7f5c404039558d19a85088903e96376906467d28d020e8aa554c9765dab1b97c711210b89651428f59ce8658ad','admin'),
   ('f0000000-0000-0000-0000-000000000003','jaidenlauckhk@gmail.com',null,'85db5326c02015e3e44aa0dccf7ee50f:9afea5b74e5d213123df2d78f17ff6c4bf46fc4167074f61d127190a5de40c0af3ea53039e0c53896adcf871ef6fcdc584bc0c0f20c4034fb34c45aa124d954e','admin')
 on conflict (email) do update set role = 'admin', username = null;
+
+-- ===== 0015: competitor products (schema) =====
+-- =============================================================================
+-- Migration 0015 — competitor product catalogs
+-- =============================================================================
+-- Turns the competitor landscape from a flat list of brand names into a
+-- clickable catalog: for each competitor, the actual products and bundles they
+-- sell, with price, popularity (reviews as a directional proxy), what's inside,
+-- the nutritional value, and the consumer-health benefit. Additive + idempotent.
+-- =============================================================================
+
+-- A short "who they are" summary for each brand (homepage is the existing url).
+alter table competitors add column if not exists about text;
+
+create table if not exists competitor_products (
+  id             uuid primary key,
+  competitor_id  uuid not null references competitors(id) on delete cascade,
+  name           text not null,
+  kind           text not null default 'product',   -- 'product' | 'bundle'
+  format         text,                               -- capsules, powder, tea, kit…
+  price          numeric,                            -- headline price, directional
+  currency       text default 'USD',
+  size           text,                               -- "60 capsules · 30-day supply"
+  rating         numeric,                            -- star rating (0–5)
+  review_count   integer,                            -- popularity proxy, directional
+  popularity     text,                               -- human label e.g. "Best-seller"
+  nutrition      text,                               -- what's in it / nutritional value
+  benefit        text,                               -- how it helps the consumer's health
+  key_ingredients text[] default '{}',               -- headline ingredients
+  contents       text[] default '{}',                -- for bundles: what's inside
+  url            text,                               -- product page link
+  sort           integer not null default 0
+);
+create index if not exists competitor_products_competitor_idx on competitor_products (competitor_id, sort);
+
+-- ===== 0025: competitor products (seed) =====
+-- =============================================================================
+-- Seed 0025 — competitor product catalogs (ADDITIVE, idempotent)
+-- =============================================================================
+-- A short "who they are" for each brand, then the products and bundles they
+-- sell: price, popularity (reviews as a directional proxy), what's inside, the
+-- nutritional value, and the consumer-health benefit. Figures are directional
+-- competitive-intelligence estimates, not the companies' official numbers.
+-- =============================================================================
+
+-- --- Brand summaries ---------------------------------------------------------
+update competitors set about = 'OB-GYN-founded prenatal brand built around stage-specific daily vitamin packs, so the formula changes as pregnancy progresses. Strong clinical positioning and a loyal subscription base.' where id='e2000000-0000-0000-0000-000000000001';
+update competitors set about = 'Practitioner-grade prenatal nutrition designed to hit the fuller doses standard prenatals skip. Sold as a system of multi, omega, protein and probiotics rather than a single pill.' where id='e2000000-0000-0000-0000-000000000002';
+update competitors set about = 'Direct-to-consumer vitamin brand known for traceable, transparent sourcing and a gentle two-capsule prenatal. Design-led and heavily subscription-driven.' where id='e2000000-0000-0000-0000-000000000003';
+update competitors set about = 'Dietitian-formulated, comprehensive prenatal with an unusually high choline dose and iron kept separate. Positioned as the most complete formula on the shelf.' where id='e2000000-0000-0000-0000-000000000004';
+update competitors set about = 'Frozen custom smoothie bites targeted at specific pregnancy and postpartum symptoms — nausea, energy, lactation — delivered on subscription.' where id='e2000000-0000-0000-0000-000000000005';
+update competitors set about = 'Postpartum-first nutrition brand centred on a lactation protein powder and functional snacks that replenish nutrients depleted by birth and breastfeeding.' where id='e2000000-0000-0000-0000-000000000006';
+update competitors set about = 'Postpartum physical-recovery essentials — peri bottles, healing pads, disposable underwear — that made unglamorous after-birth care mainstream. Care products, not nutrition.' where id='e2000000-0000-0000-0000-000000000007';
+update competitors set about = 'Evidence-based postpartum recovery kits and education, bundling the physical-recovery items a new mother actually needs with clear guidance.' where id='e2000000-0000-0000-0000-000000000008';
+update competitors set about = 'Herbal lactation specialist offering fenugreek-free galactagogue capsules for mothers working to establish or increase milk supply.' where id='e2000000-0000-0000-0000-000000000009';
+update competitors set about = 'Broad women''s-wellness range spanning teas, capsules and gummies, with an accessible price point and a strong pregnancy and nausea line.' where id='e2000000-0000-0000-0000-00000000000a';
+update competitors set about = 'TCM-informed herbal brand formulating concentrated liquid tinctures for hormonal and cycle support, including a postpartum recovery line.' where id='e2000000-0000-0000-0000-00000000000b';
+update competitors set about = 'Beauty-from-within supplement brand best known for hair, skin and nail gummies and capsules. Not pregnancy-specific but heavily used postpartum.' where id='e2000000-0000-0000-0000-00000000000c';
+update competitors set about = 'Clinically studied nutraceutical hair-growth brand with a dedicated postpartum formula aimed at the hair shedding that follows birth.' where id='e2000000-0000-0000-0000-00000000000d';
+update competitors set about = 'Premium, design-forward supplement brand using liposomal delivery for higher absorption, positioned at the luxury end of the market.' where id='e2000000-0000-0000-0000-00000000000e';
+update competitors set about = 'Adaptogen-led beauty and wellness brand blending herbs like ashwagandha into hair, calm and skin formulas.' where id='e2000000-0000-0000-0000-00000000000f';
+update competitors set about = 'Organic, vegan, plant-based supplement brand offering wholefood prenatal and gut formulas for the clean-label shopper.' where id='e2000000-0000-0000-0000-000000000010';
+update competitors set about = 'Science-first synbiotic (probiotic + prebiotic) brand. Not maternal-specific, but gut health is a growing pregnancy and postpartum concern.' where id='e2000000-0000-0000-0000-000000000011';
+update competitors set about = 'Liquid and gummy vitamin brand built for people who struggle to swallow pills, with accessible prenatal and postnatal options.' where id='e2000000-0000-0000-0000-000000000012';
+update competitors set about = 'Gut-and-skin wellness brand with flavoured functional powders aimed at everyday digestive and skin health.' where id='e2000000-0000-0000-0000-000000000013';
+update competitors set about = 'Plant-based hormonal-support brand focused on perimenopause and menopause symptoms through tinctures and gummies.' where id='e2000000-0000-0000-0000-000000000014';
+update competitors set about = 'UK menopause-support brand combining probiotics with phytoestrogens and micronutrients for the menopause transition.' where id='e2000000-0000-0000-0000-000000000015';
+update competitors set about = 'Long-established herbal heritage brand with a herbal lactation-support line rooted in traditional botanicals.' where id='e2000000-0000-0000-0000-000000000016';
+update competitors set about = 'Prenatal brand built for both parents, pairing a comprehensive maternal prenatal with a male-fertility formula and an omega add-on.' where id='e2000000-0000-0000-0000-000000000017';
+update competitors set about = 'Science-backed natural-remedy brand offering clean, targeted symptom relief including a pregnancy-friendly nausea formula.' where id='e2000000-0000-0000-0000-000000000018';
+update competitors set about = 'Australian beauty-through-gut-health brand using fermented superfood powders for skin and digestive wellbeing.' where id='e2000000-0000-0000-0000-000000000019';
+update competitors set about = 'Australian marine-collagen brand centred on a daily flavourless collagen sachet for skin, hair and nails.' where id='e2000000-0000-0000-0000-00000000001a';
+update competitors set about = 'Australian practitioner-formulated vitamin brand with a hero hair-and-energy formula and a large social following.' where id='e2000000-0000-0000-0000-00000000001b';
+update competitors set about = 'Australian end-to-end reproductive-care brand spanning contraception, fertility, prenatal and postpartum in one subscription ecosystem.' where id='e2000000-0000-0000-0000-00000000001c';
+update competitors set about = 'Australian pregnancy-nutrition brand focused on a pregnancy-safe protein powder for mothers struggling to meet protein needs.' where id='e2000000-0000-0000-0000-00000000001d';
+update competitors set about = 'European prenatal-nutrition brand offering a comprehensive prenatal complex for the EU market.' where id='e2000000-0000-0000-0000-00000000001e';
+
+-- --- Products & packages -----------------------------------------------------
+insert into competitor_products (id, competitor_id, name, kind, format, price, currency, size, rating, review_count, popularity, nutrition, benefit, key_ingredients, contents, url, sort) values
+-- Perelel
+('e2100000-0000-0000-0001-000000000001','e2000000-0000-0000-0000-000000000001','2nd + 3rd Trimester Prenatal Pack','product','daily capsule pack',59.85,'USD','30 daily packs · 5 capsules/day',4.7,9000,'Best-seller','Five-capsule daily pack: methylated folate (1360mcg DFE), DHA 260mg, choline, chelated iron, vitamin D3.','Stage-matched nutrition that supports fetal brain and eye development and maternal energy in later pregnancy.','{Methylfolate,DHA,Choline,"Chelated iron","Vitamin D3"}','{}','https://perelelhealth.com',1),
+('e2100000-0000-0000-0001-000000000002','e2000000-0000-0000-0000-000000000001','The Nursing Postnatal Pack','product','daily capsule pack',59.85,'USD','30 daily packs · 5 capsules/day',4.7,3200,null,'Postnatal daily pack with DHA, choline, vitamin D and lactation-supportive micronutrients.','Replenishes nutrients lost through birth and breastfeeding and supports milk quality and mood.','{DHA,Choline,"Vitamin D","B vitamins"}','{}','https://perelelhealth.com',2),
+('e2100000-0000-0000-0001-000000000003','e2000000-0000-0000-0000-000000000001','Trimester Prep Bundle','bundle','multi-product kit',149.00,'USD','3-product starter bundle',4.7,1500,null,'Bundles the stage prenatal pack with omega DHA and a calming/sleep add-on.','A one-box start for a new pregnancy covering core vitamins, omega-3 and rest.','{}','{"Trimester Prenatal Pack","Omega DHA","Calm/Sleep support"}','https://perelelhealth.com',3),
+-- Needed
+('e2100000-0000-0000-0002-000000000001','e2000000-0000-0000-0000-000000000002','Prenatal Multi','product','capsules',54.99,'USD','240 capsules · 8/day · 30 days',4.8,6000,'Practitioner favourite','Full-dose prenatal: methylfolate, choline 400mg, chelated iron, vitamin D 4000 IU, 25+ nutrients.','Fills the gaps standard one-pill prenatals miss, supporting development, energy and iron status.','{Methylfolate,Choline,"Chelated iron","Vitamin D 4000IU"}','{}','https://thisisneeded.com',1),
+('e2100000-0000-0000-0002-000000000002','e2000000-0000-0000-0000-000000000002','Prenatal Multi Powder','product','powder',54.99,'USD','30 servings',4.7,1800,null,'Same full-spectrum prenatal nutrition in a mixable citrus powder for pill-averse users.','Prenatal coverage without capsules, easier during first-trimester nausea.','{Methylfolate,Choline,"Vitamin D","Chelated iron"}','{}','https://thisisneeded.com',2),
+('e2100000-0000-0000-0002-000000000003','e2000000-0000-0000-0000-000000000002','Complete Prenatal Plan','bundle','multi-product subscription',179.00,'USD','4-product monthly plan',4.8,2400,'Flagship system','Prenatal multi, omega-3 (DHA+EPA), collagen protein and a pre/probiotic in one plan.','Covers vitamins, omega-3, protein and gut health together — the full "system" pitch.','{}','{"Prenatal Multi","Omega-3","Collagen Protein","Pre/Probiotic"}','https://thisisneeded.com',3),
+-- Ritual
+('e2100000-0000-0000-0003-000000000001','e2000000-0000-0000-0000-000000000003','Essential Prenatal','product','capsules',39.99,'USD','60 capsules · 2/day · 30 days',4.4,12000,'Category best-seller','Delayed-release, minty two-capsule prenatal: methylfolate 1000mcg, vegan omega-3 DHA 350mg, choline 55mg, vitamin D.','12 traceable nutrients in a gentle, no-nausea capsule for everyday prenatal coverage.','{Methylfolate,"Omega-3 DHA",Choline,"Vitamin D"}','{}','https://ritual.com',1),
+('e2100000-0000-0000-0003-000000000002','e2000000-0000-0000-0000-000000000003','Essential Protein Pregnancy & Postpartum','product','powder',39.00,'USD','16 servings',4.3,2100,null,'20g plant protein per serving plus choline, in vanilla.','Helps mothers hit protein targets in pregnancy and postpartum recovery.','{"Plant protein",Choline}','{}','https://ritual.com',2),
+-- FullWell
+('e2100000-0000-0000-0004-000000000001','e2000000-0000-0000-0000-000000000004','Prenatal Multivitamin','product','capsules',54.95,'USD','180 capsules · 8/day · 22 days',4.7,5000,'High-choline leader','Comprehensive prenatal: 600mg choline, vitamin D 4000 IU, methylfolate; iron sold separately.','One of the highest choline doses available, supporting fetal brain development.','{Choline,"Vitamin D 4000IU",Methylfolate}','{}','https://fullwellfertility.com',1),
+('e2100000-0000-0000-0004-000000000002','e2000000-0000-0000-0000-000000000004','Prenatal Daily Wellness Box','bundle','multi-product kit',129.00,'USD','3-product kit',4.7,900,null,'Prenatal multi, omega DHA and a magnesium cocoa drink.','Rounds out the prenatal with omega-3 and magnesium for sleep and cramps.','{}','{"Prenatal Multivitamin","Omega DHA","Magnesium Cocoa"}','https://fullwellfertility.com',2),
+-- Bumpin Blends
+('e2100000-0000-0000-0005-000000000001','e2000000-0000-0000-0000-000000000005','Custom Smoothie Bites','product','frozen smoothie bites',96.00,'USD','24 bites · ~4/week plan',4.6,3500,'Symptom-personalised','Real fruit and vegetable smoothie bites fortified with functional add-ins like ginger, ashwagandha and flax.','Targets a chosen symptom — nausea, energy, lactation — with food rather than pills.','{Ginger,Ashwagandha,Flaxseed,"Leafy greens"}','{}','https://bumpinblends.com',1),
+-- Majka
+('e2100000-0000-0000-0006-000000000001','e2000000-0000-0000-0000-000000000006','Nourishing Lactation Protein','product','powder',79.99,'USD','30 servings',4.5,4200,'Postpartum best-seller','Plant protein with 20+ superfoods and fenugreek-free lactation herbs (milk thistle, shatavari); greens and adaptogens.','Replenishes postpartum nutrient stores and supports milk supply and energy.','{"Plant protein","Milk thistle",Shatavari,Adaptogens}','{}','https://mymajka.com',1),
+('e2100000-0000-0000-0006-000000000002','e2000000-0000-0000-0000-000000000006','Lactation Bites','product','snack bites',36.00,'USD','1 tub',4.5,1200,null,'Oat-based lactation snack with brewer''s yeast, flax and galactagogue herbs.','A grab-and-go snack to support milk supply between feeds.','{"Brewer''s yeast",Flaxseed,Oats}','{}','https://mymajka.com',2),
+('e2100000-0000-0000-0006-000000000003','e2000000-0000-0000-0000-000000000006','Postpartum Recovery Bundle','bundle','multi-product kit',139.00,'USD','3-product kit',4.6,700,null,'Lactation protein, lactation bites and a hydration/electrolyte add-on.','A postpartum nourishment kit for the fourth trimester.','{}','{"Lactation Protein","Lactation Bites","Hydration mix"}','https://mymajka.com',3),
+-- Frida Mom
+('e2100000-0000-0000-0007-000000000001','e2000000-0000-0000-0000-000000000007','Postpartum Recovery Kit','bundle','physical care kit',44.99,'USD','1 kit',4.6,8000,'Category-defining','Not a supplement — physical after-birth recovery items.','Eases physical recovery after vaginal birth in the first weeks.','{}','{"Peri bottle","Disposable underwear","Instant ice maxi pads","Perineal foam"}','https://frida.com',1),
+('e2100000-0000-0000-0007-000000000002','e2000000-0000-0000-0000-000000000007','Instant Ice Maxi Pads','product','postpartum pads',18.99,'USD','24 pads',4.7,5600,null,'Absorbent maxi pads with a built-in instant cold pack.','Soothes and reduces swelling after delivery.','{}','{}','https://frida.com',2),
+-- Bodily
+('e2100000-0000-0000-0008-000000000001','e2000000-0000-0000-0000-000000000008','C-Section Ready Bundle','bundle','physical care kit',118.00,'USD','1 kit',4.5,1100,null,'Physical C-section recovery items plus an evidence-based guide.','Supports incision care and comfortable recovery after a caesarean.','{}','{"Recovery underwear","Silicone scar care","Recovery guide"}','https://bodily.com',1),
+('e2100000-0000-0000-0008-000000000002','e2000000-0000-0000-0000-000000000008','The 90 Day Plan','bundle','education + care kit',95.00,'USD','1 kit',4.5,600,null,'Curated recovery essentials paired with a structured first-90-days plan.','Guides a new mother through physical recovery with the right items at the right time.','{}','{"Recovery essentials","90-day guide"}','https://bodily.com',2),
+-- Legendairy Milk
+('e2100000-0000-0000-0009-000000000001','e2000000-0000-0000-0000-000000000009','Liquid Gold','product','capsules',28.95,'USD','120 capsules',4.4,7000,'Lactation best-seller','Fenugreek-free galactagogue blend: moringa, shatavari, goat''s rue.','Supports mothers working to establish or increase milk supply.','{Moringa,Shatavari,"Goat''s rue"}','{}','https://legendairymilk.com',1),
+('e2100000-0000-0000-0009-000000000002','e2000000-0000-0000-0000-000000000009','Sunflower Lecithin','product','capsules',15.95,'USD','180 capsules',4.6,3000,null,'Sunflower-derived lecithin.','Helps prevent clogged milk ducts during breastfeeding.','{"Sunflower lecithin"}','{}','https://legendairymilk.com',2),
+-- Pink Stork
+('e2100000-0000-0000-000a-000000000001','e2000000-0000-0000-0000-00000000000a','Morning Sickness Tea','product','tea',13.99,'USD','30 cups',4.3,15000,'Volume best-seller','Caffeine-free herbal tea: ginger, peppermint, red raspberry leaf.','Eases first-trimester nausea and settles the stomach.','{Ginger,Peppermint,"Red raspberry leaf"}','{}','https://pinkstork.com',1),
+('e2100000-0000-0000-000a-000000000002','e2000000-0000-0000-0000-00000000000a','Total Prenatal + DHA','product','capsules',25.00,'USD','60 capsules · 30 days',4.3,4000,null,'Prenatal multivitamin with methylfolate, iron and DHA.','Accessible everyday prenatal coverage at a low price point.','{Methylfolate,Iron,DHA}','{}','https://pinkstork.com',2),
+-- Elix
+('e2100000-0000-0000-000b-000000000001','e2000000-0000-0000-0000-00000000000b','Cycle Balance','product','liquid tincture',60.00,'USD','30 servings',4.4,1400,null,'Concentrated TCM herbal decoction (dong quai, white peony and others).','Traditional hormonal and menstrual-cycle support.','{"Dong quai","White peony","TCM herbs"}','{}','https://elixhealing.com',1),
+('e2100000-0000-0000-000b-000000000002','e2000000-0000-0000-0000-00000000000b','The Postpartum Restore','product','liquid tincture',65.00,'USD','30 servings',4.4,600,'TCM postpartum','Concentrated postpartum recovery herbs in the TCM tradition.','Traditional replenishment for the postpartum ("confinement") window.','{"TCM postpartum herbs",Dang gui,"Astragalus"}','{}','https://elixhealing.com',2),
+-- HUM Nutrition
+('e2100000-0000-0000-000c-000000000001','e2000000-0000-0000-0000-00000000000c','Hair Sweet Hair','product','gummies',26.00,'USD','60 gummies · 30 days',4.4,9000,'Best-seller','Biotin, folic acid, zinc, PABA and fo-ti in a berry gummy.','Supports hair strength and growth, popular for postpartum shedding.','{Biotin,Zinc,Folate,"Fo-ti"}','{}','https://humnutrition.com',1),
+-- Nutrafol
+('e2100000-0000-0000-000d-000000000001','e2000000-0000-0000-0000-00000000000d','Postpartum Hair Growth','product','capsules',79.00,'USD','120 capsules · 30 days',4.5,5000,'Clinically studied','Nutraceutical blend: marine collagen, biotin, ashwagandha and postpartum-appropriate botanicals (breastfeeding-friendly).','Targets the hormonal hair shedding that peaks a few months postpartum.','{"Marine collagen",Biotin,Ashwagandha}','{}','https://nutrafol.com',1),
+-- Cymbiotika
+('e2100000-0000-0000-000e-000000000001','e2000000-0000-0000-0000-00000000000e','Liposomal Vitamin C','product','liposomal pouch',62.00,'USD','30 pouches',4.5,3000,'Premium hero','Liposomal vitamin C for enhanced absorption, in a citrus gel.','High-absorption immune and collagen support.','{"Liposomal vitamin C"}','{}','https://cymbiotika.com',1),
+('e2100000-0000-0000-000e-000000000002','e2000000-0000-0000-0000-00000000000e','Omega DHA','product','liquid',65.00,'USD','30 servings',4.5,900,null,'High-purity algal or fish DHA/EPA omega-3.','Supports maternal and fetal brain and eye development.','{"Omega-3 DHA","Omega-3 EPA"}','{}','https://cymbiotika.com',2),
+-- Moon Juice
+('e2100000-0000-0000-000f-000000000001','e2000000-0000-0000-0000-00000000000f','SuperHair','product','capsules',60.00,'USD','120 capsules · 30 days',4.3,2500,null,'Biotin, ashwagandha, kelp and a vitamin/mineral blend.','Adaptogen-led support for hair health and stress.','{Biotin,Ashwagandha,Kelp}','{}','https://moonjuice.com',1),
+('e2100000-0000-0000-000f-000000000002','e2000000-0000-0000-0000-00000000000f','Magnesi-Om','product','powder',42.00,'USD','30 servings',4.4,6000,'Best-seller','Magnesium (three forms) with L-theanine in a berry powder.','Supports calm, sleep and regularity — popular in pregnancy and postpartum.','{Magnesium,L-theanine}','{}','https://moonjuice.com',2),
+-- Ora Organic
+('e2100000-0000-0000-0010-000000000001','e2000000-0000-0000-0000-000000000010','Prenatal Vitamin','product','capsules',39.99,'USD','90 capsules · 30 days',4.4,1600,null,'Organic wholefood-based prenatal with methylfolate and algal DHA; vegan.','A clean-label, vegan prenatal for the organic shopper.','{Methylfolate,"Algal DHA","Wholefood vitamins"}','{}','https://ora.organic',1),
+-- Seed
+('e2100000-0000-0000-0011-000000000001','e2000000-0000-0000-0000-000000000011','DS-01 Daily Synbiotic','product','capsules',49.99,'USD','60 capsules · 30 days',4.3,8000,'Category leader','24 clinically studied probiotic strains plus a polyphenol prebiotic, in a two-in-one capsule.','Supports digestion, gut-barrier and regularity — a growing pregnancy concern.','{"Probiotic strains","Prebiotic polyphenols"}','{}','https://seed.com',1),
+-- MaryRuth Organics
+('e2100000-0000-0000-0012-000000000001','e2000000-0000-0000-0000-000000000012','Prenatal Liquid Multivitamin','product','liquid',39.95,'USD','30 servings',4.5,4000,null,'Liquid prenatal with folate, methylated B vitamins and minerals.','Easy-to-take prenatal for people who cannot swallow capsules.','{Folate,"B vitamins",Minerals}','{}','https://maryruthorganics.com',1),
+('e2100000-0000-0000-0012-000000000002','e2000000-0000-0000-0000-000000000012','Prenatal & Postnatal Gummies','product','gummies',29.95,'USD','60 gummies',4.5,2600,null,'Vegan prenatal/postnatal gummy with folate and key vitamins (no iron).','A gentle gummy option across pregnancy and postpartum.','{Folate,"Vitamin D",Iodine}','{}','https://maryruthorganics.com',2),
+-- Blume
+('e2100000-0000-0000-0013-000000000001','e2000000-0000-0000-0000-000000000013','SuperBelly','product','powder',36.00,'USD','30 servings',4.3,3000,null,'Prebiotics, probiotics and apple cider vinegar in flavoured sachets.','Everyday gut and skin support in a drink.','{Prebiotics,Probiotics,"Apple cider vinegar"}','{}','https://blume.com',1),
+-- Wile
+('e2100000-0000-0000-0014-000000000001','e2000000-0000-0000-0000-000000000014','Hot Flash + Day Sweats','product','tincture',36.00,'USD','30 servings',4.2,900,null,'Plant-based herbal tincture for vasomotor symptoms.','Traditional support for perimenopausal hot flashes.','{"Herbal blend"}','{}','https://wilewomen.com',1),
+-- The Better Menopause
+('e2100000-0000-0000-0015-000000000001','e2000000-0000-0000-0000-000000000015','Meno Multi','product','capsules',34.99,'GBP','60 capsules · 30 days',4.4,1200,null,'Live cultures plus phytoestrogens and menopause-relevant micronutrients.','Combined gut and hormonal support for the menopause transition.','{Probiotics,Phytoestrogens,"B vitamins"}','{}','https://thebettermenopause.com',1),
+-- Gaia Herbs
+('e2100000-0000-0000-0016-000000000001','e2000000-0000-0000-0000-000000000016','Lactate Support','product','capsules',24.99,'USD','60 capsules',4.4,2000,null,'Traditional herbal galactagogue blend: fenugreek, milk thistle, fennel.','Herbal support for breastfeeding milk supply.','{Fenugreek,"Milk thistle",Fennel}','{}','https://gaiaherbs.com',1),
+-- WeNatal
+('e2100000-0000-0000-0017-000000000001','e2000000-0000-0000-0000-000000000017','WeNatal for Her','product','capsules',54.99,'USD','60 capsules · 30 days',4.7,4500,'Flagship','Comprehensive prenatal: methylfolate, chelated iron, choline, vitamin D 4000 IU, 20+ nutrients.','Full-spectrum maternal prenatal covering development and iron status.','{Methylfolate,"Chelated iron",Choline,"Vitamin D 4000IU"}','{}','https://wenatal.com',1),
+('e2100000-0000-0000-0017-000000000002','e2000000-0000-0000-0000-000000000017','WeNatal for Him','product','capsules',54.99,'USD','60 capsules · 30 days',4.7,2800,null,'Male-fertility antioxidants: CoQ10, zinc, selenium, folate.','Supports sperm quality — the other half of conception.','{CoQ10,Zinc,Selenium,Folate}','{}','https://wenatal.com',2),
+('e2100000-0000-0000-0017-000000000003','e2000000-0000-0000-0000-000000000017','The Complete Prenatal Bundle','bundle','multi-product kit',99.00,'USD','2-product kit',4.7,1600,'Popular bundle','Pairs the maternal prenatal with an omega-3 DHA+EPA fish oil.','Vitamins and omega-3 together in one subscription.','{}','{"WeNatal for Her","Omega DHA+EPA Fish Oil"}','https://wenatal.com',3),
+-- Hilma
+('e2100000-0000-0000-0018-000000000001','e2000000-0000-0000-0000-000000000018','Nausea Relief','product','capsules',18.00,'USD','30 capsules',4.3,2200,null,'Ginger, vitamin B6 and spearmint.','Clean, drug-free relief for pregnancy nausea.','{Ginger,"Vitamin B6",Spearmint}','{}','https://hilma.co',1),
+-- The Beauty Chef
+('e2100000-0000-0000-0019-000000000001','e2000000-0000-0000-0000-000000000019','GLOW Inner Beauty Essential','product','powder',69.00,'AUD','30 servings',4.5,3000,'Hero','Fermented superfoods, prebiotics and probiotics in a berry powder.','Supports skin radiance through gut health.','{"Fermented superfoods",Probiotics,Prebiotics}','{}','https://thebeautychef.com',1),
+-- Vida Glow
+('e2100000-0000-0000-001a-000000000001','e2000000-0000-0000-0000-00000000001a','Natural Marine Collagen','product','powder sachet',55.00,'AUD','30 sachets',4.5,12000,'Best-seller','Hydrolysed marine collagen peptides, flavourless.','A daily collagen ritual for skin, hair and nails.','{"Marine collagen peptides"}','{}','https://vidaglow.com',1),
+-- JSHealth
+('e2100000-0000-0000-001b-000000000001','e2000000-0000-0000-0000-00000000001b','Hair + Energy','product','capsules',44.99,'AUD','60 capsules · 30 days',4.6,20000,'Viral best-seller','Iodine, zinc, biotin and a herbal blend.','Supports hair strength and everyday energy.','{Iodine,Zinc,Biotin}','{}','https://jshealthvitamins.com',1),
+-- Kin Fertility
+('e2100000-0000-0000-001c-000000000001','e2000000-0000-0000-0000-00000000001c','The Prenatal','product','capsules',45.00,'AUD','60 capsules · 30 days',4.4,2500,null,'Prenatal with methylfolate, iodine and DHA.','Reproductive-stage prenatal coverage from conception onward.','{Methylfolate,Iodine,DHA}','{}','https://kinfertility.com.au',1),
+('e2100000-0000-0000-001c-000000000002','e2000000-0000-0000-0000-00000000001c','Postpartum Recovery Kit','bundle','multi-product kit',89.00,'AUD','multi-item kit',4.4,700,null,'Postpartum recovery essentials bundled for the fourth trimester.','A one-box postpartum starter within the Kin ecosystem.','{}','{"Recovery essentials","Postnatal support"}','https://kinfertility.com.au',2),
+-- Mumberry
+('e2100000-0000-0000-001d-000000000001','e2000000-0000-0000-0000-00000000001d','Pregnancy Protein Powder','product','powder',49.95,'AUD','20 servings',4.3,900,null,'Pregnancy-safe protein blend with added folate and iron.','Helps mothers meet raised protein needs during pregnancy.','{"Pregnancy-safe protein",Folate,Iron}','{}','https://mumberry.com.au',1),
+-- Amrita Nutrition
+('e2100000-0000-0000-001e-000000000001','e2000000-0000-0000-0000-00000000001e','Prenatal Complex','product','capsules',34.99,'EUR','60 capsules · 30 days',4.2,600,null,'European prenatal with methylfolate, iron and DHA.','Comprehensive prenatal coverage for the EU market.','{Methylfolate,Iron,DHA}','{}','https://amrita-nutrition.com',1)
+on conflict (id) do nothing;

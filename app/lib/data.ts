@@ -494,34 +494,52 @@ export async function getCompetitorsList(market: Market | null): Promise<Competi
 }
 
 export interface CompetitorClaim { id: string; claim: string; verdict: string; assessment: string | null }
+export interface CompetitorProduct {
+  id: string; name: string; kind: string; format: string | null;
+  price: number | null; currency: string | null; size: string | null;
+  rating: number | null; review_count: number | null; popularity: string | null;
+  nutrition: string | null; benefit: string | null;
+  key_ingredients: string[]; contents: string[]; url: string | null;
+}
 export interface CompetitorDetail extends Competitor {
   branding_notes?: string | null;
   communication_notes?: string | null;
   price_tier: string | null;
+  about: string | null;
+  url: string | null;
   claims: CompetitorClaim[];
+  products: CompetitorProduct[];
   needs: { id: string; need_description: string; life_stage: string; market: string }[];
 }
 export async function getCompetitorDetail(id: string): Promise<CompetitorDetail | null> {
  try {
   const [c] = await q<any>(
     `select id, company, markets::text[] as markets, categories, positioning, branding_notes,
-            communication_notes, claims_made, evidence_check, price_tier
+            communication_notes, claims_made, evidence_check, price_tier, about, url
      from competitors where id = $1`,
     [id]
   );
   if (!c) return null;
+  const products = await q<CompetitorProduct>(
+    `select id, name, kind, format, price, currency, size, rating, review_count, popularity,
+            nutrition, benefit, coalesce(key_ingredients,'{}') as key_ingredients,
+            coalesce(contents,'{}') as contents, url
+     from competitor_products where competitor_id = $1
+     order by sort, name`,
+    [id]
+  ).catch(() => []);
   const claims = await q<CompetitorClaim>(
     `select id, claim, verdict, assessment from competitor_claims
      where competitor_id = $1
      order by array_position(array['unsupported','partial','positioning','supported']::text[], verdict)`,
     [id]
-  );
+  ).catch(() => []);
   const needs = await q<any>(
     `select n.id, n.need_description, n.life_stage::text, n.market::text
      from need_solutions ns join needs n on n.id = ns.need_id where ns.competitor_id = $1`,
     [id]
-  );
-  return { ...c, claims, needs };
+  ).catch(() => []);
+  return { ...c, products, claims, needs };
  } catch {
   return null;
  }
@@ -1146,17 +1164,20 @@ export async function getSpendMap(): Promise<SpendCategoryRow[]> {
 }
 
 export interface GridCompetitor {
+  id: string;
   company: string; markets: string[]; categories: string[]; positioning: string | null;
   format: string | null; price_tier: number | null; subscription: boolean; review_score: number | null;
   repeatability: string | null; hero_sku: string | null; hero_benefit: string | null; url: string | null;
+  product_count: number;
 }
 export async function getCompetitorGrid(): Promise<GridCompetitor[]> {
   try {
     return await q<GridCompetitor>(
-      `select company, markets::text[] as markets, categories, positioning, format,
-              price_tier, subscription, review_score, repeatability, hero_sku, hero_benefit, url
-       from competitors where format is not null
-       order by price_tier desc nulls last, company`
+      `select c.id, c.company, c.markets::text[] as markets, c.categories, c.positioning, c.format,
+              c.price_tier, c.subscription, c.review_score, c.repeatability, c.hero_sku, c.hero_benefit, c.url,
+              (select count(*) from competitor_products cp where cp.competitor_id = c.id)::int as product_count
+       from competitors c where c.format is not null
+       order by c.price_tier desc nulls last, c.company`
     );
   } catch { return []; }
 }
