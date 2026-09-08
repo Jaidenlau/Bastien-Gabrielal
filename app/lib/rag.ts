@@ -149,6 +149,59 @@ async function attachSources(claims: Retrieved[]): Promise<Retrieved[]> {
   return claims.map((c) => ({ ...c, sources: byClaim[c.id] || [] }));
 }
 
+// --- Competitor / market retrieval ------------------------------------------
+// The verified-claims layer deliberately holds no brand/commercial info, so a
+// question like "which brands help pregnant women?" would otherwise dead-end.
+// This pulls from the competitor catalog we maintain so the assistant can answer
+// brand/product/supplement questions with real market data.
+export interface CompetitorHit {
+  company: string; about: string | null; positioning: string | null; brand_url: string | null;
+  markets: string[]; name: string; format: string | null; price: number | null; currency: string | null;
+  benefit: string | null; nutrition: string | null; key_ingredients: string[];
+}
+const COMMERCIAL_RE = /\b(brand|brands|company|companies|competitor|competitors|product|products|supplement|supplements|buy|purchase|shop|sell|sells|selling|recommend|which.*(brand|product|supplement))\b/i;
+
+export function isCommercialQuery(query: string): boolean {
+  return COMMERCIAL_RE.test(query || "");
+}
+
+export async function retrieveCompetitors(query: string, markets: Market[], k = 8): Promise<CompetitorHit[]> {
+  const marketFilter = markets.length ? markets : null;
+  let rows: (CompetitorHit & { sort?: number })[] = [];
+  try {
+    rows = await q<CompetitorHit>(
+      `select c.company, c.about, c.positioning, c.url as brand_url, c.markets::text[] as markets,
+              p.name, p.format, p.price, p.currency, p.benefit, p.nutrition,
+              coalesce(p.key_ingredients,'{}') as key_ingredients, p.sort
+       from competitor_products p join competitors c on c.id = p.competitor_id
+       where ($1::market[] is null or c.markets && $1::market[])`,
+      [marketFilter]
+    );
+  } catch {
+    return [];
+  }
+  if (!rows.length) return [];
+  const words = (query.toLowerCase().match(/[a-z一-鿿]{3,}/g) || []);
+  const scored = rows.map((r) => {
+    const hay = `${r.company} ${r.about || ""} ${r.positioning || ""} ${r.name} ${r.benefit || ""} ${r.nutrition || ""} ${(r.key_ingredients || []).join(" ")}`.toLowerCase();
+    let s = 0;
+    for (const w of words) if (hay.includes(w)) s += 1;
+    // A generic brand question ("which brands…") has few content words; give every
+    // row a small floor so we still surface a spread of well-known brands.
+    return { r, s: s + 0.1 };
+  });
+  // Highest-scoring first, but keep variety (at most 2 products per brand).
+  const perBrand: Record<string, number> = {};
+  const out: CompetitorHit[] = [];
+  for (const { r } of scored.sort((a, b) => b.s - a.s)) {
+    if ((perBrand[r.company] || 0) >= 2) continue;
+    perBrand[r.company] = (perBrand[r.company] || 0) + 1;
+    out.push(r);
+    if (out.length >= k) break;
+  }
+  return out;
+}
+
 // A user-attached image, decoded from a data URL into the parts an LLM needs.
 export interface InputImage {
   media_type: string; // e.g. "image/jpeg"
@@ -242,7 +295,13 @@ export async function answer(query: string, markets: Market[], image?: InputImag
   const retrievalQuery = (query.trim() || "pregnancy postpartum nutrition recovery") + stageWords;
   const retrieved = await retrieve(retrievalQuery, markets);
 
-  if (!retrieved.length) {
+  // Brand / product / supplement questions can't be answered from the verified
+  // clinical claims (which hold no commercial info), so pull the competitor
+  // catalog too when the question is commercial.
+  const commercial = isCommercialQuery(query);
+  const competitors = commercial ? await retrieveCompetitors(query, markets) : [];
+
+  if (!retrieved.length && !competitors.length) {
     return {
       answer:
         "I don't have verified information on that in the knowledge base yet. As the base grows this will improve — for now I only answer from checked, sourced entries.",
@@ -260,14 +319,35 @@ export async function answer(query: string, markets: Market[], image?: InputImag
     )
     .join("\n");
 
+  const cur: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", AUD: "A$", CAD: "C$" };
+  const competitorContext = competitors.length
+    ? "\n\nCompetitor products (market research we maintain — real brands and offerings, NOT medical endorsements):\n" +
+      competitors
+        .map((p) => {
+          const price = p.price != null ? `${cur[p.currency || "USD"] || "$"}${p.price}` : "price n/a";
+          const ing = (p.key_ingredients || []).slice(0, 4).join(", ");
+          return `• ${p.company} — ${p.name} (${p.format || "product"}, ${price}${p.markets?.length ? `, ${p.markets.join("/")}` : ""}): ${p.benefit || p.positioning || ""}${ing ? ` Key ingredients: ${ing}.` : ""}`;
+        })
+        .join("\n")
+    : "";
+
   // Generate with the configured chat provider (Anthropic by default; Kimi/Moonshot
   // when CHAT_PROVIDER=kimi). Falls back to an extractive answer if no key/provider
   // is available, so the flow is always demoable.
   let system =
-    "You answer strictly from the provided verified passages. Never use outside knowledge. " +
-    "Cite passages as [n]. When markets differ, present each market's guidance separately and " +
-    "state the evidence level (strong evidence / traditional practice / anecdotal). Never give " +
-    "medical advice — describe what the evidence says. Be concise.";
+    "You answer health questions strictly from the provided verified passages. Never use outside " +
+    "knowledge for health facts. Cite passages as [n]. When markets differ, present each market's " +
+    "guidance separately and state the evidence level (strong evidence / traditional practice / " +
+    "anecdotal). Never give medical advice — describe what the evidence says. Be concise.";
+  if (competitors.length) {
+    system +=
+      " You are ALSO given a list of Competitor products from our own market research. When the user " +
+      "asks which brands, companies, products or supplements exist or what they offer, you MAY name " +
+      "these specific brands and describe their products, formats, prices and ingredients from that " +
+      "list. Make clear these are competitor/market offerings we track for reference, not medical " +
+      "endorsements, and keep any health guidance grounded in the verified passages. If the verified " +
+      "passages are empty, still answer the brand/product question from the competitor list.";
+  }
   if (opts?.stage) {
     system += ` The person says they are currently at this stage: ${stageLabel(opts.stage)}. When guidance differs by stage, prioritise what is relevant to that stage, but still answer the question asked.`;
   }
@@ -280,17 +360,26 @@ export async function answer(query: string, markets: Market[], image?: InputImag
       "rash, scan, or body part) or asks you to diagnose, do not interpret it — say it can't be assessed " +
       "here and to consult a qualified clinician.";
   }
-  const user = `Question: ${query || "(no text — please read the attached image and tell me what the verified knowledge base says about it)"}\n\nVerified passages:\n${context}`;
+  const user = `Question: ${query || "(no text — please read the attached image and tell me what the verified knowledge base says about it)"}\n\nVerified passages:\n${context || "(none for this question)"}${competitorContext}`;
   const generated = await generateAnswer(system, user, image);
   if (generated) {
     return { answer: generated, disclaimer: DISCLAIMER, sources: retrieved, grounded: true };
   }
 
-  const extractive =
-    "Based on the verified knowledge base:\n\n" +
-    retrieved
-      .map((c) => `• (${c.market}, ${c.evidence_level.replace("_", " ")}) ${c.statement}`)
-      .join("\n");
+  const parts: string[] = [];
+  if (retrieved.length) {
+    parts.push(
+      "Based on the verified knowledge base:\n" +
+        retrieved.map((c) => `• (${c.market}, ${c.evidence_level.replace("_", " ")}) ${c.statement}`).join("\n")
+    );
+  }
+  if (competitors.length) {
+    parts.push(
+      "Brands in this space we track (market reference, not endorsements):\n" +
+        competitors.map((p) => `• ${p.company} — ${p.name}: ${p.benefit || p.positioning || ""}`).join("\n")
+    );
+  }
+  const extractive = parts.join("\n\n");
   return { answer: extractive, disclaimer: DISCLAIMER, sources: retrieved, grounded: true };
 }
 
