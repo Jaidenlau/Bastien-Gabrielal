@@ -62,12 +62,21 @@ function expandTopics(query: string): string[] {
 // search over title+statement, UNIONed with topic/synonym expansion so concept
 // questions resolve even when the exact word never appears in a statement.
 export async function retrieve(query: string, markets: Market[], k = 10): Promise<Retrieved[]> {
-  const vec = await embed(query);
   const marketFilter = markets.length ? markets : null;
+  const topics = expandTopics(query);
+  const vec = await embed(query);
 
+  // HYBRID retrieval. We run BOTH semantic (vector) and keyword (full-text)
+  // search and merge them, rather than returning on the first that has rows.
+  // This is deliberate: newly added claims have no embedding yet, so a pure
+  // vector search cannot see them — merging with keyword search guarantees any
+  // published claim is findable the moment it exists, embedding or not. Exact
+  // keyword matches lead (highest precision), then semantic matches, then
+  // topic-related matches.
+  let vecRows: (Retrieved & { text_hit?: boolean })[] = [];
   if (vec) {
     try {
-      const rows = await q<Retrieved>(
+      vecRows = await q<Retrieved>(
         `select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
                 c.evidence_level, c.confidence_note, c.status,
                 1 - (e.embedding <=> $1::vector) as score
@@ -79,20 +88,12 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
          limit $3`,
         [toVectorLiteral(vec), marketFilter, k]
       );
-      if (rows.length) return attachSources(rows);
-    } catch { /* fall through to full-text */ }
+    } catch { /* vector unavailable — keyword search below still runs */ }
   }
 
-  // Full-text + topic expansion. websearch_to_tsquery drops stopwords for us, so
-  // "should"/"take"/"what" no longer create noise matches. A claim qualifies if
-  // its text matches the query OR it sits in a topic the query is about; results
-  // are ranked text-match first, then by evidence strength, then text relevance.
-  // The search index (search_tsv) may not exist on an un-migrated DB — if this
-  // query throws for any reason, fall through to the plain fallback below rather
-  // than failing the whole chat.
-  const topics = expandTopics(query);
+  let ftRows: (Retrieved & { text_hit?: boolean })[] = [];
   try {
-    const rows = await q<Retrieved>(
+    ftRows = await q<Retrieved & { text_hit?: boolean }>(
       `with tq as (select websearch_to_tsquery('english', $1) as query)
        select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
               c.evidence_level, c.confidence_note, c.status,
@@ -113,8 +114,20 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
        limit $4`,
       [query, marketFilter, topics.length ? topics : null, k]
     );
-    if (rows.length) return attachSources(rows);
   } catch { /* fall through to plain fallback */ }
+
+  // Merge: exact keyword hits first, then semantic, then topic-only. Dedupe by id.
+  const seen = new Set<string>();
+  const merged: Retrieved[] = [];
+  const add = (rows: (Retrieved & { text_hit?: boolean })[]) => {
+    for (const r of rows) {
+      if (!seen.has(r.id)) { seen.add(r.id); merged.push(r); }
+    }
+  };
+  add(ftRows.filter((r) => r.text_hit));   // precise keyword matches (incl. brand-new claims)
+  add(vecRows);                             // semantic matches
+  add(ftRows);                              // remaining topic-related matches
+  if (merged.length) return attachSources(merged.slice(0, Math.max(k, 10)));
 
   // Last resort: return the strongest-evidence claims so the assistant still has
   // grounded material even before the search index exists.
