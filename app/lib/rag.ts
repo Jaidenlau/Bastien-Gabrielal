@@ -92,9 +92,28 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
   }
 
   let ftRows: (Retrieved & { text_hit?: boolean })[] = [];
+  // Build an OR keyword query instead of requiring every word (the default
+  // websearch_to_tsquery ANDs terms, so "baby poop" missed a claim that says
+  // "newborn ... stools"). We drop ultra-common question/domain words so the
+  // query keys on the distinctive terms (poop, sex, pineapple, miscarriage),
+  // then rank by how well each claim matches.
+  // We drop only function words and the few domain words that appear in almost
+  // every claim ("pregnant"/"pregnancy"), so matching keys on distinctive terms
+  // (poop, sex, birth, pineapple, miscarriage). OR semantics + ts_rank then rank
+  // claims by how many distinctive, rare query terms they contain.
+  const STOP = new Set([
+    "the","and","for","are","can","could","should","would","will","what","when","which","who","why","how",
+    "does","did","doing","is","was","being","have","has","had","having","with","without","about","from",
+    "your","you","yours","our","this","that","these","those","there","here","into","onto","over","under",
+    "while","during","then","than","not","but","any","some","all","get","getting","got","give","giving",
+    "make","making","take","taking","need","needs","want","still","just","like","also","out","off","too",
+    "pregnant","pregnancy","pregnancies",
+  ]);
+  const kw = (query.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter((w) => !STOP.has(w));
+  const orQ = kw.length ? kw.join(" | ") : "zzzznomatchzzzz";
   try {
     ftRows = await q<Retrieved & { text_hit?: boolean }>(
-      `with tq as (select websearch_to_tsquery('english', $1) as query)
+      `with tq as (select to_tsquery('english', $1) as query)
        select c.id, c.statement, c.title, c.life_stage, c.market, c.topic_domain,
               c.evidence_level, c.confidence_note, c.status,
               ts_rank(c.search_tsv, tq.query) as score,
@@ -108,11 +127,11 @@ export async function retrieve(query: string, markets: Market[], k = 10): Promis
          )
        order by
          (c.search_tsv @@ tq.query) desc,
-         array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text),
          ts_rank(c.search_tsv, tq.query) desc,
+         array_position(array['strong_evidence','traditional_practice','anecdotal']::text[], c.evidence_level::text),
          c.market
        limit $4`,
-      [query, marketFilter, topics.length ? topics : null, k]
+      [orQ, marketFilter, topics.length ? topics : null, k]
     );
   } catch { /* fall through to plain fallback */ }
 
